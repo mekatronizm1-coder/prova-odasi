@@ -1,0 +1,47 @@
+/* =====================================================================
+   Film anları ve tepki çıkartmaları (tüm simülasyonlarda)
+   İyi cevap:    spot ışığı, konfeti ve "Bravo!" afişi; karşındaki kişi alkışlar.
+   Orta cevap:   kamera hafifçe sallanır; karşındaki kişi çenesini kaşıyıp "Hmm…" der.
+   Riskli cevap: sahne bir anlığına eski bir sessiz filme döner, ara yazı çıkar; karşındaki kişi yüzünü avuçlar.
+   Çıkartma, sahnede karşındaki kişinin (evlilikte eşin, diğerlerinde sahnenin karakteri) görünüşüyle çizilir.
+   Görseller tamamen bu uygulamaya aittir; dışarıdan film görüntüsü kullanılmaz.
+   ===================================================================== */
+var MOMENT_TXT = {
+  good: ["Bravo!", "Tam isabet!", "İşte bu!", "Ayakta alkış!"],
+  ok:   ["Hmm…", "Eh, fena değil…", "Biraz daha…"],
+  bad:  ["Eyvah!", "Olmadı…", "Ah, o söz!", "Ve perde iner…"]
+};
+var MOMENT_LABEL = {good:"Alkış!", ok:"Hmm…", bad:"Of!"};
+
+/* Karşındaki kişinin kendi görünüşüyle çizilen küçük tepki çıkartması (who: PAL anahtarı, varsayılan eş) */
+function stickerSvg(kind, who){
+  var c = PAL[who] || PAL.p, sk = c.skin, sh = c.shirt, edge = shade(sk, -.18);
+  var mood = kind==="good" ? "happy" : (kind==="ok" ? "worried" : "upset"), hands;
+  if(kind==="good"){
+    hands = '<g class="clap-l"><ellipse cx="-6" cy="21" rx="5" ry="6.5" fill="'+sk+'" stroke="'+edge+'"/></g>'+
+      '<g class="clap-r"><ellipse cx="6" cy="21" rx="5" ry="6.5" fill="'+sk+'" stroke="'+edge+'"/></g>'+
+      '<path class="clap-fx" d="M-15 12l-4-3M15 12l4-3M0 11V6" stroke="#E3A72F" stroke-width="2.2" stroke-linecap="round"/>';
+  } else if(kind==="ok"){
+    hands = '<path d="M15 31L8 18" stroke="'+sh+'" stroke-width="7" stroke-linecap="round"/>'+
+      '<ellipse cx="6" cy="16.5" rx="5.5" ry="4.2" fill="'+sk+'" stroke="'+edge+'"/>'+
+      '<text class="st-q" x="15" y="-12" font-size="13" font-weight="700" fill="#55627A">?</text>';
+  } else {
+    hands = '<path d="M14 33L5 6" stroke="'+sh+'" stroke-width="7" stroke-linecap="round"/>'+
+      '<ellipse cx="2" cy="-1" rx="11" ry="6.2" fill="'+sk+'" stroke="'+edge+'"/>'+
+      '<path d="M-5 -4v5M-1 -5v6M3 -5v6" stroke="'+shade(sk,-.24)+'" stroke-width="1" stroke-linecap="round"/>'+
+      '<path class="st-drop" d="M17 -12Q20 -7 17 -5Q14 -7 17 -12Z" fill="#7CC4F0"/>';
+  }
+  return '<svg viewBox="-27 -31 54 62" aria-hidden="true">'+headSvg(c, mood)+hands+'</svg>';
+}
+
+/* Cevabın seviyesine göre sahneye eklenecek an: sınıflar, üst katman ve sonrasında yapılacaklar */
+function filmMoment(l, who){
+  var kind = l===2 ? "good" : (l===1 ? "ok" : "bad"), t = pick(MOMENT_TXT[kind]);
+  var st = '<div class="sticker st-'+kind+'"><span class="st-face">'+stickerSvg(kind, who)+'</span><b>'+MOMENT_LABEL[kind]+'</b></div>';
+  if(kind==="good") return { cls:"mo-good", burst:true,
+    html:'<div class="spot" aria-hidden="true"></div><div class="marquee" role="status"><span>'+esc(t)+'</span></div>'+st };
+  if(kind==="ok") return { cls:"mo-ok", html:st };
+  return { cls:"mo-bad silent",
+    html:'<div class="grain" aria-hidden="true"></div><div class="intertitle" role="status"><span>~ '+esc(t)+' ~</span></div>'+st,
+    after:function(){ setTimeout(function(){ var s = document.querySelector(".stage.silent"); if(s) s.classList.remove("silent"); }, 2600); } };
+}

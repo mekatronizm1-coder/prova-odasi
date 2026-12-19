@@ -1,0 +1,107 @@
+var SCEN_M = [
+{
+  tag:"Para", title:"Ortak hesaptan harcama",
+  setup:"Ortak hesaptan, sana haber verilmeden 18.000 TL'lik bir robot süpürge ve kahve makinesi alınmış. Akşam eve geldin, fatura masada.",
+  msg:"Aa, gördün mü? Çok büyük indirimdi, kaçırmak istemedim.",
+  resp:[
+    {t:"Ortak hesap bu, bana sormadan nasıl harcarsın? 18.000 TL az para değil. Bundan sonra her harcamayı önce bana soracaksın.", l:0, reply:"Ben çocuk muyum, her şey için izin mi alacağım?", why:"Soru gibi görünen suçlama. Karşı tarafı savunmaya iter, asıl konu (ortak kural) kaybolur."},
+    {t:"İndirimi kaçırmak istemediğini anlıyorum, aldıkların da işe yarar. Ama bir dahaki sefere böyle bir şey alırken bana da haber ver lütfen.", l:1, reply:"Tamam, tamam. (Ama ne zaman haber vermem gerektiğini bilmiyorum ki...)", why:"Nazik ama belirsiz. 'Haber ver' ile 'sor' arasındaki fark ve tutar sınırı konuşulmadığı için aynı tartışma geri döner."},
+    {t:"İkisi de işe yarar şeyler. Şunu konuşalım: belli bir tutarın üstünde birbirimize haber verelim mi? Ben de aynısını yapacağım.", l:2, reply:"Haklısın, haber vermeliydim. 5.000 TL üstü için olsun mu?", why:"Eşit kural öneriyorsun, suçlama yok, kendini de aynı kurala bağlıyorsun. Çözüm somut."}
+  ],
+  best:"Suçlamak yerine ortak bir kural öner ve kendini de o kurala bağla.",
+  reflect:"Kendine sor: Harcama alışkanlıklarımı eşimle hiç açıkça konuştum mu, yoksa herkesin kendi kuralını bildiğini mi varsayıyorum?"
+},
+{
+  tag:"Aile", title:"Annenin yorumu",
+  setup:"Annen hafta sonu ziyarete geldi ve mutfakta eşinin yemeğine 'tuzu az olmuş' dedi. Annen gidince eşin sana döndü.",
+  msg:"Annenin bu sözleri beni hep küçük düşürüyor. Sen ise hiçbir şey demiyorsun.",
+  resp:[
+    {t:"Annem kötü niyetli değil, o hep böyle konuşur. Bence sen biraz fazla alınıyorsun, ortada bu kadar büyütecek bir şey yok.", l:0, reply:"Yine beni dinlemedin.", why:"Duyguyu küçültmek ve haklılığı sorgulamak. Niyet ne olursa olsun, etkisi kırıcı olabilir."},
+    {t:"Haklısın, o söz hoş değildi ve seni üzdüğünü görüyorum. Merak etme, uygun bir zamanda ben ona bir şekilde söylerim.", l:1, reply:"Söylersin tabii... Geçen sefer de dedin.", why:"Doğru yöndesin ama ne zaman ve nasıl söyleyeceğin belli değil. Tutulmayan söz güveni aşındırır."},
+    {t:"O cümle seni üzmüş, anlıyorum. Bu hafta annemle ben konuşacağım, kırıcı olmadan. Sonra sana ne dediğini anlatırım.", l:2, reply:"Teşekkür ederim. Yalnız olmadığımı bilmek iyi geldi.", why:"Duyguyu kabul ediyor, somut bir eylem ve zaman veriyor, sorumluluğu üstleniyorsun."}
+  ],
+  best:"Duyguyu kabul et, konuşmayı sen üstlen, bir zaman ver, sonucu paylaş.",
+  reflect:"Kendine sor: Ailemle ilgili sınırları belirlerken eşimi yalnız bırakmadan nasıl bir tavır alabilirim?"
+},
+{
+  tag:"Ev yaşamı", title:"Görünmeyen yük",
+  setup:"İkiniz de tam zamanlı çalışıyorsunuz. Eşin akşam çamaşır, bulaşık ve yemekle uğraşmış, saat 22:00 olmuş. Sen koltukta telefona bakıyorsun.",
+  msg:"Bütün evi ben döndürüyorum. Senin için görünmez gibiyim.",
+  resp:[
+    {t:"Bence sen gereğinden fazla uğraşıyorsun. Sen yapmasan da olur, ben dağınıklıktan hiç rahatsız olmuyorum, biraz rahatla.", l:0, reply:"Mesele senin rahatsız olman değil.", why:"Sorunu 'standart farkına' indirgiyor ve sorumluluktan kaçıyor."},
+    {t:"Haklısın, fark etmemişim, kusura bakma. Tamam, hemen kalkıyorum. Söyle bakalım, şimdi ne yapmamı istiyorsun?", l:1, reply:"Her şeyi ben söyleyeceksem yine yük bende kalıyor.", why:"İyi niyetli ama planlama ve hatırlatma yükünü yine eşine bırakıyor."},
+    {t:"Haklısın, şimdi bulaşığı alıyorum. Hafta sonu oturup işleri listeleyelim, kim neyi düzenli yapacak karar verelim.", l:2, reply:"Olur. Her seferinde hatırlatmak zorunda kalmak beni yoruyordu.", why:"Hem anlık eylem hem kalıcı çözüm: sahiplenilen işler, hatırlatmasız düzen."}
+  ],
+  best:"Hemen bir iş al, sonra işleri açıkça bölüşün. Sahiplenmek, 'yardım etmekten' farklıdır.",
+  reflect:"Kendine sor: Evde kendi başıma sürekli yaptığım, kimsenin görmediği işlerim neler? Eşimin neleri var?"
+},
+{
+  tag:"Güven", title:"Unutulan yıldönümü",
+  setup:"Birinci yıldönümünüz. Sabahki iş telaşıyla tamamen unuttun. Akşam eşin sakin, ama masayı hazırlamış.",
+  msg:"Bugün ne günü olduğunu hatırlıyor musun?",
+  resp:[
+    {t:"Tabii ki hatırlıyorum! Aslında sana bir sürpriz hazırlıyordum, o yüzden hiçbir şey söylemedim. Biraz sabret, göreceksin.", l:0, reply:"Öyle mi? Ne hazırlamıştın?", why:"Yalan, bir sonraki soruda çöker. Güven kaybı unutmaktan daha pahalıdır."},
+    {t:"Unuttum... Çok kötü biriyim, nasıl unutabildim bilmiyorum. Özür dilerim, gerçekten çok özür dilerim, kendimi affetmeyeceğim.", l:1, reply:"Tamam, üzülme, o kadar da değil...", why:"Aşırı özür dileme odağı senin suçluluğuna kaydırır, eşin seni rahatlatmak zorunda kalır."},
+    {t:"Unuttum ve kırılmakta haklısın. Bu masa için teşekkür ederim. Yarın akşam düzgünce kutlayalım; takvime de şimdi ekliyorum.", l:2, reply:"Dürüst olduğun için sağ ol. Takvime eklemen güzel.", why:"Kısa kabul, minnettarlık, somut telafi ve tekrarını önleyen bir adım."}
+  ],
+  best:"Kısa ve net kabul et, telafiyi planla, tekrarlamamak için bir sistem kur.",
+  reflect:"Kendine sor: Önemli tarihleri hatırlamak için şimdiden bir sistemim var mı?"
+},
+{
+  tag:"İletişim", title:"“Bir şeyim yok”",
+  setup:"Eşin akşamdan beri kısa cevaplar veriyor, kapıları biraz sert kapatıyor. 'Ne oldu?' diye sorduğunda dönüp bakmadan cevap veriyor.",
+  msg:"Bir şeyim yok.",
+  resp:[
+    {t:"Bunu her seferinde yapıyorsun. Bir şey olduğu çok belli, akşamdan beri kapıları çarpıyorsun. Neyin var, açıkça söylesene artık!", l:0, reply:"Bir şeyim yok dedim ya!", why:"Genelleme ve emir. Karşı taraf kapanır, konuşma imkânı azalır."},
+    {t:"Peki, madem bir şeyin yok, ben de üstelemeyeyim. Ben içeride dizimi izliyorum, bir şey olursa seslenirsin.", l:1, reply:"(Sessizlik.)", why:"Israr etmemek iyi ama konuşmanın kapısını da kapatıyor. Eşin ilgilenilmediğini hissedebilir."},
+    {t:"Tamam, zorlamayacağım. Ama bir şey olduğunu hissediyorum ve dinlemek isterim. Yarım saat sonra çay yapıp yanına geleceğim.", l:2, reply:"Biraz zamana ihtiyacım var. Teşekkür ederim.", why:"Baskı yok, ilgi var, kapı açık ve somut bir an belirledin."}
+  ],
+  best:"Baskı yapma ama ilgini göster, ne zaman tekrar yaklaşacağını söyle.",
+  reflect:"Kendine sor: Ben bir şeye üzüldüğümde ne yapıyorum ve eşimden ne bekliyorum?"
+},
+{
+  tag:"Güven ve sınırlar", title:"Gelen mesaj",
+  setup:"Akşam oturma odasında eşinin telefonuna iş arkadaşı Emre'den bir mesaj geldi ve ekranda göründü. Sen masanın karşısından gördün, içinde bir şey kıpırdadı.",
+  msg:"Neden öyle baktın? Emre yazmış, yarınki sunumla ilgili.",
+  resp:[
+    {t:"Akşam bu saatte iş mi olur? Ver telefonunu bakayım, başka neler yazışıyorsunuz, görmek istiyorum.", l:0, reply:"Beni kontrol mü ediyorsun? Bu çok kırıcı.", why:"Telefonu istemek ve sorgulamak, güvenin yerine kontrolü koyar; eşin suçlanmış hisseder."},
+    {t:"Yok bir şey, boş ver. Sana bir şey dedim mi? Hadi dizimize dönelim, bence uzatmaya hiç gerek yok.", l:1, reply:"Yüzünden bir şey olduğu belli ama...", why:"Kaygını saklamak onu yok etmez; söylenmeyen kuşku ileride daha büyük bir tartışma olarak geri döner."},
+    {t:"Açıkçası akşam gelen mesajlar bazen içimi kemiriyor, bu benim kaygım. Seni suçlamıyorum; biraz konuşabilir miyiz?", l:2, reply:"Söylemen iyi oldu. Merak ettiğinde böyle sorman beni rahatlatır.", why:"Kaygını suçlamaya çevirmeden kendi duygun olarak söylüyor ve eşini konuşmaya davet ediyorsun."}
+  ],
+  best:"Kıskançlığını suçlamaya çevirme; onu kendi kaygın olarak söyle ve konuşmaya davet et.",
+  reflect:"Kendine sor: Ben hangi durumlarda kıskanırım ve eşimden ne duymak bana iyi gelir?"
+},
+{
+  tag:"Destek", title:"Kötü bir iş günü",
+  setup:"Eşin patronla yaşadığı sert bir toplantıdan sonra gözleri dolu halde eve geldi.",
+  msg:"Beni hiç anlamıyorlar. Bıktım artık.",
+  resp:[
+    {t:"Bence artık patronuna sınır koyman lazım. Yarın sabah gidip açıkça konuş, olmazsa istifa et. Seni bu kadar üzen bir işe değmez.", l:0, reply:"Çözüm sormadım ki.", why:"Tavsiye vermek ilk reflekstir ama duygu karşılanmadan verilen çözüm yargı gibi duyulur."},
+    {t:"Boş ver, hiç üzülme. Her işte olur böyle şeyler, yarına unutursun. Hadi bir film açalım, kafan biraz dağılsın.", l:1, reply:"Evet ama şu an ben üzülüyorum.", why:"Teselli etmeye çalışırken duyguyu küçültüyorsun."},
+    {t:"Çok yıpratıcı bir gün olmuş, gözlerinden belli. İstersen önce anlat, ben sadece dinlerim. Çözüm lazım olursa sonra söylersin.", l:2, reply:"Sadece anlatmak bile rahatlattı.", why:"Duyguyu adlandırıyor, ne istediğini eşine bırakıyorsun."}
+  ],
+  best:"Önce duyguyu adlandır, dinle, çözümü ancak istenirse sun.",
+  reflect:"Kendine sor: Zor günlerimde eşimden dinlenmek mi yoksa çözüm mü isterim? Bunu ona söyledim mi?"
+},
+{
+  tag:"Ortak karar", title:"Şehir değiştirme teklifi",
+  setup:"Eşine başka bir şehirden çok iyi bir iş teklifi geldi. Sen de bulunduğunuz şehirde terfi eşiğindesin.",
+  msg:"Bu teklifi çok istiyorum ama taşınmak ya da ayrı kalmak zor. Sen ne düşünüyorsun?",
+  resp:[
+    {t:"Benim de terfim yaklaşıyor, şu an taşınamayız. Bence bu teklifi geri çevir, burada da sana güzel fırsatlar çıkar.", l:0, reply:"Yani benim hayallerim senin işinden az önemli.", why:"Tek taraflı karar ve hedefi küçümseme. Eşin yok sayılmış hisseder."},
+    {t:"Bu senin için büyük bir fırsat, seni engellemek istemem. Sen nasıl istersen öyle olsun, ben bir şekilde uyum sağlarım.", l:1, reply:"Emin misin? Sonra kırılırsan?", why:"Fedakârlık gibi görünür ama konuşulmayan beklenti sonradan kırgınlığa dönüşebilir."},
+    {t:"Bunu birlikte düşünmek istiyorum. Önce ne istediğimizi yazalım, sonra taşınma, uzak mesafe ve süreli denemeyi karşılaştıralım.", l:2, reply:"İyi fikir. Bir haftaya kadar karar verelim.", why:"İki tarafın da hedefi masada, seçenekler somut, süreç ortak."}
+  ],
+  best:"İki tarafın hedeflerini yazın, seçenekleri çıkarın, karar için bir tarih koyun.",
+  reflect:"Kendine sor: Bir gün kariyer ve ilişki çatıştığında ben ne kadar esneyebilirim, nerede sınırım var?"
+}
+];
+
+var PRINCIPLES = [
+  ["Önce duyguyu adlandır.", "\"Bu seni üzmüş\" demek, çözümden önce gelir."],
+  ["Suçlama yerine ihtiyacı söyle.", "\"Sen hep...\" yerine \"Bana şu iyi gelir\"."],
+  ["Savunmayı bırak, merak et.", "\"Neden bu kadar rahatsız oldun?\" sorusu, kavgayı sohbete çevirir."],
+  ["Söz verirken zaman ve yöntem ver.", "\"Bu hafta konuşacağım\" tutulur; \"hallederim\" unutulur."],
+  ["Yük görünmezse eşit olmaz.", "İşleri açıkça bölüşmek tartışmaları azaltır."]
+];
+

@@ -1,0 +1,236 @@
+/* Hukuk eğitimi: Av. Can yanında. 4 boyut x 4 sahne = 16 sahnelik havuz; her oyunda her boyuttan 2 sahne gelir. */
+/* ---------- Hukuk ---------- */
+var SCEN_LAW = [
+{
+  tag:"Motivasyon", title:"Neden hukuk?",
+  setup:"Hukuk okumayı düşünüyorsun. Avukat Can, duruşmalar arasında adliye koridorunda seninle konuşmaya vakit ayırdı.",
+  msg:"Neden hukuk? Dizilerdeki mahkeme sahneleri mi, yoksa başka bir şey mi?",
+  resp:[
+    {t:"Avukatlar çok para kazanıyor ve havalı görünüyor. Dizilerdeki gibi mahkemede herkesi susturmak istiyorum.", l:0, reply:"Gerçekte işin çoğu dosya okumak ve yazmak.", why:"Mesleğin parlak görüntüsüne dayanan bir motivasyon, yoğun okuma ve yazma yükü karşısında çabuk söner."},
+    {t:"Sözel derslerim iyi, puanım da tutuyor. Hukuk mezunları her yerde iş buluyormuş, öyle duydum.", l:1, reply:"İyi bir başlangıç ama yeterli mi?", why:"Sözel yetenek önemli ama mesleğin günlük yüzünü bilmeden verilen karar sonradan sıkılmana yol açabilir."},
+    {t:"Haksızlığa karşı durmayı severim. Bir duruşma izledim; uzun ve ağırdı ama sonuna kadar dinledim.", l:2, reply:"Duruşmayı izlemiş olman çok iyi.", why:"Değerlerinle ve gerçek bir deneyimle desteklenen bir motivasyon; mesleğin sıkıcı yanlarını da görmüşsün."}
+  ],
+  best:"Dizilerden değil gerçekten öğren: bir duruşma izle, bir avukatla konuş.",
+  reflect:"Kendine sor: Hukukta beni en çok ne çekiyor: adalet mi, tartışma mı, düzen mi, yoksa itibar mı?"
+},
+{
+  tag:"Okuma", title:"Yüzlerce sayfa",
+  setup:"Can seni baro kütüphanesine götürdü. Masada kalın kanun kitapları ve yüzlerce sayfalık dosyalar var.",
+  msg:"Hukuk fakültesinde haftada yüzlerce sayfa okuyacaksın. Okumayla aran nasıl?",
+  resp:[
+    {t:"Açıkçası uzun metinleri hiç sevmem, özetlerden çalışırım. Kanunları ezberlemek yeter herhalde, değil mi?", l:0, reply:"Hukuk ezber değil, yorum ister.", why:"Hukukta metni dikkatle okumak ve yorumlamak temel beceridir; özetle ve ezberle ilerlemek yetmez."},
+    {t:"Okurum ama çabuk sıkılırım. Telefon yanımdayken bir saat bile okuyamıyorum, idare ederim herhalde.", l:1, reply:"Odaklanma bu meslekte en büyük sermaye.", why:"Sorunun farkındasın ama çözüm planın yok; odaklanma güçlüğü yoğun okuma yükünde zorlar."},
+    {t:"Okumayı seviyorum ama ağır metinlere alışık değilim. Her gün bir makale okuyup özetini yazmaya başladım.", l:2, reply:"Harika bir alıştırma, devam et.", why:"Gerçekçi bir öz değerlendirme yapıyor ve becerini somut bir alışkanlıkla geliştiriyorsun."}
+  ],
+  best:"Uzun ve ağır metin okumayı şimdiden alışkanlık yap; okuduğunu kendi cümlelerinle yaz.",
+  reflect:"Kendine sor: En son ne zaman zor bir metni sonuna kadar odaklanarak okudum?"
+},
+{
+  tag:"Tartışma", title:"Karşı tarafı savun",
+  setup:"Can seni hukuk fakültesinde bir derse götürdü. Hoca, öğrencilerden katılmadıkları bir görüşü savunmalarını istiyor ve sıra sana geldi.",
+  msg:"Hoca senden katılmadığın tarafı savunmanı istiyor. Ne yapacaksın?",
+  resp:[
+    {t:"Katılmadığım bir şeyi savunmam, bu bana ters. Hocaya fikrimi değiştirmeyeceğimi söylerim, isterse not kırsın.", l:0, reply:"Hukukta karşı tarafı anlamak işin yarısı.", why:"Karşı görüşü anlamayı reddetmek, hukuk eğitiminin ve avukatlığın temel becerisinden kaçmak demek."},
+    {t:"Savunurum ama içimden gelmez; birkaç cümle söyleyip geçerim. Nasılsa gerçek fikrim değil, önemi yok.", l:1, reply:"Yarım ağızla savunma sana bir şey öğretmez.", why:"Görevi yapıyorsun ama karşı görüşü derinlemesine anlamaya çalışmıyorsun."},
+    {t:"Zor ama öğretici. O tarafın en güçlü gerekçelerini bulurum; kendi görüşümün zayıf yanını da görürüm.", l:2, reply:"İşte bir hukukçu böyle düşünür.", why:"Karşı görüşün en güçlü halini kurmayı deniyorsun; bu hem argümanını hem düşünceni geliştirir."}
+  ],
+  best:"Karşı görüşün en güçlü halini kurmayı dene; bu kendi görüşünü de güçlendirir.",
+  reflect:"Kendine sor: Katılmadığım biri haklı bir şey söylediğinde bunu kabul edebiliyor muyum?"
+},
+{
+  tag:"Gizlilik", title:"Ünlü dava",
+  setup:"Hayal et: Can'ın bürosunda stajdasın. Bir arkadaşın, büronun takip ettiği ünlü bir davayı merak edip sana sormuş.",
+  msg:"Arkadaşın büronun ünlü davasını sormuş ve 'Kimseye söylemem' demiş. Ona ne anlatacaksın?",
+  resp:[
+    {t:"Biraz anlatırım, ne olacak ki? Yakın arkadaşım, kimseye söylemez. Hem bu davayı zaten herkes konuşuyor.", l:0, reply:"Gizlilik bu meslekte kırmızı çizgi.", why:"Müvekkil bilgisi gizlidir; küçük bir paylaşım bile güveni, davayı ve kariyerini riske atar."},
+    {t:"Ayrıntıya girmem ama kimin kazanacağını düşündüğümü söylerim. Bunda bir sakınca yok bence, sadece yorum.", l:1, reply:"Tahminin bile bilgi sızdırabilir.", why:"Sınırı gözetmeye çalışıyorsun ama büro içi bilgiye dayanan yorumlar da gizliliği zedeleyebilir."},
+    {t:"Dava hakkında konuşamayacağımı nazikçe söylerim; istersen kamuya açık haberlere bakalım derim.", l:2, reply:"Doğru. Güven bu meslekte her şey.", why:"Gizliliği koruyor, arkadaşını kırmadan net bir sınır çiziyorsun."}
+  ],
+  best:"Müvekkil bilgisi kutsaldır: nazik ama net bir sınır koy.",
+  reflect:"Kendine sor: Bana anlatılan bir sırrı saklamak konusunda ne kadar güvenilirim?"
+},
+{
+  tag:"Yenilgi", title:"Kaybedilen dava",
+  setup:"Can bugün aylarca hazırlandığı bir davayı kaybetti. Duruşma salonundan birlikte çıkıyorsunuz.",
+  msg:"Her şeyi doğru yapsan da kaybedebilirsin. Böyle bir günde ne yapardın?",
+  resp:[
+    {t:"Hâkim kesin taraflıydı! Ben olsam çok sinirlenirdim, herkese ne kadar büyük bir haksızlık yapıldığını anlatırdım.", l:0, reply:"Öfke anlaşılır ama sonraki adımı düşünmek lazım.", why:"Öfkeyi hemen dışa vurmak ya da başkasını suçlamak, nesnel değerlendirme ve itiraz hazırlığını zorlaştırır."},
+    {t:"Çok üzülürdüm, belki yeterince iyi değilim diye düşünürdüm. Kaybetmeyi hiç kaldıramam galiba.", l:1, reply:"Kaybetmek bu işin bir parçası.", why:"Duygunu fark ediyorsun ama tek bir sonucu kişisel yetersizlik saymak seni yıpratır."},
+    {t:"Üzülürdüm ama önce kararın gerekçesini okuyup itiraz yolunu düşünürdüm. Müvekkile de açıkça anlatırdım.", l:2, reply:"Tam olarak şimdi bunu yapacağız.", why:"Duygunu yönetiyor, kararı inceliyor ve müvekkile karşı sorumluluğunu unutmuyorsun."}
+  ],
+  best:"Kaybı incele, sonraki hukuki adımı planla ve müvekkile dürüst ol.",
+  reflect:"Kendine sor: Emek verdiğim bir şeyi kaybettiğimde nasıl toparlanıyorum?"
+},
+{
+  tag:"İletişim", title:"Sinirli müvekkil",
+  setup:"Can seni bir müvekkil görüşmesine aldı. Müvekkil çok sinirli ve sürekli araya giriyor. Can sana döndü.",
+  msg:"Müvekkilimiz çok sinirli ve dinlemiyor. Durumu ona sen anlatır mısın? Nasıl yaparsın?",
+  resp:[
+    {t:"Ben de sesimi yükseltirim, yoksa beni dinlemez. Avukat güçlü görünmeli, müvekkile boyun eğmemeli bence.", l:0, reply:"Sinirli birine sesini yükseltmek ateşe benzin döker.", why:"Gerilimi artırmak müvekkille güveni bozar ve görüşmenin amacını kaybettirir."},
+    {t:"Susar, sakinleşmesini beklerim. Ne diyeceğimi bilemem; böyle anlarda kendimi biraz kaybolmuş hissederim.", l:1, reply:"Beklemek iyi ama görüşmeyi yönlendirmen gerek.", why:"Sakin kalman iyi ama görüşmeyi yönetecek bir adım atmıyorsun."},
+    {t:"Önce öfkesini anladığımı söylerim. Sonra durumu sade bir dille adım adım anlatır, sorularını sona alırım.", l:2, reply:"Çok iyi. Müvekkil kendini duyulmuş hissedince dinler.", why:"Duyguyu kabul ediyor, karmaşık bilgiyi sadeleştiriyor ve görüşmeyi düzene sokuyorsun."}
+  ],
+  best:"Önce duyguyu kabul et, sonra sade ve düzenli bir dille anlat.",
+  reflect:"Kendine sor: Gergin bir ortamda karmaşık bir şeyi sakin ve anlaşılır biçimde anlatabilir miyim?"
+},
+{
+  tag:"Etik", title:"Suçlu olduğunu düşündüğün biri",
+  setup:"Can'la kafede oturuyorsunuz. Can, ağır bir suçlamayla yargılanan birini savunan bir meslektaşından bahsediyor. Sen bunu doğru bulmadığını söyledin.",
+  msg:"Herkesin savunulma hakkı var. Ama içten içe suçlu olduğunu düşündüğün birini savunabilir misin?",
+  resp:[
+    {t:"Asla! Suçlu olduğunu düşündüğüm birini savunmak ahlaksızlık. O avukatlar da en az suçlu kadar suçlu bence.", l:0, reply:"Savunma hakkı olmadan adil yargılama olmaz ama.", why:"Savunma hakkını ahlaki bir hata gibi görmek, hukukun temel ilkesi olan adil yargılanma hakkını göz ardı eder."},
+    {t:"Para iyiyse savunurum herhalde, iş iştir. Ahlaki kısmını çok düşünmem, avukatın işi kazanmaktır.", l:1, reply:"Bu da başka bir uç değil mi?", why:"Mesleği yalnızca para ve kazanmak olarak görmek, hukukun etik boyutunu ve kendi sınırlarını düşünmemek demek."},
+    {t:"Herkesin adil yargılanma hakkı var, anlıyorum. Yine de nerede zorlanacağımı dürüstçe düşünmek istiyorum.", l:2, reply:"Bu soruyu sormaya devam et, iyi hukukçu böyle olur.", why:"Hukukun temel ilkesini kabul ediyor, kendi etik sınırlarını da dürüstçe sorguluyorsun."}
+  ],
+  best:"Adil yargılanma hakkını anla; kendi etik sınırlarını da dürüstçe düşün.",
+  reflect:"Kendine sor: Kişisel değerlerimle mesleğin kuralları çatışırsa ne yaparım?"
+},
+{
+  tag:"Kariyer yolları", title:"Mezun olunca ne olacak?",
+  setup:"Tercih listeni hazırlıyorsun. Can sana uğradı; laptopta listene bakarken hukuk mezunlarının hâkimlik, savcılık, şirket hukuku gibi yolları olduğunu anlatıyor.",
+  msg:"Mezun olunca hangi yolda ilerlemek istersin? Sınavları ve stajları biliyor musun?",
+  resp:[
+    {t:"Hiç bilmiyorum, nasılsa mezun olunca bir şey çıkar. Şimdi bunları düşünmek için çok erken bence, değil mi?", l:0, reply:"Erken ama bilmek seçimlerini kolaylaştırır.", why:"Mezuniyet sonrasını hiç bilmemek, okul yıllarında doğru stajları ve dersleri seçmeni zorlaştırır."},
+    {t:"Avukat olurum herhalde, başka seçenek olduğunu bilmiyordum. Staj gerekiyor mu, onu da tam bilmiyorum.", l:1, reply:"Seçenekler düşündüğünden fazla.", why:"Bir hedefin var ama seçenekleri ve gereken adımları araştırmamışsın."},
+    {t:"Avukatlık stajı ve hâkimlik sınavı var. Şirket hukuku ilgimi çekiyor; yazın bir büroda gözlem yapacağım.", l:2, reply:"Çok bilinçlisin. Yazın bizim büroya gel.", why:"Kariyer yollarını ve gereklilikleri biliyor, ilgini erkenden deneyimle sınamak istiyorsun."}
+  ],
+  best:"Mezuniyet sonrası yolları ve gereklilikleri öğren; ilgini staj ve gözlemle erken sına.",
+  reflect:"Kendine sor: Hukuk okuyup avukat olmasam hangi alanda çalışmak isterdim?"
+}
+];
+var SCENES_LAW = [
+  qs("adliye",    { loc:"Adliye", time:"Duruşma arası", pWho:"can", me:{x:88,dir:"right",pose:"stand",mood:"worried"}, p:{x:272,dir:"left",pose:"open",mood:"neutral",bad:"worried"},
+    alt:"Adliyede, duvarda adalet terazisi sallanıyor; Avukat Can seninle konuşuyor." }),
+  qs("kutuphane", { loc:"Baro kütüphanesi", time:"Öğleden sonra", pWho:"can", me:{x:92,dir:"right",pose:"stand",mood:"worried"}, p:{x:280,dir:"left",pose:"point",mood:"neutral",bad:"upset"},
+    alt:"Baro kütüphanesinde raflar dolusu kanun kitabı var; Can masadaki dosyaları gösteriyor." }),
+  qs("amfi",      { loc:"Hukuk fakültesi", time:"Ders", pWho:"can", props:amfiProps(["ANAYASA m. 36", "Hak arama hürriyeti", "İddia  ⇄  Savunma"]),
+    me:{x:96,dir:"right",pose:"stand",mood:"worried"}, p:{x:268,dir:"left",pose:"point",mood:"neutral",bad:"upset"},
+    alt:"Hukuk fakültesinde tahtada anayasa maddesi yazıyor; Can tahtayı gösteriyor." }),
+  qs("ofis",      { loc:"Hukuk bürosu", time:"Staj", pWho:"can", me:{x:96,dir:"right",pose:"stand",mood:"neutral"}, p:{x:284,dir:"left",pose:"crossed",mood:"worried",bad:"upset"},
+    alt:"Hukuk bürosunda Can kollarını kavuşturmuş, gizlilik konusunu soruyor." }),
+  qs("adliye",    { time:"Karar günü", tint:"rgba(20,30,60,.16)", pWho:"can", me:{x:88,dir:"right",pose:"stand",mood:"worried"}, p:{x:272,dir:"left",pose:"stand",mood:"sad",bad:"sad"},
+    alt:"Duruşma salonunun önünde Can davayı kaybetmenin üzüntüsüyle duruyor." }),
+  qs("gorusme",   { loc:"Müvekkil görüşmesi", time:"Sabah", pWho:"can", me:{x:90,dir:"right",pose:"stand",mood:"worried"}, p:{x:272,dir:"left",pose:"open",mood:"worried",bad:"upset"},
+    alt:"Toplantı odasında Can müvekkili sana anlatmanı istiyor." }),
+  qs("kafe",      { time:"Akşam üstü", pWho:"can", me:{x:100,dir:"right",pose:"crossed",mood:"upset"}, p:{x:262,dir:"left",pose:"open",mood:"neutral",bad:"worried"},
+    alt:"Kafede Can savunma hakkını anlatıyor; sen kollarını kavuşturmuş düşünüyorsun." }),
+  qs("plan",      { loc:"Salon", time:"Tercih listesi", pWho:"can", me:{x:112,dir:"right",pose:"stand",mood:"worried"}, p:{x:186,dir:"right",pose:"point",mood:"neutral",bad:"upset"},
+    alt:"Laptopta tercih listene bakıyorsunuz; Can ekranı gösteriyor." })
+];
+
+
+/* Boyutlar: 0 Motivasyon ve Kariyer · 1 Okuma ve Düşünme · 2 Etik ve Gizlilik · 3 İletişim ve Dayanıklılık */
+attachScenes(SCEN_LAW, SCENES_LAW, [0,1,1,2,3,3,2,0], [0,1,1,1,2,1,2,2]);
+// Adliyedeki sahnelerde Av. Can cübbesiyle görünür.
+SCENES_LAW[0].p.acc = "robe"; SCENES_LAW[4].p.acc = "robe";
+(function(){
+var S = maker("can");
+var MORE = [
+S(0, 0, "Mesleğin günü", "Avukatın sıradan bir günü",
+  "Can seni bir gün boyunca peşinden götürdü: sabah iki duruşma, öğlen dilekçe yazımı, akşam müvekkil görüşmeleri.",
+  "Günün sonuna geldik. Avukatlığın sıradan bir günü sana nasıl geldi?",
+  [["Çok sıkıcıydı açıkçası. Bu kadar yazı ve bekleme olacağını bilsem hiç gelmezdim, dizilerde böyle değil.", "Dizilerde sadece heyecanlı anları görüyorsun.", "Mesleğin sıradan yüzünü reddetmek, yıllarca sürecek bir işte hayal kırıklığına yol açabilir."],
+   ["Yorucuydu ama fena değildi. Ben büyük davalara bakarım nasılsa, bu tür işlerle pek uğraşmam.", "Büyük davalar da bu işlerden oluşur.", "Gerçeği görüyorsun ama sıradan işlerden kaçabileceğini varsaymak gerçekçi değil."],
+   ["Yorucuydu ama dilekçenin duruşmayı nasıl etkilediğini görmek ilginçti; yazmayı öğrenmek istiyorum.", "Bunu fark etmen çok değerli.", "Mesleğin sıradan yanında da anlam buluyor ve geliştirmek istediğin beceriyi görüyorsun."]],
+  "Mesleği bir gün boyunca yakından izle; sıradan işlerde de anlam bulabiliyor musun, bak.",
+  "Kendine sor: Bir avukatın sıradan gününün hangi kısmı bana en çok uyuyor?",
+  ["adliye","Adliye","Akşam","stand","neutral","open","neutral","worried",undefined,"robe"]),
+S(0, 0, "Bölüm seçimi", "Hukuk mu, siyaset bilimi mi?",
+  "Hem hukuk hem siyaset bilimi seni çekiyor. Kafede Can'a hangisini seçmen gerektiğini sordun.",
+  "İkisi de güzel alanlar. Karar verirken neye bakacaksın?",
+  [["Hangisinin puanı yüksekse onu seçerim. Puanı yüksek olan daha değerlidir, başka bir şeye bakmama gerek yok.", "Puan sadece bir giriş koşulu ama.", "Yalnızca puana bakmak, alanın sana uygunluğunu ve kariyer olanaklarını göz ardı eder."],
+   ["Bilmiyorum, belki birini seçip sonra değiştiririm. Nasılsa yatay geçiş falan var diye duymuştum.", "Var ama kolay değil.", "Esneklik iyi ama belirsiz bir planla seçmek zaman ve emek kaybına yol açabilir."],
+   ["İkisinin ders planlarına ve mezunların işlerine baktım; hukukun dersleri beni daha çok heyecanlandırdı.", "Doğru şeylere bakmışsın.", "Ders içeriğini ve kariyer yollarını karşılaştırıyor, kendi ilgine göre karar veriyorsun."]],
+  "Alanları puanla değil, ders içeriği ve mezunların yaptığı işlerle karşılaştır.",
+  "Kendine sor: Hangi alanın ilk yıl derslerini okurken heyecanlanıyorum?",
+  ["kafe","Kafe","Öğleden sonra","stand","worried","open","neutral","worried"]),
+S(1, 1, "Mantık", "Kişiye saldırı",
+  "Can sana bir tartışma programından kısa bir bölüm izletti. Konuşmacılardan biri, karşısındakinin fikrine değil kişiliğine saldırıyor.",
+  "Bu konuşmacının argümanında bir sorun görüyor musun?",
+  [["Bence haklı, karşısındaki zaten güvenilmez biri. Kişiliği kötüyse söylediği de yanlıştır, bu kadar basit.", "Kişilik ile argüman ayrı şeyler ama.", "Kişiye saldırıyı argüman sanmak, hukukta en sık yapılan mantık hatalarından birini kabul etmek demek."],
+   ["Bir sorun var gibi ama ne olduğunu bilmiyorum. Bu tür şeylere pek dikkat etmem, kimin haklı olduğuna bakarım.", "Nedenini bulmak işin anahtarı.", "Sezgin doğru ama gerekçeyi bulamamak hukuki düşünmeyi zayıflatır."],
+   ["Fikri değil kişiliği eleştiriyor. Bu bir mantık hatası; karşı argümana hiç cevap vermemiş aslında.", "Tam isabet, bu bir hukukçunun dikkati.", "Argüman ile kişiyi ayırıyor ve hatayı gerekçesiyle tespit ediyorsun."]],
+  "Argümanı kişiden ayır; mantık hatalarını gerekçesiyle tespit et.",
+  "Kendine sor: Sevmediğim birinin haklı olabileceğini kabul edebiliyor muyum?",
+  ["ofis","Hukuk bürosu","Öğle arası","stand","neutral","point","neutral","worried"]),
+S(1, 1, "Uygulama", "Kim haklı? Gerekçelendiriniz.",
+  "Fakültede ilk vizeye hazırlanıyorsun. Can sana bir sınav sorusu gösterdi: bir olay ve altında 'Kim haklı? Gerekçelendiriniz.'",
+  "Bu soruya nasıl çalışırsın? Kanun maddelerini ezberlemek yeter mi?",
+  [["Maddeleri ezberler, sınavda yazarım. Hoca maddeyi görünce puan verir, gerekçe çok da önemli değil bence.", "Bu soruda gerekçe her şey.", "Hukuk sınavları maddeyi bilmekten çok, onu olaya uygulamayı ve gerekçelendirmeyi ölçer."],
+   ["Ezberlerim ama örnek olaylara da bakarım belki. Hangisinin çıkacağını bilmediğim için kafam karışık.", "Örnek olay çözmek tam doğru yol.", "Doğru yöne bakıyorsun ama düzenli bir uygulama planı yapmadan kalıyorsun."],
+   ["Maddeyi öğrenip örnek olaylara uygulayacağım; arkadaşlarla birbirimize olay soracağız.", "Bu yöntemle çok iyi sonuç alırsın.", "Bilgiyi uygulamaya dönüştürüyor ve gerekçelendirme becerini düzenli çalışıyorsun."]],
+  "Madde ezberleme; maddeyi olaya uygulayıp gerekçelendirmeyi çalış.",
+  "Kendine sor: Bir kuralı ezberlemek ile onu bir duruma uygulamak arasındaki farkı yaşadım mı?",
+  ["kutuphane","Fakülte kütüphanesi","Vize haftası","stand","worried","point","neutral","upset"]),
+S(2, 2, "Çıkar çatışması", "Arkadaşının babası",
+  "Hayal et: Can'ın bürosunda stajdasın. Büroya gelen yeni bir dava, yakın arkadaşının babasına karşı açılacak.",
+  "Bu davada çalışmak senin için sorun yaratır mı? Ne yaparsın?",
+  [["Sorun yok, kimseye söylemem. Hatta arkadaşıma biraz bilgi verip yardımcı olabilirim, ne de olsa dostum.", "Bu, ciddi bir etik ihlal olur.", "Karşı tarafa bilgi sızdırmak müvekkile ihanettir ve ağır bir meslek ihlalidir."],
+   ["Söylemeden dosyada çalışmaya devam ederim. Ben tarafsız kalabilirim, bunu kimsenin bilmesine gerek yok.", "Tarafsız kalsan bile bunu bildirmen gerek.", "Niyetin dürüst olabilir ama çıkar çatışmasını gizlemek güveni ve davayı riske atar."],
+   ["Durumu hemen büroya açıklar, bu davada çalışmamayı isterim. Arkadaşımla da davayı hiç konuşmam.", "Doğrusu bu; şeffaflık her şeyi korur.", "Çıkar çatışmasını açıklıyor, kendini davadan çekiyor ve gizliliği koruyorsun."]],
+  "Çıkar çatışmasını hemen açıkla ve gerekirse davadan çekil.",
+  "Kendine sor: Kişisel bağlarım işimi etkileyebileceğinde bunu söyleyebilir miyim?",
+  ["ofis","Hukuk bürosu","Sabah","stand","worried","crossed","worried","upset"]),
+S(2, 1, "Sosyal medya", "Sert bir paylaşım",
+  "Kamuoyunda çok konuşulan bir dava hakkında sosyal medyada sert bir paylaşım yapmak istiyorsun. Kafede taslağı Can'a gösterdin.",
+  "Bunu paylaşmadan önce bir düşün. Hukukçu olarak neye dikkat etmelisin?",
+  [["Herkes yazıyor, ben de yazarım. İfade özgürlüğü var, kimse bana neyi yazacağımı söyleyemez bence.", "Özgürlük var ama sorumluluk da var.", "Yargılanan kişiler hakkında kesin hüküm vermek, masumiyet karinesini ve meslek itibarını zedeleyebilir."],
+   ["Biraz yumuşatıp paylaşırım. Adını vermeden ima ederim, herkes kimden bahsettiğimi anlar zaten.", "İma etmek de aynı etkiyi yaratır.", "Yumuşatmak yetmez; ima yoluyla da birini suçlu ilan etmiş olursun."],
+   ["Karar çıkmadan kimseyi suçlu ilan etmem. Duygumu değil, davanın hukuki sorusunu tartışırım.", "Tam bir hukukçu duruşu.", "Masumiyet karinesini gözetiyor ve tartışmayı kişilerden hukuki meseleye taşıyorsun."]],
+  "Karar verilmeden kimseyi suçlu ilan etme; tartışmayı hukuki soruya taşı.",
+  "Kendine sor: Paylaştıklarım beş yıl sonra meslek hayatımı nasıl etkiler?",
+  ["kafe","Kafe","Akşam","stand","upset","open","worried","upset"]),
+S(3, 2, "Topluluk önünde", "Kurgusal duruşma",
+  "Fakültedeki kurgusal duruşma yarışmasında ilk konuşmayı sen yapacaksın. Ellerin titriyor; Can seyircilerin arasında.",
+  "Beş dakika sonra sıra sende. Nasılsın?",
+  [["Yapamayacağım, çekilmek istiyorum. Herkesin önünde rezil olacağım, benim yerime başkası konuşsun.", "Hazırlandın, bunu yapabilirsin.", "Son anda kaçmak kısa süreli rahatlama sağlar ama korkuyu büyütür."],
+   ["Çok heyecanlıyım ama kâğıttan okurum, kimseyle göz teması kurmam. Böylece en azından bitiririm.", "Okumak güvenli ama etkisini azaltır.", "Devam etmen iyi ama korkudan tamamen kâğıda sığınmak konuşmanın gücünü düşürür."],
+   ["Heyecanlıyım, bu normal. Nefes alıp ilk cümlemi ezbere söyler, sonra notlarımla devam ederim.", "Harika bir taktik, başla!", "Heyecanı normal karşılıyor ve onu yönetecek basit bir yöntem kullanıyorsun."]],
+  "Heyecanı normal kabul et; ilk cümleni ezberle, nefes al ve notlarınla devam et.",
+  "Kendine sor: Topluluk önünde konuşmayı en son ne zaman denedim?",
+  ["amfi","Kurgusal duruşma","Yarışma günü","stand","worried","open","neutral","worried",undefined,undefined,
+   amfiProps(["KURGUSAL DURUŞMA", "Davacı  ⇄  Davalı", "Süre: 5 dakika"])]),
+S(3, 2, "Sabır", "Yine ertelendi",
+  "Can'ın üç yıldır süren bir davası yine ertelendi. Müvekkil çok sinirli; adliye koridorundasınız.",
+  "Bu dava belki iki yıl daha sürecek. Bu kadar uzun süreçlerde nasıl sabırlı kalırsın?",
+  [["Ben bu kadar bekleyemem, sabırsız biriyim. Böyle davaları hiç almam, hızlı biten işlere bakarım.", "Ama hukukta çoğu şey zaman alır.", "Hukuki süreçlerin uzunluğunu kabul etmemek, mesleğin temel bir gerçeğiyle çatışmak demek."],
+   ["Sıkılırdım ama yapacak bir şey yok. Dosyayı kenara koyar, duruşma günü gelince yeniden açarım.", "Arada müvekkil de bilgi bekler ama.", "Sabırlı olman iyi ama süreci pasif beklemek müvekkille iletişimi ve dosya hâkimiyetini zayıflatır."],
+   ["Takvimi çıkarıp müvekkile düzenli bilgi verirdim; beklerken de yeni deliller arardım.", "Uzun davalar böyle kazanılır.", "Uzun süreci planlıyor, müvekkili bilgilendiriyor ve bekleme süresini verimli kullanıyorsun."]],
+  "Uzun süreçleri planla, müvekkili düzenli bilgilendir, beklerken dosyayı güçlendir.",
+  "Kendine sor: Sonucunu yıllar sonra göreceğim bir işte ne kadar sabırlı olabilirim?",
+  ["adliye","Adliye","Erteleme günü","stand","worried","crossed","worried","upset","rgba(20,30,60,.14)","robe"])
+];
+QUIZ.law = { acc:"acc-p", parent:"career", head:"Hukuk Eğitimi Görmeye", sfx:"overture", eyebrow:"HUKUK",
+  card:{t:"Hukuk Eğitimi", h:"Görmeye Ne Kadar Hazırsın?", s:"Okuma, tartışma, gizlilik ve etik ikilemler; yanında Avukat Can var."},
+  lead:"Hukuk; yüzlerce sayfa okuma, tartışma, gizlilik ve etik ikilemler demek. Avukat Can sahneler boyunca yanında. Kararlarını dene ve bu eğitime ne kadar hazır olduğunu öğren.",
+  dims:["Motivasyon ve Kariyer", "Okuma ve Düşünme", "Etik ve Gizlilik", "İletişim ve Dayanıklılık"],
+  pool:SCEN_LAW.concat(MORE),
+  self:[
+    {q:"Hukuk mezunlarının kariyer yollarını biliyor musun?", o:[["Sadece avukatlığı",0],["Birkaçını",1],["Hepsini ve gereken sınavları araştırdım",2]]},
+    {q:"Uzun ve ağır bir metni en son ne zaman sonuna kadar okudun?", o:[["Hatırlamıyorum",0],["Birkaç ay önce",1],["Düzenli okuyorum",2]]},
+    {q:"Sana anlatılan bir sırrı saklama konusunda nasılsın?", o:[["Bazen ağzımdan kaçar",0],["Genelde saklarım",1],["Her zaman saklarım",2]]},
+    {q:"Topluluk önünde konuşmak sana nasıl gelir?", o:[["Çok zor",0],["Heyecanlanırım ama yaparım",1],["Rahatım ya da üzerinde çalışıyorum",2]]}
+  ],
+  acts:[
+    ["Bir duruşmayı izlemek için adliyeye git.", "Hukuk mezunlarının kariyer yollarını ve gereken sınavları araştır.", "Bir avukatla yarım saatlik bir görüşme ayarla."],
+    ["Her gün bir makale ya da köşe yazısı okuyup kendi cümlelerinle özetle.", "Bir tartışmada karşı görüşün en güçlü gerekçelerini yaz.", "Bir mantık hataları listesi edin ve günlük hayatta ara."],
+    ["Gizlilik ve çıkar çatışması kavramlarını araştır.", "Sosyal medyada paylaşmadan önce sorman gereken üç soruyu yaz.", "Bir etik ikilem üzerine bir arkadaşınla tartış."],
+    ["Okulda ya da bir kulüpte topluluk önünde konuşmayı dene.", "Bir münazara kulübüne katıl.", "Zor bir haberi sakin bir dille anlatmayı prova et."]
+  ],
+  hero: qs("adliye", { pWho:"can", me:{x:96,dir:"right",pose:"stand",mood:"happy"}, p:{x:272,dir:"left",pose:"open",mood:"happy",acc:"robe"},
+    alt:"Adliyede adalet terazisinin altında, cübbeli Avukat Can seni karşılıyor." }),
+  win: ov(qs("adliye", { loc:"Cübbe", pWho:"can", me:{x:96,dir:"right",pose:"joy",mood:"happy"}, p:{x:272,dir:"left",pose:"joy",mood:"happy",acc:"robe"},
+    alt:"Adliyede Can'la sevinçle kollarınızı açmışsınız, konfeti yağıyor." }), { fx:winFx }),
+  tiers:[
+    {min:80, t:"Cübbeye Hazırsın", d:"Okumaya, tartışmaya ve etik sorular üzerine düşünmeye hazırsın. Hukuk eğitimi senin için doğru bir yol olabilir."},
+    {min:50, t:"Neredeyse Hazırsın", d:"İlgin var ama okuma alışkanlığın, iletişimin ya da kariyer bilgin güçlendirilebilir. Boyut grafiğine ve sana önerilen üç adıma bak."},
+    {min:0,  t:"Biraz Daha Keşif Gerek", d:"Hukuku seçmeden önce mesleğin günlük yüzünü tanıman iyi olur. Bir duruşma izle, bir avukatla konuş ve yeniden dene."}
+  ],
+  tips:[
+    ["Dizilerden değil, gerçekten öğren.", "Bir duruşma izle, bir avukatla konuş."],
+    ["Okumayı alışkanlık yap.", "Ağır metinleri okuyup kendi cümlelerinle özetle."],
+    ["Karşı görüşü güçlü kur.", "Karşı tarafı anlamak kendi görüşünü de güçlendirir."],
+    ["Gizlilik kırmızı çizgidir.", "Nazik ama net bir sınır koy."],
+    ["Etik sınırlarını düşün.", "Adil yargılanma hakkını ve kendi değerlerini birlikte tart."]
+  ] };
+})();

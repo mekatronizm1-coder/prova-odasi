@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prova Odası: Karar Anı</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/ek.css">
+<link rel="stylesheet" href="css/kalite.css">
+</head>
+<body>
+<div id="splash" aria-hidden="true">
+  <div class="sp-logo"><svg viewBox="12 12 84 84"><defs><linearGradient id="spg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2A9C9D"/><stop offset="1" stop-color="#0F4F50"/></linearGradient></defs>
+    <rect x="12" y="12" width="84" height="84" rx="24" fill="url(#spg)"/>
+    <path class="ring" d="M75.25 48.31A22 22 0 1 1 59.69 32.75" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round"/>
+    <path class="tick" d="M43 55L51 63L66 46" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="twinkle" d="M72 28l2.2 5.8 5.8 2.2-5.8 2.2-2.2 5.8-2.2-5.8-5.8-2.2 5.8-2.2z" fill="#F4D06A"/></svg></div>
+  <div class="sp-t">Prova <em>Odası</em></div>
+  <div class="sp-s">Karar Anı · Büyük Kararlar İçin Kısa Provalar</div>
+</div>
+<main class="wrap" id="app"></main>
+
+<!-- İçerik sürümü (derlemesiz güncelleme) -->
+<script src="js/icerik.js"></script>
+<!-- Evlilik bölümü ve ortak çizim/ses motoru -->
+<script src="js/evlilik-icerik.js"></script>
+<script src="js/temel.js"></script>
+<script src="js/evlilik-sahneler.js"></script>
+<script src="js/evlilik-akis.js"></script>
+<script src="js/anlar.js"></script>
+<script src="js/birlikte.js"></script>
+<!-- Prova Odası dekorları, karakterleri ve sahne yardımcıları -->
+<script src="js/hazir-dekor.js"></script>
+<!-- İçerikler: her dosya bir simülasyon tanımlar -->
+<script src="js/veri/sehir.js"></script>
+<script src="js/veri/is.js"></script>
+<script src="js/veri/cocuk.js"></script>
+<script src="js/veri/yurtdisi.js"></script>
+<script src="js/veri/girisim.js"></script>
+<script src="js/veri/emeklilik.js"></script>
+<script src="js/veri/tip.js"></script>
+<script src="js/veri/hemsirelik.js"></script>
+<script src="js/veri/psikoloji.js"></script>
+<script src="js/veri/muhendislik.js"></script>
+<script src="js/veri/yazilim.js"></script>
+<script src="js/veri/mimarlik.js"></script>
+<script src="js/veri/hukuk.js"></script>
+<script src="js/veri/ogretmenlik.js"></script>
+<!-- Ekranlar ve akış -->
+<script src="js/hazir-motor.js"></script>
+<script src="js/reklam.js"></script>
+<script src="js/analiz.js"></script>
+<script src="js/baslat.js"></script>
+</body>
+</html>

@@ -1,0 +1,317 @@
+/* =====================================================================
+   Prova Odası  Ana ekran, şehir ve iş değiştirme simülasyonları
+   ===================================================================== */
+
+/* ---------- Yeni karakterler (şehir ve iş sahnelerinde karşındaki kişi) ---------- */
+var NPC = {
+  kardes:  {n:"Kardeşin",        g:"Kardeşinin",       pal:{gender:"m", skin:"#D99E73", hair:"#2A2430", style:"curly",    face:"glasses",  shirt:"#C9922F", pants:"#2A3345", w:36}},
+  mudur:   {n:"Müdürün",         g:"Müdürünün",        pal:{gender:"f", skin:"#D99E73", hair:"#2A2430", style:"bun",      face:"glasses",  shirt:"#7B6AA6", pants:"#2A3345", w:32}},
+  ece:     {n:"Ece",             g:"Ece'nin",          pal:{gender:"f", skin:"#F6D3B5", hair:"#D9B26A", style:"ponytail", face:"freckles", shirt:"#2F6F8F", pants:"#3B3A55", w:32}},
+  mert:    {n:"Mert",            g:"Mert'in",          pal:{gender:"m", skin:"#EDBB93", hair:"#6B4530", style:"short",    face:"none",     shirt:"#2F6F8F", pants:"#2A3345", w:36}},
+  uzman:   {n:"İşe alım uzmanı", g:"Uzmanın",          pal:{gender:"f", skin:"#8E5A3A", hair:"#2A2430", style:"curly",    face:"earring",  shirt:"#C9922F", pants:"#3B3A55", w:32}},
+  yonetici:{n:"Yönetici",        g:"Yöneticinin",      pal:{gender:"m", skin:"#B9774F", hair:"#C9CDD3", style:"buzz",     face:"beard",    shirt:"#3A4254", pants:"#1F232C", w:38}},
+  ik:      {n:"İK uzmanı",       g:"İK uzmanının",     pal:{gender:"f", skin:"#EDBB93", hair:"#8B5A3C", style:"bob",      face:"earring",  shirt:"#3F8F6B", pants:"#3B3A55", w:32}},
+  yeni:    {n:"Yeni müdürün",    g:"Yeni müdürünün",   pal:{gender:"m", skin:"#F6D3B5", hair:"#4A3326", style:"short",    face:"glasses",  shirt:"#7B6AA6", pants:"#2A3345", w:36}}
+};
+for(var nk in NPC) PAL[nk] = NPC[nk].pal;
+
+/* ---------- Yeni dekorlar ---------- */
+function trainSvg(col){
+  var s = '<g class="trainby"><rect x="0" y="116" width="230" height="42" rx="8" fill="'+col+'"/>'+
+    '<path d="M222 116H234Q262 124 262 158H222Z" fill="'+col+'"/><path d="M236 122Q252 128 255 142H236Z" fill="#CFE8FF"/>';
+  for(var i=0;i<7;i++) s += '<rect x="'+(12+i*30)+'" y="124" width="20" height="13" rx="2" fill="#CFE8FF"/>';
+  s += '<rect x="0" y="144" width="262" height="4" fill="#fff" opacity=".85"/>';
+  [24,54,180,210].forEach(function(x){ s += '<circle cx="'+x+'" cy="159" r="4.5" fill="#1E2430"/>'; });
+  return s+'</g>';
+}
+function tramSvg(){
+  var s = '<g class="trainby slow"><path d="M50 118L66 104L82 118" stroke="#3A4254" stroke-width="1.5" fill="none"/>'+
+    '<rect x="0" y="118" width="150" height="40" rx="9" fill="#E3A72F"/><rect x="0" y="146" width="150" height="5" fill="#C24F6B"/>';
+  for(var i=0;i<4;i++) s += '<rect x="'+(10+i*35)+'" y="125" width="24" height="15" rx="3" fill="#FFF7E0"/>';
+  [22,128].forEach(function(x){ s += '<circle cx="'+x+'" cy="159" r="4.5" fill="#1E2430"/>'; });
+  return s+'</g>';
+}
+function winGrid(x0, y0, cols, rows){
+  var s = "";
+  for(var r=0;r<rows;r++) for(var c=0;c<cols;c++){
+    var k = (r*7+c*3+x0)%5;
+    s += '<rect'+(k===0 && r%2 ? ' class="twinkle" style="animation-delay:'+((r+c)%4*.4)+'s"' : '')+' x="'+(x0+c*12)+'" y="'+(y0+r*16)+'" width="6" height="8" fill="#FFF3C4" opacity="'+(k<2?.95:.6)+'"/>';
+  }
+  return s;
+}
+function boxSvg(x, y, w, h, t){
+  return '<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" rx="2" fill="#C99A5B" stroke="#A87A40"/>'+
+    '<rect x="'+(x+w/2-3)+'" y="'+y+'" width="6" height="'+h+'" fill="#E7C891" opacity=".8"/>'+
+    (t ? '<text x="'+(x+w/2)+'" y="'+(y+h-6)+'" text-anchor="middle" font-size="6" font-weight="700" fill="#6B4A22">'+t+'</text>' : '');
+}
+var BOXES = boxSvg(132,140,40,30,"MUTFAK")+boxSvg(174,146,34,24,"KİTAP")+boxSvg(142,116,30,24,"");
+function clockSvg(x, y){
+  return '<circle cx="'+x+'" cy="'+y+'" r="13" fill="#fff" stroke="#55627A" stroke-width="2"/>'+
+    '<path d="M'+x+' '+y+'L'+(x-6)+' '+(y-4)+'" stroke="#2A3345" stroke-width="2" stroke-linecap="round"/>'+
+    '<path class="sweep" style="transform-origin:'+x+'px '+y+'px" d="M'+x+' '+y+'V'+(y-11)+'" stroke="#C24F6B" stroke-width="1.4" stroke-linecap="round"/><circle cx="'+x+'" cy="'+y+'" r="1.8" fill="#2A3345"/>';
+}
+var PLANT = '<rect x="326" y="140" width="20" height="30" rx="3" fill="#B0674A"/><path d="M336 140Q324 120 330 104M336 140Q340 114 346 100M336 140Q352 124 352 112" stroke="#4E8F5B" stroke-width="5" fill="none" stroke-linecap="round"/>';
+
+BG.gar = { loc:"Tren garı", wall:"#DCE4EC", floor:"#9DA8B6", tint:"",
+  props:
+  '<path d="M14 112V52Q62 6 110 52V112Z" fill="url(#sky2)"/><path d="M14 112V52Q62 6 110 52V112Z M62 18V112 M14 70H110" fill="none" stroke="#fff" stroke-width="4"/>'+
+  '<path d="M250 112V52Q298 6 346 52V112Z" fill="url(#sky2)"/><path d="M250 112V52Q298 6 346 52V112Z M298 18V112 M250 70H346" fill="none" stroke="#fff" stroke-width="4"/>'+
+  '<path d="M150 0V14M210 0V14" stroke="#55627A" stroke-width="2"/><rect x="132" y="14" width="96" height="42" rx="4" fill="#1E2430"/>'+
+  '<text x="140" y="27" font-size="7" font-weight="700" fill="#9FE3FF">KALKIŞ</text><circle class="twinkle" cx="219" cy="24" r="2.4" fill="#5BE08A"/>'+
+  '<text x="140" y="39" font-size="7.5" fill="#F4D06A">08:15</text><text x="164" y="39" font-size="7.5" fill="#F4D06A">YENİ ŞEHİR</text>'+
+  '<text x="140" y="50" font-size="7.5" fill="#F4D06A" opacity=".65">09:40</text><text x="164" y="50" font-size="7.5" fill="#F4D06A" opacity=".65">MEMLEKET</text>'+
+  clockSvg(180, 80)+
+  '<rect y="160" width="360" height="10" fill="#6B7584"/>'+trainSvg("#C24F6B")+'<rect y="166" width="360" height="4" fill="#E3C14A"/>' };
+
+BG.sokak = { loc:"Yeni şehir", wall:"#BFE0F5", floor:"#A7AFBA", tint:"",
+  props:
+  '<circle class="glow" cx="312" cy="30" r="26" fill="#FFE08A" opacity=".25"/><circle cx="312" cy="30" r="15" fill="#FFE08A"/>'+
+  '<g class="drift" fill="#fff" opacity=".9"><ellipse cx="60" cy="30" rx="22" ry="8"/><ellipse cx="78" cy="26" rx="14" ry="8"/></g>'+
+  '<g class="drift slow" fill="#fff" opacity=".8"><ellipse cx="200" cy="22" rx="18" ry="6"/></g>'+
+  '<g class="fly" fill="none" stroke="#3A4254" stroke-width="1.5" stroke-linecap="round"><path d="M0 50q4 -4 8 0q4 -4 8 0"/><path d="M16 40q3 -3 6 0q3 -3 6 0"/></g>'+
+  '<rect x="0" y="70" width="52" height="100" fill="#7C93B3"/><rect x="56" y="48" width="44" height="122" fill="#C98A6B"/><rect x="104" y="80" width="56" height="90" fill="#8FA9C4"/>'+
+  '<rect x="164" y="56" width="40" height="114" fill="#E3B26A"/><rect x="208" y="74" width="60" height="96" fill="#7FA88A"/><rect x="272" y="60" width="44" height="110" fill="#B07A9C"/><rect x="320" y="84" width="40" height="86" fill="#8FA0B8"/>'+
+  winGrid(8,80,4,2)+winGrid(64,58,3,3)+winGrid(112,88,4,1)+winGrid(170,66,3,3)+winGrid(216,84,4,2)+winGrid(278,70,3,3)+winGrid(326,94,3,1)+
+  '<path d="M0 104H360" stroke="#3A4254" stroke-width="1" opacity=".5"/>'+tramSvg()+
+  '<rect y="160" width="360" height="10" fill="#8C95A2"/>'+
+  '<rect x="176" y="96" width="4" height="74" fill="#3A4254"/><path d="M168 96H188L184 88H172Z" fill="#3A4254"/><circle class="glow" cx="178" cy="100" r="12" fill="#FFE2A0" opacity=".3"/>' };
+
+BG.daire = { loc:"Boş daire", wall:"#EEE7DB", floor:"#C4A57F", tint:"",
+  props:
+  '<rect x="20" y="24" width="96" height="80" fill="url(#sky2)"/><g fill="#9DB3CC"><rect x="26" y="70" width="14" height="34"/><rect x="44" y="58" width="16" height="46"/><rect x="64" y="76" width="12" height="28"/><rect x="82" y="64" width="14" height="40"/><rect x="100" y="80" width="12" height="24"/></g>'+
+  '<path d="M20 24H116V104H20Z M68 24V104" fill="none" stroke="#fff" stroke-width="4"/>'+
+  '<path d="M30 170H120L150 210H40Z" fill="#FFE9A8" opacity=".25"/>'+
+  '<path d="M190 0V40" stroke="#55627A" stroke-width="1.5"/><circle class="glow" cx="190" cy="46" r="24" fill="#FFE2A0" opacity=".3"/><circle cx="190" cy="46" r="6" fill="#FFE9A8"/>'+
+  '<path d="M300 170L318 92M336 170L318 92" stroke="#8C6E52" stroke-width="4"/><path d="M304 152H332M308 134H328M312 116H324" stroke="#8C6E52" stroke-width="3"/>'+
+  '<rect x="156" y="150" width="22" height="20" rx="2" fill="#E8EEF5" stroke="#9AA6B8"/><path d="M156 155H178" stroke="#2F9E9F" stroke-width="4"/><path d="M158 150Q167 140 176 150" fill="none" stroke="#9AA6B8" stroke-width="1.5"/>' };
+
+BG.ofis = { loc:"Ofis", wall:"#DCE3EA", floor:"#A3AFBC", tint:"",
+  props:
+  '<rect x="16" y="20" width="132" height="84" fill="url(#sky)"/><g fill="#6E86A6"><rect x="22" y="62" width="16" height="42"/><rect x="42" y="46" width="20" height="58"/><rect x="66" y="70" width="14" height="34"/><rect x="84" y="40" width="18" height="64"/><rect x="106" y="58" width="16" height="46"/><rect x="126" y="72" width="16" height="32"/></g>'+
+  '<path d="M16 20H148V104H16Z M82 20V104" fill="none" stroke="#fff" stroke-width="4"/>'+
+  clockSvg(300, 40)+
+  '<rect x="142" y="122" width="110" height="8" rx="2" fill="#5A6478"/><rect x="150" y="130" width="6" height="40" fill="#4A5266"/><rect x="238" y="130" width="6" height="40" fill="#4A5266"/>'+
+  '<rect x="170" y="80" width="56" height="38" rx="3" fill="#243049"/><rect x="174" y="84" width="48" height="30" fill="#EAF4FB"/><rect x="194" y="118" width="8" height="4" fill="#3C4A5E"/>'+
+  '<rect class="grow" x="180" y="96" width="7" height="16" fill="#2F9E9F"/><rect class="grow" style="--gd:.4s" x="192" y="90" width="7" height="22" fill="#E3A72F"/><rect class="grow" style="--gd:.8s" x="204" y="88" width="7" height="24" fill="#C24F6B"/>'+
+  '<rect x="232" y="110" width="10" height="12" rx="2" fill="#C24F6B"/><g class="steam" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".8"><path d="M235 106Q232 100 236 94"/><path d="M240 106Q237 100 241 94"/></g>'+
+  PLANT };
+
+BG.gorusme = { loc:"Toplantı odası", wall:"#E6E2EF", floor:"#AAA4BF", tint:"",
+  props:
+  '<rect x="10" y="20" width="56" height="150" fill="#CFE3EE" opacity=".55"/><path d="M10 20H66V170H10Z M38 20V170" fill="none" stroke="#fff" stroke-width="3"/>'+
+  '<rect x="118" y="20" width="124" height="70" rx="3" fill="#fff" stroke="#C9C3D9" stroke-width="2"/><path d="M130 80H232M130 30V80" stroke="#C9C3D9" stroke-width="1.5"/>'+
+  '<path class="route" d="M132 74L160 60L186 66L226 36" fill="none" stroke="#2F9E9F" stroke-width="2.5" stroke-dasharray="5 4"/><path d="M226 36L218 37M226 36L224 44" stroke="#2F9E9F" stroke-width="2.5" stroke-linecap="round"/>'+
+  '<g fill="#C24F6B"><circle cx="132" cy="74" r="2.5"/><circle cx="160" cy="60" r="2.5"/><circle cx="186" cy="66" r="2.5"/></g><rect x="150" y="90" width="60" height="3" fill="#C9C3D9"/>'+
+  '<rect x="128" y="124" width="104" height="8" rx="3" fill="#6A5A86"/><rect x="138" y="132" width="6" height="38" fill="#574873"/><rect x="216" y="132" width="6" height="38" fill="#574873"/>'+
+  '<rect x="146" y="114" width="16" height="10" fill="#fff"/><path d="M149 118H159M149 121H157" stroke="#9AA6B8" stroke-width="1.2"/><rect x="196" y="110" width="7" height="14" rx="2" fill="#CFE8FF"/><rect x="208" y="110" width="7" height="14" rx="2" fill="#CFE8FF"/>'+
+  PLANT.replace("#B0674A","#7B6AA6") };
+
+function qs(bg, o){ return mk(bg, o); }
+
+
+/* =====================================================================
+   Meslek Tercihleri: mühendislik, tıp ve hukuk eğitimi simülasyonları.
+   Her simülasyonda o meslekten tek bir kişi sekiz sahne boyunca yanındadır.
+   ===================================================================== */
+NPC.ozan = {n:"Ozan",     g:"Ozan'ın", pal:{gender:"m", skin:"#D99E73", hair:"#2A2430", style:"curly",    face:"glasses", shirt:"#3F8F6B", pants:"#2A3345", w:36}};
+NPC.selin = {n:"Dr. Selin", g:"Selin'in", pal:{gender:"f", skin:"#EDBB93", hair:"#4A3326", style:"ponytail", face:"none",    shirt:"#F4F6F8", pants:"#5C8FA3", w:32}};
+NPC.can   = {n:"Av. Can",  g:"Can'ın",   pal:{gender:"m", skin:"#B9774F", hair:"#1E1A22", style:"short",    face:"beard",   shirt:"#2A2F3A", pants:"#1F232C", w:38}};
+NPC.ozan.pal.acc = "helmet";
+NPC.selin.pal.acc = "steth"; NPC.selin.pal.long = true;   // beyaz önlük: uzun kollu
+/* Yeni meslek simülasyonlarının rehberleri */
+NPC.melda  = {n:"Melda Öğretmen", g:"Melda Öğretmen'in", pal:{gender:"f", skin:"#D99E73", hair:"#6B4530", style:"bun",      face:"glasses", shirt:"#C9922F", pants:"#3B3A55", w:32}};
+NPC.arda   = {n:"Psk. Arda",       g:"Arda'nın",           pal:{gender:"m", skin:"#EDBB93", hair:"#4A3326", style:"short",    face:"beard",   shirt:"#7B6AA6", pants:"#2A3345", w:36}};
+NPC.defne  = {n:"Mimar Defne",     g:"Defne'nin",          pal:{gender:"f", skin:"#F6D3B5", hair:"#2A2430", style:"bob",      face:"earring", shirt:"#3A4254", pants:"#2A3345", w:32}};
+NPC.cuneyt = {n:"Cüneyt",            g:"Cüneyt'in",           pal:{gender:"m", skin:"#B9774F", hair:"#2A2430", style:"buzz",     face:"glasses", shirt:"#2F6F8F", pants:"#2A3345", w:36}};
+NPC.asli   = {n:"Hemşire Aslı",    g:"Aslı'nın",           pal:{gender:"f", skin:"#EDBB93", hair:"#8B5A3C", style:"ponytail", face:"none",    shirt:"#2F9E9F", pants:"#2F9E9F", w:32, acc:"steth"}};
+["ozan","selin","can","melda","arda","defne","cuneyt","asli"].forEach(function(k){ PAL[k] = NPC[k].pal; });
+
+/* ---------- Okul ve meslek dekorları ---------- */
+function amfiProps(lines){
+  var t = "";
+  lines.forEach(function(s, i){ t += '<text x="128" y="'+(44+i*20)+'" font-size="11" font-family="Georgia,serif" fill="#F3F1E8" opacity=".92">'+s+'</text>'; });
+  return '<circle class="glow" cx="40" cy="14" r="34" fill="#FFE2A0" opacity=".2"/><circle class="glow" cx="320" cy="14" r="34" fill="#FFE2A0" opacity=".2"/>'+
+    '<rect x="60" y="16" width="240" height="84" rx="3" fill="#8C6E52"/><rect x="66" y="22" width="228" height="72" fill="#2F4F46"/>'+t+
+    '<path class="route" d="M128 90H250" stroke="#F3F1E8" stroke-width="1.5" stroke-dasharray="6 4" opacity=".6"/>'+
+    '<rect x="150" y="100" width="60" height="4" fill="#C9C3B3"/><rect x="160" y="97" width="10" height="3" fill="#fff"/>'+
+    '<rect x="0" y="142" width="360" height="7" fill="#B89C84"/><rect x="0" y="158" width="360" height="7" fill="#A88B72"/>';
+}
+function shelfSvg(x){
+  var cols = ["#C24F6B","#2F6F8F","#E3A72F","#3F8F6B","#7B6AA6","#B0674A","#3A4254"], s = '<rect x="'+x+'" y="18" width="96" height="152" fill="#7A5C44"/>';
+  [22,58,94,130].forEach(function(y, r){
+    s += '<rect x="'+(x+4)+'" y="'+y+'" width="88" height="32" fill="#5A4030"/>';
+    var bx = x+6, k = r*3;
+    while(bx < x+86){
+      var w = 5+((k*7+x)%5), h = 20+((k*11)%10);
+      s += '<rect x="'+bx+'" y="'+(y+32-h)+'" width="'+w+'" height="'+h+'" fill="'+cols[(k+r)%cols.length]+'"/>';
+      bx += w+1; k++;
+    }
+    s += '<rect x="'+x+'" y="'+(y+32)+'" width="96" height="4" fill="#8C6E52"/>';
+  });
+  return s;
+}
+BG.amfi = { loc:"Amfi", wall:"#E3E6EE", floor:"#A9AEBE", tint:"",
+  props: amfiProps(["∫ f(x) dx = F(x) + C", "F = m · a", "d/dx (x²) = 2x"]) };
+BG.lab = { loc:"Laboratuvar", wall:"#DDE7E4", floor:"#9FB3AE", tint:"",
+  props:
+  '<rect x="16" y="26" width="90" height="70" rx="3" fill="#C9D6D3"/><g fill="#A9BAB6"><circle cx="28" cy="38" r="1.5"/><circle cx="40" cy="38" r="1.5"/><circle cx="52" cy="38" r="1.5"/><circle cx="64" cy="38" r="1.5"/><circle cx="76" cy="38" r="1.5"/><circle cx="88" cy="38" r="1.5"/><circle cx="28" cy="84" r="1.5"/><circle cx="52" cy="84" r="1.5"/><circle cx="76" cy="84" r="1.5"/></g>'+
+  '<path d="M32 46L32 78M28 46H36" stroke="#55627A" stroke-width="3" stroke-linecap="round"/><path d="M52 46L52 70" stroke="#C24F6B" stroke-width="4" stroke-linecap="round"/><path d="M52 70L52 80" stroke="#8A93A6" stroke-width="2"/>'+
+  '<path d="M72 48A6 6 0 1 0 80 56L88 76" stroke="#55627A" stroke-width="3" fill="none" stroke-linecap="round"/>'+
+  '<rect x="292" y="18" width="54" height="36" rx="2" fill="#2F7A4C"/><path d="M298 28H316V42H332M298 46H310M322 24V34" stroke="#E3C14A" stroke-width="1.2" fill="none"/><rect x="318" y="38" width="8" height="8" fill="#1E2430"/><circle class="twinkle" cx="338" cy="26" r="2.5" fill="#E0556F"/>'+
+  '<rect x="128" y="122" width="132" height="8" rx="2" fill="#5A6478"/><rect x="136" y="130" width="6" height="40" fill="#4A5266"/><rect x="246" y="130" width="6" height="40" fill="#4A5266"/>'+
+  '<rect x="140" y="84" width="58" height="38" rx="4" fill="#2A3345"/><rect x="145" y="89" width="38" height="28" rx="2" fill="#0F2A24"/>'+
+  '<path class="route" d="M147 103q4 -10 8 0t8 0t8 0t8 0" fill="none" stroke="#5BE08A" stroke-width="1.6" stroke-dasharray="30 6"/><circle cx="191" cy="96" r="3" fill="#8A93A6"/><circle cx="191" cy="109" r="3" fill="#8A93A6"/>'+
+  '<rect x="214" y="112" width="24" height="10" rx="2" fill="#C9922F"/><g class="armwave"><rect x="222" y="88" width="8" height="26" rx="3" fill="#E3A72F"/><path d="M226 90L246 78" stroke="#E3A72F" stroke-width="6" stroke-linecap="round"/><circle cx="226" cy="90" r="5" fill="#C9922F"/><path d="M246 78l6 -4M246 78l6 4" stroke="#55627A" stroke-width="2.5" stroke-linecap="round"/></g>' };
+BG.kutuphane = { loc:"Kütüphane", wall:"#EADFCF", floor:"#B49A7C", tint:"",
+  props:
+  shelfSvg(8)+shelfSvg(256)+
+  '<circle class="glow" cx="148" cy="112" r="22" fill="#FFE2A0" opacity=".3"/>'+
+  '<rect x="134" y="126" width="92" height="7" rx="2" fill="#7A5C44"/><rect x="142" y="133" width="5" height="37" fill="#6A4E3A"/><rect x="213" y="133" width="5" height="37" fill="#6A4E3A"/>'+
+  '<rect x="146" y="104" width="3" height="22" fill="#3C4A5E"/><path d="M138 104H158L154 96H142Z" fill="#3F8F6B"/>'+
+  '<path d="M168 126L185 121L202 126Z" fill="#fff" stroke="#D9CBB3"/><path d="M185 121V126" stroke="#D9CBB3"/>'+
+  '<rect x="205" y="112" width="18" height="5" fill="#C24F6B"/><rect x="207" y="117" width="16" height="5" fill="#2F6F8F"/><rect x="204" y="122" width="20" height="4" fill="#E3A72F"/>' };
+BG.adliye = { loc:"Adliye", wall:"#E8E2D6", floor:"#A89C88", tint:"",
+  props:
+  '<rect x="14" y="16" width="20" height="154" fill="#D9D0BF"/><rect x="10" y="10" width="28" height="8" fill="#CFC5B1"/><rect x="326" y="16" width="20" height="154" fill="#D9D0BF"/><rect x="322" y="10" width="28" height="8" fill="#CFC5B1"/>'+
+  '<circle cx="292" cy="34" r="13" fill="#fff" stroke="#55627A" stroke-width="2"/><path d="M292 34L286 30" stroke="#2A3345" stroke-width="2" stroke-linecap="round"/><path class="sweep" style="transform-origin:292px 34px" d="M292 34V23" stroke="#C24F6B" stroke-width="1.4" stroke-linecap="round"/>'+
+  '<g transform="translate(180,40)"><path d="M0 -22V18M-12 18H12" stroke="#B88A2E" stroke-width="3" stroke-linecap="round"/>'+
+  '<g class="tilt"><path d="M-24 -14H24" stroke="#B88A2E" stroke-width="3" stroke-linecap="round"/><path d="M-24 -14L-31 2M-24 -14L-17 2M24 -14L17 2M24 -14L31 2" stroke="#B88A2E" stroke-width="1.4"/><path d="M-32 2Q-24 10 -16 2Z M16 2Q24 10 32 2Z" fill="#E3B341"/></g><circle cy="-22" r="3" fill="#B88A2E"/></g>'+
+  '<rect x="148" y="74" width="64" height="11" rx="2" fill="#E3D4AE"/><text x="180" y="82" text-anchor="middle" font-size="6.5" font-weight="700" fill="#5A4030">DURUŞMA SALONU</text>'+
+  '<rect x="106" y="90" width="148" height="10" rx="2" fill="#7A5C44"/><rect x="112" y="98" width="136" height="72" rx="3" fill="#6A4E3A"/><rect x="124" y="108" width="112" height="50" rx="2" fill="#5A4030"/>' };
+BG.muayene = { loc:"Muayene odası", wall:"#E2EEF0", floor:"#B3C7CB", tint:"",
+  props:
+  '<path d="M14 12H74" stroke="#8A93A6" stroke-width="3"/><path d="M16 14Q22 90 16 168H72Q66 90 72 14Z" fill="#9FC9D3"/><path d="M30 14Q34 90 30 168M44 14Q48 90 44 168M58 14Q62 90 58 168" stroke="#86B7C3" stroke-width="2" fill="none"/>'+
+  '<rect x="244" y="18" width="62" height="40" rx="4" fill="#1E2430"/><rect x="249" y="23" width="52" height="30" rx="2" fill="#0F2A24"/>'+
+  '<path class="ecg" d="M251 40H262L265 32L269 48L273 28L277 40H299" fill="none" stroke="#5BE08A" stroke-width="1.6"/><text x="288" y="31" font-size="6.5" fill="#5BE08A">72</text>'+
+  '<rect x="320" y="40" width="3" height="130" fill="#8A93A6"/><path d="M312 40H331" stroke="#8A93A6" stroke-width="2"/><rect x="314" y="44" width="12" height="18" rx="3" fill="#CFE8FF" stroke="#9AB0C0"/>'+
+  '<rect x="128" y="100" width="6" height="42" rx="2" fill="#8A93A6"/><rect x="132" y="118" width="104" height="18" rx="5" fill="#fff" stroke="#C9D6DA"/><rect x="138" y="110" width="30" height="12" rx="5" fill="#EAF4FB"/>'+
+  '<rect x="132" y="136" width="104" height="6" fill="#8A93A6"/><rect x="138" y="142" width="5" height="28" fill="#6B7A90"/><rect x="225" y="142" width="5" height="28" fill="#6B7A90"/>' };
+
+
+/* ---------- Yeni meslek dekorları ---------- */
+BG.sinif = { loc:"Sınıf", wall:"#E8EFE3", floor:"#B9A88E", tint:"",
+  props:
+  '<g><rect x="16" y="24" width="28" height="24" fill="#fff" transform="rotate(-4 30 36)"/><circle cx="25" cy="33" r="5" fill="#F4D06A" transform="rotate(-4 30 36)"/><path d="M19 45l7-6 6 4 8-6" stroke="#3F8F6B" stroke-width="2" fill="none" transform="rotate(-4 30 36)"/>'+
+  '<rect x="52" y="28" width="28" height="22" fill="#fff" transform="rotate(5 66 39)"/><path d="M58 46h16M66 46V32l-8 6h16z" stroke="#C24F6B" stroke-width="1.6" fill="none" transform="rotate(5 66 39)"/><circle cx="30" cy="25" r="2" fill="#E0556F"/><circle cx="66" cy="29" r="2" fill="#2F6F8F"/></g>'+
+  '<rect x="120" y="18" width="172" height="76" rx="3" fill="#8C6E52"/><rect x="126" y="24" width="160" height="64" fill="#2F4F46"/>'+
+  '<text x="150" y="42" font-size="9.5" font-family="Georgia,serif" fill="#F3F1E8">Bugünün konusu:</text><text x="150" y="60" font-size="13" font-family="Georgia,serif" fill="#F4D06A">Kesirler</text><text x="150" y="80" font-size="11" font-family="Georgia,serif" fill="#F3F1E8">½ + ¼ = ¾</text>'+
+  '<circle cx="258" cy="56" r="15" fill="none" stroke="#F3F1E8" stroke-width="1.5"/><path d="M258 56V41A15 15 0 0 1 273 56Z" fill="#E0556F" opacity=".85"/><path d="M258 56H273A15 15 0 0 1 258 71Z" fill="#F4D06A" opacity=".85"/>'+
+  '<rect x="150" y="94" width="60" height="4" fill="#C9C3B3"/><rect x="160" y="91" width="10" height="3" fill="#fff"/>'+
+  '<rect x="304" y="24" width="44" height="70" fill="url(#sky2)"/><path d="M304 24H348V94H304Z M326 24V94" fill="none" stroke="#fff" stroke-width="3"/>'+
+  '<g fill="#C9A06A"><rect x="140" y="140" width="40" height="6" rx="2"/><rect x="196" y="140" width="40" height="6" rx="2"/></g>'+
+  '<g fill="#8C6E52"><rect x="144" y="146" width="4" height="24"/><rect x="172" y="146" width="4" height="24"/><rect x="200" y="146" width="4" height="24"/><rect x="228" y="146" width="4" height="24"/></g>'+
+  '<rect x="150" y="152" width="20" height="4" fill="#2F6F8F"/><rect x="206" y="152" width="20" height="4" fill="#C24F6B"/>'+
+  '<rect x="160" y="132" width="5" height="8" fill="#E3A72F"/><rect x="166" y="130" width="3" height="10" fill="#2F6F8F"/><rect x="210" y="134" width="14" height="6" fill="#fff"/>'+
+  '<g class="paper"><path d="M0 0L14 5L0 9L3 5Z" fill="#fff" stroke="#C9D2DD" stroke-width=".8"/></g>' };
+BG.terapi = { loc:"Terapi odası", wall:"#EFE6E0", floor:"#BFA898", tint:"",
+  props:
+  '<circle class="glow" cx="24" cy="96" r="30" fill="#FFE2A0" opacity=".3"/><rect x="22" y="96" width="3" height="74" fill="#55627A"/><path d="M12 96H36L30 80H18Z" fill="#F4D08A"/>'+
+  '<rect x="40" y="30" width="36" height="26" fill="#fff" stroke="#B88A5A" stroke-width="3"/><path d="M46 40h24M46 46h18" stroke="#C9C3D9"/><rect x="82" y="36" width="24" height="20" fill="#fff" stroke="#B88A5A" stroke-width="3"/><circle cx="94" cy="46" r="5" fill="#9FC9D3"/>'+
+  '<rect x="134" y="22" width="92" height="66" fill="url(#sky2)"/><path d="M134 22H226V88H134Z M180 22V88" fill="none" stroke="#fff" stroke-width="4"/>'+
+  '<path d="M128 18Q140 56 130 92H146Q142 56 152 18Z M232 18Q220 56 230 92H214Q218 56 208 18Z" fill="#C9A0B4" opacity=".85"/>'+
+  '<rect x="150" y="120" width="60" height="34" rx="10" fill="#7B6AA6"/><rect x="146" y="110" width="12" height="46" rx="6" fill="#6A5A96"/><rect x="202" y="110" width="12" height="46" rx="6" fill="#6A5A96"/>'+
+  '<rect x="152" y="104" width="56" height="22" rx="8" fill="#8E7BB8"/><rect x="154" y="154" width="4" height="16" fill="#4A3A66"/><rect x="202" y="154" width="4" height="16" fill="#4A3A66"/>'+
+  '<rect x="228" y="138" width="28" height="5" fill="#8C6E52"/><rect x="239" y="143" width="5" height="27" fill="#6A4E3A"/><rect x="230" y="128" width="13" height="10" rx="2" fill="#fff"/><path d="M233 128q3-6 6 0" fill="#fff" stroke="#E2DCE8"/>'+
+  '<rect x="246" y="130" width="8" height="8" rx="2" fill="#C24F6B"/><g class="steam" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round" opacity=".8"><path d="M249 126Q247 121 250 117"/></g>'+
+  PLANT };
+BG.studyo = { loc:"Tasarım stüdyosu", wall:"#E5E9EE", floor:"#A8B0BA", tint:"",
+  props:
+  '<g><rect x="18" y="24" width="30" height="38" fill="#fff" transform="rotate(-5 33 43)"/><path d="M24 54L32 34L40 54Z M28 46H36" stroke="#2F6F8F" fill="none" transform="rotate(-5 33 43)"/>'+
+  '<rect x="54" y="28" width="34" height="28" fill="#F8EBCF" transform="rotate(4 71 42)"/><path d="M58 50H84M62 50V36H80V50" stroke="#C24F6B" fill="none" transform="rotate(4 71 42)"/><circle cx="33" cy="25" r="2" fill="#E0556F"/><circle cx="71" cy="29" r="2" fill="#E0556F"/></g>'+
+  '<path d="M138 104L238 92L244 122L144 132Z" fill="#2F6F8F"/><g stroke="#CFE8FF" stroke-width="1" fill="none" opacity=".9"><path d="M152 110L226 101L230 118L156 126Z"/><path class="route" d="M160 120L176 106L196 115L216 104" stroke-dasharray="4 3"/></g>'+
+  '<path d="M190 128L182 170M196 127L210 170" stroke="#55627A" stroke-width="4"/>'+
+  '<circle class="glow" cx="262" cy="96" r="22" fill="#FFE2A0" opacity=".3"/><path d="M240 92L252 66L268 72" stroke="#55627A" stroke-width="3" fill="none"/><path d="M262 66L276 70L270 82Z" fill="#E3A72F"/>'+
+  '<rect x="296" y="130" width="50" height="6" fill="#8C6E52"/><rect x="300" y="136" width="4" height="34" fill="#6A4E3A"/><rect x="338" y="136" width="4" height="34" fill="#6A4E3A"/>'+
+  '<g fill="#F3F1E8" stroke="#C9C3B3"><rect x="302" y="110" width="14" height="20"/><rect x="318" y="100" width="12" height="30"/><rect x="332" y="116" width="10" height="14"/></g>'+
+  '<g transform="translate(324,92)"><rect x="-.8" y="0" width="1.6" height="8" fill="#9AA6B8"/><g class="spin"><path d="M0 0L0 -8M0 0L7 4M0 0L-7 4" stroke="#55627A" stroke-width="1.6" stroke-linecap="round"/></g></g>' };
+function codeLines(seed){
+  var cols = ["#C792EA","#82AAFF","#C3E88D","#F78C6C","#89DDFF"], s = "";
+  for(var r=0;r<12;r++){
+    var k = (r+seed)%6, ind = [0,4,8,8,4,0][k], x = 3+ind;
+    s += '<rect x="'+x+'" y="'+(3+r*5)+'" width="'+(8+(k*5)%12)+'" height="2.4" rx="1" fill="'+cols[k%5]+'"/>';
+    s += '<rect x="'+(x+12+(k*5)%12)+'" y="'+(3+r*5)+'" width="'+(6+(k*7)%10)+'" height="2.4" rx="1" fill="'+cols[(k+2)%5]+'" opacity=".8"/>';
+  }
+  return s;
+}
+function screenSvg(x, seed, cls){
+  return '<rect x="'+x+'" y="78" width="54" height="40" rx="3" fill="#1E2430"/>'+
+    '<svg x="'+(x+4)+'" y="82" width="46" height="32"><rect width="46" height="32" fill="#141A24"/><g class="codescroll'+(cls?' '+cls:'')+'">'+codeLines(seed)+'</g></svg>'+
+    '<rect x="'+(x+21)+'" y="118" width="12" height="6" fill="#3C4A5E"/>';
+}
+BG.yazilim = { loc:"Yazılım ofisi", wall:"#D9E0EA", floor:"#9CA6B4", tint:"",
+  props:
+  '<rect x="14" y="22" width="96" height="70" rx="3" fill="#fff" stroke="#C9D2DD"/><path d="M46 28V88M78 28V88" stroke="#E2E8F0"/>'+
+  '<text x="18" y="34" font-size="5.5" fill="#55627A" font-weight="700">YAPILACAK</text><text x="50" y="34" font-size="5.5" fill="#55627A" font-weight="700">SÜRÜYOR</text><text x="84" y="34" font-size="5.5" fill="#55627A" font-weight="700">BİTTİ</text>'+
+  '<g><rect x="20" y="40" width="20" height="12" fill="#F4D06A"/><rect x="20" y="56" width="20" height="12" fill="#9FE3FF"/><rect x="52" y="40" width="20" height="12" fill="#F28B9B"/><rect x="84" y="40" width="20" height="12" fill="#C3E88D"/><rect x="84" y="56" width="20" height="12" fill="#C3E88D"/><rect x="84" y="72" width="20" height="12" fill="#C3E88D"/></g>'+
+  '<rect x="132" y="124" width="124" height="7" rx="2" fill="#5A6478"/><rect x="140" y="131" width="5" height="39" fill="#4A5266"/><rect x="244" y="131" width="5" height="39" fill="#4A5266"/>'+
+  screenSvg(140, 0, "")+screenSvg(198, 3, "b")+
+  '<ellipse cx="139" cy="120" rx="5.5" ry="4" fill="#F4D06A"/><circle cx="142" cy="114.5" r="3.2" fill="#F4D06A"/><path d="M145 114.5l3 1-3 1z" fill="#E3A72F"/><circle cx="142.6" cy="113.6" r=".7" fill="#1E2430"/>'+
+  '<rect x="254" y="112" width="9" height="12" rx="2" fill="#2F9E9F"/><g class="steam" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".8"><path d="M257 108Q254 102 258 96"/></g>'+
+  PLANT };
+
+/* =====================================================================
+   Hayat kararları: çocuk sahibi olmak, yurt dışında okumak,
+   girişim kurmak ve emeklilik için rehberler ve dekorlar
+   ===================================================================== */
+NPC.zeynep = {n:"Zeynep", g:"Zeynep'in", pal:{gender:"f", skin:"#D99E73", hair:"#4A3326", style:"long",     face:"none",    shirt:"#C24F6B", pants:"#3B3A55", w:32}};
+NPC.kerem  = {n:"Kerem",  g:"Kerem'in",  pal:{gender:"m", skin:"#EDBB93", hair:"#2A2430", style:"curly",    face:"none",    shirt:"#2F9E9F", pants:"#2A3345", w:36}};
+NPC.selim  = {n:"Selim",  g:"Selim'in",  pal:{gender:"m", skin:"#B9774F", hair:"#2A2430", style:"short",    face:"beardmus",shirt:"#6A4FA3", pants:"#1F232C", w:38}};
+NPC.nevin  = {n:"Nevin Hanım", g:"Nevin Hanım'ın", pal:{gender:"f", skin:"#F0C09A", hair:"#C9CDD3", style:"bun", face:"glasses", shirt:"#3F8F6B", pants:"#3B3A55", w:32, long:true}};
+["zeynep","kerem","selim","nevin"].forEach(function(k){ PAL[k] = NPC[k].pal; });
+
+function planeSvg(){
+  return '<g class="jet"><path d="M0 8L30 2L38 8L30 14Z M12 8L5 -6H12L22 6Z M12 8L5 22H12L22 10Z M30 8L28 2H32Z" fill="#fff" stroke="#9AB0C0" stroke-width=".8"/></g>';
+}
+BG.havalimani = { loc:"Havalimanı", wall:"#E2E8EF", floor:"#A9B4C2", tint:"",
+  props:
+  '<rect x="0" y="16" width="360" height="92" fill="url(#sky2)"/><path d="M0 16H360M60 16V108M120 16V108M180 16V108M240 16V108M300 16V108" stroke="#fff" stroke-width="4"/>'+
+  '<path d="M0 108H360" stroke="#C9D2DD" stroke-width="3"/>'+'<svg x="0" y="16" width="360" height="92">'+planeSvg()+'</svg>'+
+  '<rect x="122" y="30" width="116" height="40" rx="4" fill="#1E2430"/><text x="130" y="43" font-size="7" font-weight="700" fill="#9FE3FF">GİDİŞ</text><circle class="twinkle" cx="229" cy="40" r="2.4" fill="#5BE08A"/>'+
+  '<text x="130" y="55" font-size="7.5" fill="#F4D06A">14:20</text><text x="154" y="55" font-size="7.5" fill="#F4D06A">KAPI 12</text><text x="200" y="55" font-size="6.5" fill="#5BE08A">ZAMANINDA</text>'+
+  '<text x="130" y="65" font-size="7.5" fill="#F4D06A" opacity=".65">16:05</text><text x="154" y="65" font-size="7.5" fill="#F4D06A" opacity=".65">KAPI 7</text><text x="200" y="65" font-size="6.5" fill="#F4D06A" opacity=".65">BİNİŞ</text>'+
+  '<g fill="#5C8FA3"><rect x="236" y="132" width="22" height="6" rx="2"/><rect x="236" y="112" width="4" height="22"/><rect x="262" y="132" width="22" height="6" rx="2"/><rect x="262" y="112" width="4" height="22"/><rect x="288" y="132" width="22" height="6" rx="2"/><rect x="288" y="112" width="4" height="22"/></g>'+
+  '<rect x="234" y="138" width="80" height="4" fill="#3E5560"/>'+
+  boxSvg(150,138,30,32,"")+'<rect x="158" y="132" width="14" height="6" rx="2" fill="none" stroke="#A87A40" stroke-width="2"/>'+
+  '<rect x="186" y="146" width="22" height="24" rx="4" fill="#C24F6B"/><rect x="194" y="140" width="6" height="6" rx="1" fill="none" stroke="#7A2338" stroke-width="2"/><circle cx="190" cy="171" r="2" fill="#1E2430"/><circle cx="204" cy="171" r="2" fill="#1E2430"/>' };
+
+BG.cocukodasi = { loc:"Bebek odası", wall:"#F4E6EC", floor:"#C9B39A", tint:"",
+  props:
+  '<path d="M0 60H360" stroke="#E8D0DA" stroke-width="2"/><g fill="#F28B9B" opacity=".5"><circle cx="30" cy="30" r="2"/><circle cx="90" cy="20" r="2"/><circle cx="150" cy="34" r="2"/><circle cx="270" cy="22" r="2"/><circle cx="330" cy="36" r="2"/></g>'+
+  '<rect x="148" y="22" width="64" height="50" fill="url(#sky2)"/><path d="M148 22H212V72H148Z M180 22V72" fill="none" stroke="#fff" stroke-width="4"/>'+
+  '<g transform="translate(64,10)"><path d="M0 0V16" stroke="#9AA6B8" stroke-width="1.2"/><g class="mobile"><path d="M-22 16H22" stroke="#9AA6B8" stroke-width="1.5"/>'+
+  '<path d="M-22 16V26M0 16V30M22 16V24" stroke="#9AA6B8" stroke-width="1"/><circle cx="-22" cy="29" r="4" fill="#F4D06A"/><path d="M-4 30l4 4 4-4-4-6z" fill="#7DB7C9"/><circle cx="22" cy="27" r="4" fill="#F28B9B"/></g></g>'+
+  '<g fill="#fff" stroke="#D9C4CF" stroke-width="1.5"><rect x="30" y="96" width="76" height="6" rx="2"/><rect x="30" y="132" width="76" height="6" rx="2"/></g>'+
+  '<g stroke="#D9C4CF" stroke-width="3"><path d="M34 96V170M102 96V170M46 102V132M58 102V132M70 102V132M82 102V132M94 102V132"/></g>'+
+  '<rect x="36" y="124" width="64" height="8" rx="3" fill="#B9D7E6"/>'+
+  '<rect x="270" y="128" width="64" height="42" rx="3" fill="#E8C9A8"/><rect x="276" y="136" width="52" height="12" rx="2" fill="#D9B48C"/><rect x="276" y="152" width="52" height="12" rx="2" fill="#D9B48C"/>'+
+  '<circle cx="290" cy="118" r="10" fill="#C99A5B"/><circle cx="283" cy="110" r="4" fill="#C99A5B"/><circle cx="297" cy="110" r="4" fill="#C99A5B"/><circle cx="287" cy="117" r="1.4" fill="#3A2A1A"/><circle cx="293" cy="117" r="1.4" fill="#3A2A1A"/>'+
+  '<rect x="312" y="112" width="14" height="16" rx="2" fill="#7DB7C9"/><text x="319" y="124" text-anchor="middle" font-size="9" font-weight="700" fill="#fff">A</text>' };
+
+/* Karakterlerin sahnedeki varsayılan yerleri: [ben, karşıdaki, karşıdakinin yönü] */
+var POS = { kafe:[100,262], plan:[112,186,"right"], gar:[96,262], daire:[84,250], calisma:[78,292], mutfak:[112,188], hol:[96,228],
+  balkon:[96,258], salon:[70,290], ofis:[96,284], gorusme:[90,272], sokak:[100,250], amfi:[96,268], lab:[92,284], kutuphane:[92,280],
+  adliye:[88,272], muayene:[96,272], hastane:[96,236], park:[110,252], masa:[58,302], yatak:[70,292], sinif:[90,272], terapi:[96,272],
+  studyo:[92,280], yazilim:[90,284], havalimani:[96,262], cocukodasi:[150,236], oturma:[80,286], evgece:[90,270], yagmur:[96,264] };
+
+/* Kısa yazımla sahne üretir.
+   S(boyut, dönem, etiket, başlık, kurulum, mesaj, [[cevap, tepki, neden] x3: kötü, orta, iyi], ipucu, soru, sahne)
+   sahne = [dekor, yer, saat, benimPozum, benimHalim, onunPozu, onunHali, kötüdeOnunHali, renk, aksesuar, dekorUzerine] */
+function maker(npc){
+  return function(dim, ord, tag, title, setup, msg, r, best, reflect, sc){
+    var pos = POS[sc[0]] || [96,264];
+    var o = { loc:sc[1]||undefined, time:sc[2]||"", tint:sc[8], pWho:npc, props:sc[10],
+      me:{x:pos[0], dir:"right", pose:sc[3]||"stand", mood:sc[4]||"worried"},
+      p:{x:pos[1], dir:pos[2]||"left", pose:sc[5]||"open", mood:sc[6]||"neutral", bad:sc[7]||"upset", acc:sc[9]},
+      alt:(sc[1]||BG[sc[0]].loc)+". "+setup };
+    return { dim:dim, ord:ord, tag:tag, title:title, setup:setup, msg:msg,
+      resp:r.map(function(x, l){ return {t:x[0], l:l, reply:x[1], why:x[2]}; }),
+      best:best, reflect:reflect, scene:mk(sc[0], o) };
+  };
+}
+/* Eski biçimde yazılmış sahne dizilerini havuza hazırlar. */
+function attachScenes(scen, scenes, dims, ords){
+  scen.forEach(function(s, i){ s.scene = scenes[i]; s.dim = dims[i]; s.ord = ords[i]; });
+  return scen;
+}
+function winFx(sc){ return fxConfetti(true)+fxSparkle(sc.me.x, 50); }
+var QUIZ = {};

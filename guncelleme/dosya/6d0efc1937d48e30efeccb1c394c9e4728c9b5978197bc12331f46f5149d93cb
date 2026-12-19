@@ -1,0 +1,232 @@
+/* Tıp eğitimi: Dr. Selin yanında. 4 boyut x 4 sahne = 16 sahnelik havuz; her oyunda her boyuttan 2 sahne gelir. */
+/* ---------- Tıp ---------- */
+var SCEN_MED = [
+{
+  tag:"Motivasyon", title:"Neden tıp?",
+  setup:"Tıp okumak istediğini duyan asistan doktor Selin, hastanedeki öğle molasında seninle konuşmayı kabul etti.",
+  msg:"Neden tıp? Bana dürüstçe anlat.",
+  resp:[
+    {t:"Saygın bir meslek, ailem de hep doktor olmamı istedi. Puanım da yetiyor; açıkçası başka bir şey hiç düşünmedim.", l:0, reply:"Aile isteğiyle altı yıl ve sonrası çok uzun.", why:"Saygınlık ve aile beklentisi, uzun ve yorucu bir eğitimde tek başına yeterli motivasyon olmayabilir."},
+    {t:"İnsanlara yardım etmek istiyorum. Doktorlar hep mutlu görünüyor, dizileri izledikçe daha da emin oldum.", l:1, reply:"Dizilerdekiyle gerçeği biraz farklı.", why:"Yardım etme isteği değerli ama mesleğin gerçek yüzünü tanımadan verilen karar hayal kırıklığı getirebilir."},
+    {t:"Biyolojiyi ve insanlara yardım etmeyi severim. Hastanede gönüllü çalıştım, zor anları gördüm, yine istedim.", l:2, reply:"Bunu görmüş olman çok değerli.", why:"Motivasyonun gerçek bir deneyimle sınanmış; mesleğin zor yanlarını görüp yine istemen önemli."}
+  ],
+  best:"Kararını gerçek deneyimle sına: hastanede gönüllülük, doktorlarla konuşmak.",
+  reflect:"Kendine sor: Tıbbı en çok hangi yanı için istiyorum ve bu yanı gerçekte gördüm mü?"
+},
+{
+  tag:"Uzun yol", title:"Arkadaşların işe başlarken",
+  setup:"Selin kafeteryada, tıbbın altı yıl sürdüğünü, ardından uzmanlık sınavı ve yıllar süren uzmanlık eğitimi geldiğini anlatıyor.",
+  msg:"Arkadaşların işe başlarken sen hâlâ okuyor olacaksın. Bu seni zorlar mı?",
+  resp:[
+    {t:"Bu kadar uzun olduğunu bilmiyordum. Otuzumda hâlâ öğrenci olmak istemem ama bir şekilde hızlandırırım herhalde.", l:0, reply:"Bu süre pek kısalmıyor maalesef.", why:"Eğitim süresini hafife almak, ileride ciddi bir hayal kırıklığına ve tükenmişliğe dönüşebilir."},
+    {t:"Zor ama idare ederim. Nasılsa herkes geçiyor; gerekirse uzmanlık yapmam, pratisyen olarak kalırım.", l:1, reply:"Olabilir, ama bunu bilerek seçmek önemli.", why:"Esneklik iyi ama planı belirsiz bırakıyorsun; uzun vadeli hedefini düşünmemişsin."},
+    {t:"Uzun olduğunu biliyorum. Ailemle maddi durumu konuştum, bursa da baktım. Branşı zamanla keşfedeceğim.", l:2, reply:"Bu kadar planlı olman güzel.", why:"Sürenin farkındasın; maddi ve duygusal hazırlığını yapıyor, uzmanlık konusunda da açık kalıyorsun."}
+  ],
+  best:"Uzun yolu baştan kabul et; maddi planını ve destek ağını şimdiden kur.",
+  reflect:"Kendine sor: Önümdeki on yılı tek bir hedefe ayırmaya ne kadar hazırım?"
+},
+{
+  tag:"Zor anlar", title:"Acil serviste ilk gece",
+  setup:"Selin seni acil servisin bekleme alanına götürdü. Yaralı bir hasta hızla içeri alındı; kan gördün ve başın döndü.",
+  msg:"İyi misin? Yüzün bembeyaz oldu. Bu tür anlar burada her gün yaşanıyor.",
+  resp:[
+    {t:"Ben kan görmeye hiç dayanamam. Ama doktor olunca alışırım herhalde, şimdi bu konuyu hiç konuşmayalım lütfen.", l:0, reply:"Alışmak mümkün ama bunu bilerek ilerlemek lazım.", why:"Zorlandığın bir şeyi konuşmaktan kaçmak, onu anlamanı ve üstesinden gelmeni zorlaştırır."},
+    {t:"Biraz kötü oldum ama sorun değil. Kan görmeyen bir branş seçerim, cerrah olmasam da olur zaten.", l:1, reply:"Ama eğitimde herkes her bölümde staj yapıyor.", why:"Çözüm aramak iyi ama tıp eğitiminde stajlarda her alana gireceğini hesaba katmıyorsun."},
+    {t:"Başım döndü, evet. Bu ilk tepkim; çoğu öğrencinin zamanla alıştığını duydum. Biraz oturup nefes alayım.", l:2, reply:"Çok olgun. Ben de ilk yıl bayılmıştım, inan.", why:"Tepkini dürüstçe kabul ediyor, paniğe kapılmıyor ve öğrenmeye açık kalıyorsun."}
+  ],
+  best:"Zorlandığını dürüstçe kabul et; zamanla alışmanın mümkün olduğunu bil ve destek iste.",
+  reflect:"Kendine sor: Zor bir görüntü ya da durumla karşılaşınca nasıl toparlanırım?"
+},
+{
+  tag:"Empati", title:"Bana doğruyu söyleyin",
+  setup:"Hayal et: stajyer doktorsun. Yaşlı bir hasta tahlil sonuçlarını bekliyor ve çok endişeli. Selin, hastayla nasıl konuşacağını soruyor.",
+  msg:"Hasta sana 'Bir şeyim var mı doktor? Bana doğruyu söyleyin' diyor. Ne cevap verirsin?",
+  resp:[
+    {t:"Bir şeyiniz yok, merak etmeyin! Sonuçlar daha çıkmadı ama eminim her şey yolundadır, siz hiç düşünmeyin.", l:0, reply:"Sonuçlar çıkmadan bunu söyleyemezsin ama.", why:"Bilmediğin bir konuda boş güvence vermek sonradan güveni sarsar. Hastalar dürüstlük bekler."},
+    {t:"Sonuçlar çıkınca doktorunuz size anlatacak. Ben stajyerim, bu konuda bir şey söylemem doğru olmaz, kusura bakmayın.", l:1, reply:"Haklısın ama hasta şu an kendini yalnız hissediyor.", why:"Yetkini aşmaman doğru ama hastanın kaygısıyla hiç ilgilenmemek onu yalnız bırakır."},
+    {t:"Endişelendiğinizi görüyorum. Sonuçlar çıkınca doktorunuz ayrıntılı anlatacak; o zamana kadar yanınızdayım.", l:2, reply:"Harika. Hem dürüst hem şefkatli oldun.", why:"Duyguyu adlandırıyor, dürüst kalıyor, yetkini aşmıyor ve insani destek sunuyorsun."}
+  ],
+  best:"Dürüst ol, sınırını bil ve kaygıyı görmezden gelme; yanında olmak da tedavinin parçası.",
+  reflect:"Kendine sor: Endişeli birinin yanında sakin ve dürüst kalabilir miyim?"
+},
+{
+  tag:"Nöbet", title:"24 saat uykusuz",
+  setup:"Selin 24 saatlik nöbetinin sonunda. Gözleri yorgun ama hâlâ hastalara bakıyor. Sana nöbetleri anlatıyor.",
+  msg:"Bazen 24 saat uyumadan çalışacaksın. Uykusuzken ve stres altındayken nasıl idare edersin?",
+  resp:[
+    {t:"Hiç sorun olmaz, ben geceleri hep uyanığım zaten. Enerji içeceği içerim, kahveyle giderim; uyku önemli değil.", l:0, reply:"Bunu yıllarca sürdürmek mümkün değil.", why:"Uykuyu ve sağlığı hafife almak tükenmişliğe ve hataya yol açar; tıpta kendine bakmak da bir sorumluluktur."},
+    {t:"Çok zor olur sanırım, uykusuz kalınca çok sinirli olurum. Ama yapacak bir şey yok, katlanacağım.", l:1, reply:"Katlanmak yerine yöntemler geliştirmek lazım.", why:"Zorluğu görmen iyi ama baş etme yollarını düşünmeden sadece katlanmak uzun vadede yıpratır."},
+    {t:"Zorlanacağım, biliyorum. Şimdiden düzenli uyku ve spor alışkanlığı kuruyorum; kime açılacağımı da biliyorum.", l:2, reply:"Bunu düşünen öğrenci çok az, aferin.", why:"Zorluğu kabul ediyor, kendine bakım ve destek planını şimdiden yapıyorsun."}
+  ],
+  best:"Kendine bakmayı mesleğin parçası say: uyku, hareket ve konuşabileceğin insanlar.",
+  reflect:"Kendine sor: Çok yorulduğumda ve stres altındayken nasıl biri oluyorum?"
+},
+{
+  tag:"Çalışma düzeni", title:"Binlerce terim",
+  setup:"Selin seni tıp kütüphanesine götürdü. Masada anatomi atlası ve yüzlerce sayfalık notlar duruyor.",
+  msg:"İlk yıllarda binlerce terim öğreneceksin; sınav döneminde günde on saat çalışmak normal. Çalışma düzenin nasıl?",
+  resp:[
+    {t:"Lisede hep son hafta çalıştım, yine öyle yaparım. Sınavdan önce birkaç gece uyumazsam yetişir bence, hep öyle oldu.", l:0, reply:"Tıpta konular son haftaya sığmıyor.", why:"Bilgi yükü o kadar büyük ki son dakika çalışması genellikle yetmez ve büyük stres yaratır."},
+    {t:"Çok çalışırım ama nasıl çalışacağımı tam bilmiyorum. Herkes nasıl yapıyorsa ben de öyle yaparım.", l:1, reply:"Kendi yöntemini bulman gerekecek.", why:"Çalışmaya isteklisin ama yöntemsiz çalışmak verimsiz olur; kendini tanıman gerekiyor."},
+    {t:"Her gün düzenli çalışıyorum; tekrar kartları ve kısa testler kullanıyorum, arkadaşlara da anlatıyorum.", l:2, reply:"Tam tıp öğrencisi yöntemleri bunlar.", why:"Düzenli tekrar ve aktif hatırlama gibi etkili yöntemleri şimdiden kullanıyorsun."}
+  ],
+  best:"Düzenli ve aktif çalış: aralıklı tekrar, kendini test etme, birine anlatma.",
+  reflect:"Kendine sor: Yoğun bilgiyi en iyi hangi yöntemle aklımda tutuyorum?"
+},
+{
+  tag:"Hasta güvenliği", title:"Yanlış yazılan saat",
+  setup:"Hayal et: stajdasın ve bir hastanın ilaç saatini yanlış not ettiğini fark ettin. Henüz kimse zarar görmedi. Selin yanında.",
+  msg:"Bunu fark eden tek kişi sensin. Ne yapacaksın?",
+  resp:[
+    {t:"Kimse fark etmedi, bir şey olmamış zaten. Söylersem başım belaya girer; sessizce düzeltip geçerim, kimse bilmez.", l:0, reply:"Kayıt sessizce değişirse herkes yanlış bilgiyle çalışır.", why:"Hataları saklamak hasta güvenliğini riske atar. Tıpta hatayı bildirmek, sistemin düzelmesini sağlar."},
+    {t:"Söylerim ama önce biraz bekleyeyim, belki kendiliğinden düzelir. Ya da başka biri fark edip söyler.", l:1, reply:"Beklerken hasta yanlış saatte ilaç alabilir.", why:"Niyetin iyi ama gecikmek, hastanın zarar görme ihtimalini artırır."},
+    {t:"Hemen sorumlu doktora söyleyip kaydı düzeltelim. Bir daha olmaması için ne yapmalıyım, onu da sorarım.", l:2, reply:"Doğrusu bu. Hata yapmayan yok, önemli olan saklamamak.", why:"Hatayı hemen bildiriyor, sorumluluk alıyor ve tekrarını önlemek için öğrenmeye açık kalıyorsun."}
+  ],
+  best:"Hatayı hemen bildir, sorumluluk al ve tekrarını önlemek için sistemden öğren.",
+  reflect:"Kendine sor: Bir hata yaptığımda bunu söylemek bana ne kadar zor geliyor?"
+},
+{
+  tag:"Duygusal yük", title:"Kaybedilen hasta",
+  setup:"Selin bugün uzun süredir baktığı bir hastasını kaybetti. Akşam hastane bahçesinde birlikte oturuyorsunuz.",
+  msg:"Bazen her şeyi yapsan da hastanı kaybedeceksin. Böyle bir günden sonra nasıl toparlanırsın?",
+  resp:[
+    {t:"Hiçbir şey hissetmemeye çalışırım. Doktorlar duygusal olmamalı, ben de üzülmeyi hemen kafamdan atarım.", l:0, reply:"Duyguyu bastırmak onu yok etmiyor.", why:"Duyguları tamamen bastırmak zamanla tükenmişliğe ve duygusal kopukluğa yol açabilir."},
+    {t:"Çok üzülürdüm, belki günlerce kendime gelemezdim. Bu yüzden tıp bana göre değil galiba, gerçekten bilmiyorum.", l:1, reply:"Üzülmek iyi bir doktor olmana engel değil.", why:"Duyarlılığın değerli ama baş etme yollarını düşünmeden kendini yetersiz saymak erken bir sonuç."},
+    {t:"Üzülürüm ve bunu saklamam. Güvendiğim biriyle konuşur, kendime zaman tanırım; gerekirse destek alırım.", l:2, reply:"Bu, uzun yıllar bu işi yapabilmenin sırrı.", why:"Duygunu kabul ediyor, sağlıklı baş etme yolları ve destek kaynakları planlıyorsun."}
+  ],
+  best:"Üzüntüne izin ver; konuşacak insanlar ve gerekirse profesyonel destek mesleğin bir parçası.",
+  reflect:"Kendine sor: Gerçekten üzüldüğümde bana iyi gelen şeyler neler?"
+}
+];
+var SCENES_MED = [
+  qs("hastane",   { time:"Öğle molası", pWho:"selin", me:{x:96,dir:"right",pose:"stand",mood:"worried"}, p:{x:236,dir:"left",pose:"open",mood:"neutral",bad:"worried"},
+    alt:"Hastane koridorunda beyaz önlüklü Dr. Selin seninle konuşuyor." }),
+  qs("kafe",      { loc:"Hastane kafeteryası", time:"Akşam", pWho:"selin", me:{x:100,dir:"right",pose:"stand",mood:"worried"}, p:{x:262,dir:"left",pose:"open",mood:"neutral",bad:"worried"},
+    alt:"Hastane kafeteryasında Selin tıp eğitiminin ne kadar uzun sürdüğünü anlatıyor." }),
+  qs("hastane",   { loc:"Acil servis", time:"Gece, 22:40", tint:"rgba(200,40,60,.06)", pWho:"selin", me:{x:96,dir:"right",pose:"stand",mood:"sad"}, p:{x:236,dir:"left",pose:"open",mood:"worried",bad:"worried"},
+    alt:"Acil servisin bekleme alanında yüzün bembeyaz; Selin endişeyle sana bakıyor." }),
+  qs("muayene",   { time:"Vizit saati", pWho:"selin", me:{x:96,dir:"right",pose:"stand",mood:"worried"}, p:{x:272,dir:"left",pose:"open",mood:"neutral",bad:"upset"},
+    alt:"Muayene odasında monitörde kalp ritmi akıyor; Selin hastayla nasıl konuşacağını soruyor." }),
+  qs("muayene",   { loc:"Nöbet", time:"Sabah, 07:30", tint:"rgba(20,30,70,.18)", pWho:"selin", me:{x:96,dir:"right",pose:"stand",mood:"worried"}, p:{x:272,dir:"left",pose:"stand",mood:"worried",bad:"sad"},
+    alt:"Nöbetin sonunda yorgun bir Selin monitörün yanında duruyor." }),
+  qs("kutuphane", { loc:"Tıp kütüphanesi", time:"Sınav haftası", pWho:"selin", me:{x:92,dir:"right",pose:"stand",mood:"worried"}, p:{x:280,dir:"left",pose:"point",mood:"neutral",bad:"upset"},
+    alt:"Tıp kütüphanesinde masada kalın kitaplar var; Selin rafları gösteriyor." }),
+  qs("muayene",   { time:"Öğleden sonra", pWho:"selin", me:{x:96,dir:"right",pose:"open",mood:"worried"}, p:{x:272,dir:"left",pose:"crossed",mood:"worried",bad:"upset"},
+    alt:"Muayene odasında Selin kollarını kavuşturmuş, ne yapacağını bekliyor." }),
+  qs("park",      { loc:"Hastane bahçesi", time:"Akşam", tint:"rgba(40,30,80,.18)", pWho:"selin", me:{x:110,dir:"right",pose:"stand",mood:"sad"}, p:{x:252,dir:"left",pose:"stand",mood:"sad",bad:"sad"},
+    alt:"Akşam hastane bahçesinde Selin'le yan yana duruyorsunuz; ikiniz de üzgünsünüz." })
+];
+
+
+/* Boyutlar: 0 Motivasyon ve Uzun Yol · 1 Çalışma ve Öz Bakım · 2 Hasta İlişkisi ve Güvenlik · 3 Duygusal Dayanıklılık */
+attachScenes(SCEN_MED, SCENES_MED, [0,0,3,2,1,1,2,3], [0,0,1,1,1,1,2,2]);
+(function(){
+var S = maker("selin");
+var MORE = [
+S(0, 0, "Aile beklentisi", "Kesin cerrah ol",
+  "Ailen 'Kesin cerrah ol, en saygını o' diyor. Kafeteryada bunu Selin'e anlattın.",
+  "Ailen şimdiden branşını seçmiş gibi. Sen ne düşünüyorsun?",
+  [["Ailem ne derse o, onlar benden iyi bilir. Cerrah olacağım, başka bir şey düşünmeme hiç gerek yok.", "Ama ameliyathanede sen olacaksın, onlar değil.", "Branşı aile beklentisine göre seçmek, yıllarca sürecek bir yolda mutsuzluğa yol açabilir."],
+   ["Daha çok erken, şimdi düşünmek istemiyorum. Ailemi de üzmek istemem, şimdilik evet deyip geçiyorum.", "Erken ama açık kalman önemli.", "Ertelemek anlaşılır ama ailene şimdiden 'evet' demek ileride daha zor bir konuşmaya yol açabilir."],
+   ["Henüz bilmiyorum; stajlarda branşları görüp karar vereceğim. Bunu aileme de nazikçe anlatırım.", "Çok sağlıklı bir yaklaşım.", "Kararı deneyime bırakıyor ve ailenle beklentileri açıkça konuşuyorsun."]],
+  "Branşı stajlardaki deneyiminle seç; ailene beklentilerini nazikçe anlat.",
+  "Kendine sor: Ailemin beklentisi ile kendi isteğim ayrıştığında ne yaparım?",
+  ["kafe","Hastane kafeteryası","Öğle","stand","worried","open","neutral","worried"]),
+S(0, 0, "Erken deneyim", "Bu yaz ne yapacaksın?",
+  "Selin, tıp okumaya başlamadan önce bir yaz sağlık ocağında ya da huzurevinde gönüllü çalışmanı öneriyor.",
+  "Bu yaz gönüllü çalışmayı dener misin, yoksa tatil mi yapacaksın?",
+  [["Yazın tatil yapacağım, nasılsa yıllarca hastanede olacağım. Şimdiden uğraşmama hiç gerek yok bence.", "Ama erken görmek seçimini netleştirir.", "Erken deneyimden kaçınmak, kararını sınamadan uzun bir yola başlamak demek."],
+   ["Belki birkaç gün giderim, sertifika işe yarar. Ama hastalarla çok ilgilenmeyi düşünmüyorum açıkçası.", "Asıl öğrenme hastalarla oluyor.", "Deneyimi sadece belge için görmek, asıl amacı olan meslek gerçeğini tanımayı kaçırır."],
+   ["Huzurevinde haftada iki gün çalışacağım. Bu bana iletişimi ve gerçekten isteyip istemediğimi gösterir.", "Harika, sonra bana neler gördüğünü anlat.", "Erken ve düzenli bir deneyimle hem kararını sınıyor hem de iletişim becerini geliştiriyorsun."]],
+  "Tıp eğitimine başlamadan önce gönüllü bir deneyimle kararını sına.",
+  "Kendine sor: Hasta ya da yaşlı biriyle saatlerce vakit geçirmek bana nasıl gelir?",
+  ["hastane","Hastane koridoru","Öğle","stand","neutral","point","happy","worried"]),
+S(1, 1, "Sınav kaygısı", "Kalbim çarpıyor",
+  "Komite sınavı yarın. Akşam Selin'le kütüphanede çalışırken kalbinin çarptığını ve odaklanamadığını söyledin.",
+  "Kaygın çok yükselmiş. Şu an ne yapmaya ihtiyacın var?",
+  [["Sabaha kadar çalışırım, kaygı geçer. Uyursam hiçbir şey hatırlamam, kahve içip devam edeceğim.", "Uykusuzluk kaygıyı daha da artırır.", "Uykusuz çalışmak hafızayı ve sınav performansını düşürür, kaygıyı da artırır."],
+   ["Hiçbir şey yapamam, sınavda kesin kalacağım. Belki de yarın hiç girmemeliyim, bir rapor alırım.", "Bu kararı kaygın veriyor gibi.", "Kaygıyla kaçmak anlık rahatlama sağlar ama sorunu ertelemek bir sonraki sınavı daha da zorlaştırır."],
+   ["Biraz yürüyüp nefes alacağım, sonra kısa bir tekrar ve erken uyku. Sürerse danışmana giderim.", "Çok iyi, kendine şefkatle yaklaşıyorsun.", "Kaygıyı kabul ediyor, bedenini sakinleştiriyor ve gerekirse destek alacağını planlıyorsun."]],
+  "Kaygıyı bastırma; bedenini sakinleştir, uykunu koru, gerekirse destek al.",
+  "Kendine sor: Kaygılandığımda bana iyi gelen üç şey ne?",
+  ["kutuphane","Tıp kütüphanesi","Gece, 22:00","stand","sad","open","worried","sad"]),
+S(1, 2, "Denge", "Herkes kampa gidiyor",
+  "Sınav dönemi bitti. Arkadaşların hafta sonu kampa gidiyor; sen 'boşa vakit' diye düşünüp çalışmaya devam etmek istiyorsun.",
+  "Herkes kampa gidiyor. Sen yine çalışacak mısın?",
+  [["Evet, tıpta dinlenmeye yer yok. En iyiler hiç durmadan çalışanlar, ben de öyle olacağım.", "Ama dinlenmeden uzun süre gidilmez.", "Hiç ara vermeden çalışmak tükenmişliğin en hızlı yoludur; dinlenmek de öğrenmenin bir parçası."],
+   ["Gitmek istiyorum ama gidersem suçlu hissedeceğim. Herhalde evde kalıp pek bir şey yapmadan dinlenirim.", "Suçluluk duymadan da dinlenebilirsin.", "Dinlenmeye ihtiyacını görüyorsun ama suçluluk duygusu gerçek bir mola vermeni engelliyor."],
+   ["Kampa gideceğim. Sınavlar bitti, dinlenmeyi hak ettim; pazartesi taze bir kafayla başlarım.", "Bunu duymak çok güzel, iyi eğlenceler!", "Dinlenmeyi bir ödül değil bir ihtiyaç olarak görüyor ve dengeyi koruyorsun."]],
+  "Dinlenmeyi bir ihtiyaç olarak gör; uzun yolda denge en büyük güçtür.",
+  "Kendine sor: En son ne zaman suçluluk duymadan dinlendim?",
+  ["park","Kampüs bahçesi","Cuma akşamı","stand","worried","point","happy","worried"]),
+S(2, 1, "Mahremiyet", "Tanıdığın dosyası",
+  "Hayal et: stajyersin. Bir arkadaşın, hastanede yatan bir tanıdığının durumunu senden öğrenmek istiyor. Selin'e danıştın.",
+  "Arkadaşın, tanıdığının dosyasına bakıp ona bilgi vermeni istiyor. Ne yaparsın?",
+  [["Bir bakarım, ne olacak? Zaten ailesinden biri gibi; ona söylemekte hiçbir sakınca görmüyorum açıkçası.", "Hasta bilgisi gizlidir, bunu yapamayız.", "Hasta bilgilerini yetkisiz kişilerle paylaşmak etik ve yasal bir ihlaldir."],
+   ["Dosyaya bakmam ama genel olarak iyi göründüğünü söyleyebilirim, onda bir sakınca yok bence.", "Genel bilgi bile gizlilik kapsamında.", "İyi niyetli ama hastanın izni olmadan verilen her bilgi gizliliği ihlal eder."],
+   ["Hasta bilgisini paylaşamayacağımı nazikçe söylerim. İsterse hastanın ailesi doktoruyla konuşabilir derim.", "Doğru. Güven, hasta ilişkisinin temeli.", "Gizliliği koruyor ve arkadaşını doğru kanala yönlendiriyorsun."]],
+  "Hasta bilgisi gizlidir; nazikçe reddet ve doğru kanala yönlendir.",
+  "Kendine sor: Yakın birinin ricası kurallarla çatıştığında ne yaparım?",
+  ["muayene","Muayene odası","Öğleden sonra","stand","worried","crossed","worried","upset"]),
+S(2, 2, "Öfkeli yakın", "Acilde bağıran yakın",
+  "Acil serviste bir hastanın yakını, beklemekten öfkelenip sana bağırmaya başladı. Selin yanında.",
+  "Hastanın yakını sana bağırıyor. Ne yapacaksın?",
+  [["Ben de sesimi yükseltirim, yoksa ezilirim. Burada çalışıyoruz, kimse bize bağıramaz, haddini bilsin.", "Bu, ortamı daha da gerer.", "Öfkeye öfkeyle karşılık vermek gerilimi büyütür ve güvenlik riski yaratabilir."],
+   ["Hiç cevap vermeden uzaklaşırım. Bu kadar kaba biriyle konuşmak zorunda değilim, başkası ilgilensin.", "Ama endişesi çok büyük.", "Kendini korumak önemli ama hiç iletişim kurmamak endişeyi ve öfkeyi artırabilir."],
+   ["Sakince endişesini anladığımı söyler, durumu kısaca anlatırım. Gerilim artarsa güvenliği çağırırım.", "Çok iyi, hem şefkatli hem güvenli.", "Öfkenin altındaki endişeyi görüyor, sakin kalıyor ve gerekirse güvenliği sağlıyorsun."]],
+  "Öfkenin altındaki endişeyi gör, sakin kal; gerekirse güvenliği çağır.",
+  "Kendine sor: Biri bana bağırdığında ilk tepkim ne oluyor?",
+  ["hastane","Acil servis","Gece","stand","worried","open","worried","upset","rgba(200,40,60,.06)"]),
+S(3, 2, "Kendi sağlığın", "Sürekli halsizlik",
+  "Stajın üçüncü ayında sürekli halsizsin ve iştahın yok. Selin bunu fark etti.",
+  "Son zamanlarda çok yorgun görünüyorsun. Kendine nasıl bakıyorsun?",
+  [["İyiyim, bu dönem herkes böyle. Doktorlar hasta olmaz, ben de şikâyet etmeyeceğim, nasılsa geçer.", "Doktorlar da insan.", "Kendi sağlık sinyallerini görmezden gelmek tükenmişliğe ve ciddi sağlık sorunlarına yol açabilir."],
+   ["Biraz yorgunum ama dinlenecek zamanım yok. Hafta sonu bütün gün uyursam toparlanırım herhalde.", "Bir günde toparlanmak zor.", "Yorgunluğu fark ediyorsun ama kalıcı değişiklik yerine kısa çözümlere güveniyorsun."],
+   ["Haklısın, sinyalleri görmezden geldim. Bu hafta kontrole gidip uyku düzenimi yeniden kuracağım.", "Kendine bakmak da mesleğin parçası.", "Uyarıyı kabul ediyor ve kendi sağlığın için somut bir adım atıyorsun."]],
+  "Kendi sağlık sinyallerini ciddiye al; bir doktorun da doktoru olmalı.",
+  "Kendine sor: Vücudumun verdiği yorgunluk sinyallerini fark ediyor muyum?",
+  ["muayene","Muayene odası","Akşam","stand","sad","open","worried","sad","rgba(20,30,70,.14)"]),
+S(3, 1, "Eleştiri", "Vizitte sert sözler",
+  "Vizitte hoca, herkesin önünde sorduğu soruyu bilemediğin için seni sert bir dille eleştirdi. Vizitten sonra Selin yanına geldi.",
+  "Hocanın sözleri seni üzdü mü? Ne yapacaksın?",
+  [["Bu hoca beni sevmiyor, hep beni seçiyor. Bir daha vizitte hiç konuşmayacağım, ne derse desin.", "Konuşmamak öğrenmeni de durdurur.", "Eleştiriyi kişisel bir saldırı olarak görmek öğrenme fırsatını ve kendine güvenini zayıflatır."],
+   ["Çok utandım, kendimi yetersiz hissediyorum. Belki de bu meslek bana göre değil, gerçekten bilemiyorum.", "Bir soru seni yetersiz yapmaz.", "Duygun anlaşılır ama tek bir eleştiriyi kimliğine genellemek seni yıpratır."],
+   ["Üzüldüm ama soruyu bilmiyordum, bu doğru. Bu akşam konuyu çalışıp yarın hocaya kısaca anlatacağım.", "İşte bu tutum seni çok ileri götürür.", "Duygunu kabul ediyor, eleştirinin haklı kısmından öğreniyor ve somut bir adım atıyorsun."]],
+  "Sert eleştiride bile öğrenilecek kısmı bul; duyguyu kabul et ama genelleme.",
+  "Kendine sor: Eleştirildiğimde savunmaya mı geçiyorum, öğrenmeye mi?",
+  ["hastane","Servis koridoru","Sabah viziti","stand","sad","open","worried","sad"])
+];
+QUIZ.med = { acc:"acc-m", parent:"career", head:"Tıp Eğitimi Görmeye", sfx:"flowers", eyebrow:"TIP",
+  card:{t:"Tıp Eğitimi", h:"Görmeye Ne Kadar Hazırsın?", s:"Uzun yıllar, nöbetler, hastalar ve zor anlar; yanında asistan doktor Selin var."},
+  lead:"Tıp; uzun yıllar süren bir eğitim, yoğun ders yükü, nöbetler ve insanın içine dokunan zor anlar demek. Asistan doktor Selin sahneler boyunca yanında. Kararlarını dene ve bu eğitime ne kadar hazır olduğunu öğren.",
+  dims:["Motivasyon ve Uzun Yol", "Çalışma ve Öz Bakım", "Hasta İlişkisi ve Güvenlik", "Duygusal Dayanıklılık"],
+  pool:SCEN_MED.concat(MORE),
+  self:[
+    {q:"Tıbbın kaç yıl sürdüğünü ve uzmanlık sürecini biliyor musun?", o:[["Pek bilmiyorum",0],["Kabaca biliyorum",1],["Ayrıntılı araştırdım",2]]},
+    {q:"Yoğun dönemlerde uyku ve dinlenmene nasıl dikkat ediyorsun?", o:[["Hiç dikkat etmiyorum",0],["Bazen",1],["Düzenli bir rutinim var",2]]},
+    {q:"Bir hastane, sağlık ocağı ya da huzurevinde zaman geçirdin mi?", o:[["Hiç",0],["Birkaç ziyaret",1],["Gönüllü olarak çalıştım",2]]},
+    {q:"Çok üzüldüğünde kime ya da neye başvurursun?", o:[["Kimseye, içime atarım",0],["Bazen bir arkadaşa",1],["Güvendiğim insanlar ve yöntemlerim var",2]]}
+  ],
+  acts:[
+    ["Tıp eğitiminin aşamalarını ve uzmanlık sınavını araştır.", "Bir hekimle mesleğin zor yanlarını konuş.", "Tıbbı neden istediğini üç cümleyle yaz."],
+    ["Bir hafta boyunca uyku saatlerini kaydet.", "Aralıklı tekrar yöntemiyle bir konuyu çalışmayı dene.", "Haftada üç kez yarım saatlik hareket planla."],
+    ["Bir sağlık kurumunda ya da huzurevinde gönüllü ol.", "Zor bir haberi nasıl vereceğini bir arkadaşınla canlandır.", "Hasta mahremiyeti kurallarını öğren."],
+    ["Zor bir günden sonra sana iyi gelen üç şeyi yaz.", "Güvendiğin iki kişiyi belirle ve onlara bundan söz et.", "Okulundaki psikolojik danışmanlık hizmetini araştır."]
+  ],
+  hero: qs("hastane", { pWho:"selin", me:{x:108,dir:"right",pose:"stand",mood:"happy"}, p:{x:236,dir:"left",pose:"open",mood:"happy"},
+    alt:"Hastane koridorunda beyaz önlüklü, steteskoplu Dr. Selin seni karşılıyor." }),
+  win: ov(qs("muayene", { loc:"Beyaz önlük", pWho:"selin", me:{x:100,dir:"right",pose:"joy",mood:"happy"}, p:{x:272,dir:"left",pose:"joy",mood:"happy"},
+    alt:"Muayene odasında Selin'le sevinçle kollarınızı açmışsınız, konfeti yağıyor." }), { fx:winFx }),
+  tiers:[
+    {min:80, t:"Beyaz Önlüğe Hazırsın", d:"Motivasyonun deneyimle sınanmış, uzun yolun farkındasın ve hem hastaya hem kendine bakmayı düşünüyorsun."},
+    {min:50, t:"Neredeyse Hazırsın", d:"İsteğin güçlü ama bazı zorlukları hafife alıyor ya da yöntemsiz bırakıyorsun. Boyut grafiğine ve sana önerilen üç adıma bak."},
+    {min:0,  t:"Biraz Daha Keşif Gerek", d:"Tıbbı seçmeden önce mesleğin gerçek yüzünü daha yakından görmen iyi olur. Gönüllü çalış, doktorlarla konuş ve yeniden dene."}
+  ],
+  tips:[
+    ["Kararını deneyimle sına.", "Gönüllülük ve doktorlarla konuşmak dizilerden çok daha fazlasını anlatır."],
+    ["Uzun yolu baştan kabul et.", "Maddi planını ve destek ağını şimdiden kur."],
+    ["Dürüst ol, sınırını bil.", "Boş güvence verme, kaygıyı da görmezden gelme."],
+    ["Hatayı hemen bildir.", "Hasta güvenliği mahcubiyetten önce gelir."],
+    ["Kendine de bak.", "Uyku, hareket ve konuşabileceğin insanlar mesleğin parçasıdır."]
+  ] };
+})();

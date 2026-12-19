@@ -1,0 +1,233 @@
+/* İş değiştirme. 4 boyut x 4 sahne = 16 sahnelik havuz; her oyunda her boyuttan 2 sahne gelir. */
+/* ---------- İş değiştirme: 8 sahne ---------- */
+var SCEN_JOB = [
+{
+  tag:"Motivasyon", title:"Son damla mı?",
+  setup:"Öğle arasında iş arkadaşın Mert'e iş değiştirmeyi düşündüğünü söyledin. Bu sabahki toplantıda yine moralin bozulmuştu.",
+  msg:"Bugünkü toplantıdan sonra mı karar verdin, yoksa uzun zamandır mı aklında?",
+  resp:[
+    {t:"Bugün son damlaydı, yeter artık! Yarın sabah ilk iş istifamı veriyorum, nereye gideceğimi sonra düşünürüm.", l:0, reply:"Bir dur istersen, öfkeyle karar verme.", why:"Kötü bir günün öfkesiyle verilen karar, asıl neyin değişmesi gerektiğini göremez."},
+    {t:"Uzun zamandır mutsuzum ama nedenini tam bilmiyorum. Başka bir yerde her şey daha iyi olur diye umuyorum.", l:1, reply:"Neyin değişmesini istediğini bilmeden nereye gideceğini nasıl seçeceksin?", why:"Mutsuzluğun gerçek ama kaynağı belirsiz. Yeni işte aynı sorunla karşılaşabilirsin."},
+    {t:"Aylardır aklımda. Burada gelişemiyorum; müdürümle de konuştum, değişmedi. Artık sakin sakin seçenek arıyorum.", l:2, reply:"Mantıklı. Önce burada denemiş olman da önemli.", why:"Nedenini net söylüyor, önce mevcut işte çözmeyi denediğini gösteriyor ve sakin bir arayışa geçiyorsun."}
+  ],
+  best:"Tek bir kötü güne değil, süregelen nedenlere bak; önce mevcut işte çözülüp çözülmeyeceğini dene.",
+  reflect:"Kendine sor: İşimde beni yoran tam olarak ne: yaptığım iş mi, yöneticim mi, maaşım mı, ortam mı?"
+},
+{
+  tag:"Birikim", title:"Teklifsiz istifa",
+  setup:"Akşam kardeşinle oturuyorsunuz. Elinde henüz bir iş teklifi yok ve kredi kartı borcun var.",
+  msg:"Ay sonunda istifa edeceğini söylemişsin. Elinde bir teklif var mı?",
+  resp:[
+    {t:"Yok ama dayanamıyorum. Önce bir istifa edeyim, kafamı dinleyeyim; iş nasılsa bulunur, bu kadar takma.", l:0, reply:"Borçlar nasıl ödenecek peki?", why:"Gelir planı ve birikim olmadan istifa etmek, kısa sürede ilk gelen kötü teklife razı olmana yol açabilir."},
+    {t:"Henüz yok ama iki yerle görüştüm, olumlu geçti. Biri kesin olur bence, ay sonunu beklemeden istifa ederim.", l:1, reply:"'Kesin olur' ile 'oldu' aynı şey değil ama.", why:"Görüşmeler umut verici ama yazılı teklif yokken istifa etmek riskli; görüşmeler sonuçsuz kalabilir."},
+    {t:"Teklif gelene kadar istifa yok. Bu arada borcu kapatıp üç aylık birikim yapıyorum.", l:2, reply:"Bu çok daha güvenli. Ben de CV'ne bakarım.", why:"Geliri kesmeden arıyor, bir güvenlik payı oluşturuyor ve karar baskısını azaltıyorsun."}
+  ],
+  best:"Yazılı teklif almadan istifa etme; arayış sırasında birkaç aylık birikim oluştur.",
+  reflect:"Kendine sor: Gelirim yarın kesilse kaç ay idare edebilirim?"
+},
+{
+  tag:"Hazırlık", title:"Hiç kullanmadığın program",
+  setup:"Hayalindeki pozisyon için işe alım uzmanıyla ön görüşmedesin. İlanda istenen bir programı hiç kullanmadın.",
+  msg:"Ekibimiz bu programı her gün kullanıyor. Sizin deneyiminiz nasıl?",
+  resp:[
+    {t:"Evet, çok iyi kullanırım, yıllardır kullanıyorum. Hiç sorun olmaz, isterseniz hemen başlayabilirim bile.", l:0, reply:"Harika, ikinci görüşmede uygulamalı bir test yapalım o zaman.", why:"Abartmak ya da doğru olmayan bir şey söylemek, ilk testte ya da ilk haftada ortaya çıkar ve güveni sarsar."},
+    {t:"Açıkçası hiç kullanmadım ama öğrenirim herhalde. Umarım bu yüzden elenmem, diğer konularda iyiyim.", l:1, reply:"Anlıyorum, not alıyorum.", why:"Dürüstsün ama eksiğini nasıl kapatacağını göstermiyorsun; çekingen bir izlenim bırakır."},
+    {t:"Kullanmadım ama benzerini üç yıl kullandım. Geçen hafta eğitimine başladım, ilk ayda hızlanırım.", l:2, reply:"Çok iyi bir yaklaşım, bunu ekibe de aktaracağım.", why:"Eksiğini dürüstçe kabul ediyor, aktarılabilir deneyimini ve somut öğrenme planını gösteriyorsun."}
+  ],
+  best:"Eksiğini saklama; aktarılabilir deneyimini ve öğrenmek için attığın somut adımı anlat.",
+  reflect:"Kendine sor: Hedeflediğim işte istenen ama bende eksik olan beceriler neler? Bunları kapatmak için ne yapıyorum?"
+},
+{
+  tag:"Mülakat", title:"Neden ayrılıyorsunuz?",
+  setup:"Yeni şirketteki mülakatın sonlarına geldin. Şu anki müdürünle hiç iyi anlaşamıyorsun.",
+  msg:"Peki, neden şu anki işinizden ayrılmak istiyorsunuz?",
+  resp:[
+    {t:"Müdürüm çok kötü bir yönetici, kimseyi dinlemiyor. Şirket de batıyor zaten, orada kalan herkes mutsuz.", l:0, reply:"Anladım... (Not defterine bir şey yazar.)", why:"Eski iş yerini kötülemek, görüşmecide bir gün onları da kötüleyebileceğin izlenimi bırakır."},
+    {t:"Aslında özel bir sebebi yok, sadece bir değişiklik istiyorum. Biraz da maaş için diyebilirim, herkes gibi işte.", l:1, reply:"Peki bizi neden seçtiniz?", why:"Belirsiz bir cevap; bu işi neden istediğini ve neye katkı sunacağını göstermiyor."},
+    {t:"Orada çok şey öğrendim; şimdi daha büyük projelerde sorumluluk istiyorum. Sizin ekip tam olarak bunu yapıyor.", l:2, reply:"Bu tam aradığımız motivasyon.", why:"Geçmişi kötülemeden ileriye dönük bir neden veriyor ve bunu pozisyonla ilişkilendiriyorsun."}
+  ],
+  best:"Eski iş yerini kötüleme; neye doğru gittiğini anlat ve bunu yeni işle bağla.",
+  reflect:"Kendine sor: İş değiştirme nedenimi bir cümlede, olumsuz bir şey söylemeden nasıl anlatırım?"
+},
+{
+  tag:"Pazarlık", title:"Beklenenden düşük teklif",
+  setup:"Teklif geldi! Ama maaş, araştırdığın piyasa ortalamasının yüzde 15 altında. İK uzmanı cevabını bekliyor.",
+  msg:"Teklifimizi nasıl buldunuz? Cuma gününe kadar dönüş yapabilir misiniz?",
+  resp:[
+    {t:"Bu rakam açıkçası hakaret gibi. Bu kadar düşük teklif veren bir yerde çalışmak istediğimden hiç emin değilim.", l:0, reply:"Böyle hissetmenize üzüldüm. (Ses tonu soğur.)", why:"Duygusal ve suçlayıcı bir tepki pazarlık alanını kapatır; ilişki daha başlamadan zedelenir."},
+    {t:"Çok teşekkür ederim, hemen kabul ediyorum! Başlamak için sabırsızlanıyorum, rakam o kadar önemli değil.", l:1, reply:"Harika, sözleşmeyi gönderiyorum.", why:"Heyecan anlaşılır ama piyasa değerini hiç konuşmadan kabul etmek, yıllarca sürecek bir farkı masada bırakmak demek."},
+    {t:"Ekibe katılmayı çok istiyorum. Araştırmama göre bu rolün piyasası biraz daha yukarıda; rakamı konuşabilir miyiz?", l:2, reply:"Anlıyorum, yöneticimle görüşüp yarın dönerim.", why:"İsteğini gösteriyor, veriye dayanarak kibarca karşı teklif sunuyorsun. İlişkiyi zedelemeden pazarlık ediyorsun."}
+  ],
+  best:"Teşekkür et, isteğini göster, piyasa verisine dayanarak kibarca karşı teklif ver.",
+  reflect:"Kendine sor: Bu iş için kabul edebileceğim en düşük rakam ne? Maaş dışında neler önemli (izin, uzaktan çalışma, eğitim)?"
+},
+{
+  tag:"Karar", title:"Kal, zam yapalım",
+  setup:"Yeni işi kabul ettiğini müdürüne söyledin. Müdürün odasının kapısını kapattı ve bir teklifle geldi.",
+  msg:"Gitmeni istemiyoruz. Maaşına yüzde 20 zam yapalım, kal. Ne dersin?",
+  resp:[
+    {t:"Zamı duyunca tamam, kalıyorum. Diğer şirkete de bir bahane bulurum, nasılsa daha imza atmadık.", l:0, reply:"Sevindim! (Ama seni ayrılmaya iten şeyler yerinde duruyor.)", why:"Yalnızca para için kalmak, seni ayrılmaya iten asıl nedenleri çözmez; çoğu zaman kısa süre sonra yine ayrılmak istersin."},
+    {t:"Çok teşekkür ederim, gerçekten kafam karıştı. Bir de diğer şirkete söyleyeyim, belki onlar da artırır.", l:1, reply:"Peki, ama uzun süre bekleyemeyiz.", why:"İki şirketi açık artırmaya sokmak güven kaybettirir ve asıl soruya, neden ayrıldığına odaklanmanı engeller."},
+    {t:"Teşekkür ederim. Ama ayrılma nedenim maaş değil, gelişmek. Kararım net; düzgün bir devir yapacağım.", l:2, reply:"Anlıyorum. Devir için sana güveniyorum.", why:"Teklifi nazikçe geri çeviriyor, asıl nedenini hatırlıyor ve profesyonel bir ayrılış sözü veriyorsun."}
+  ],
+  best:"Karşı teklifte ayrılma nedenini hatırla; para o nedeni çözmüyorsa kararında kal.",
+  reflect:"Kendine sor: İş değiştirme nedenim ne kadar 'para', ne kadar başka bir şey?"
+},
+{
+  tag:"Ayrılış", title:"Devir teslim",
+  setup:"İşteki son iki haftandasın. İş arkadaşın Mert senin projelerini devralacak ve endişeli görünüyor.",
+  msg:"Sen gidince bu projeleri ben mi yürüteceğim? Hiçbir şeyden haberim yok.",
+  resp:[
+    {t:"Artık benim sorunum değil, iki hafta sonra gidiyorum. Takıldığın yerde ararsın, bir şekilde hallederiz.", l:0, reply:"Yani bütün yük bana kalıyor.", why:"Köprüleri yakıyorsun. Aynı sektörde bu kişilerle yeniden karşılaşabilirsin ve referansın zarar görür."},
+    {t:"Merak etme, kolay işler bunlar. Dosyalar ortak klasörde duruyor, bakarsan çoğunu zaten kendin anlarsın.", l:1, reply:"Umarım... (Hâlâ endişeli.)", why:"İyi niyetlisin ama devir yarım. Belgelenmemiş bilgi senden sonra kaybolur."},
+    {t:"Haklısın. Her proje için devir notu yazacağım, müşterilerle de tanıştıracağım; son güne kadar yanındayım.", l:2, reply:"İçim rahatladı, teşekkür ederim.", why:"Endişeyi kabul ediyor, devri yazılı ve takvimli yapıyorsun. Arkanda iyi bir izlenim bırakıyorsun."}
+  ],
+  best:"Düzgün bir devir yap: yazılı notlar, tanıştırmalar ve son güne kadar destek. Arkanda iyi bir iz bırak.",
+  reflect:"Kendine sor: Ayrıldığım iş yerinin beni nasıl hatırlamasını isterim?"
+},
+{
+  tag:"Uyum", title:"İlk ay geri bildirimi",
+  setup:"Yeni işinde ilk ayın. Burada işler eski şirketindekinden farklı yürüyor. Öğle arasında yeni müdürün sana geri bildirim veriyor.",
+  msg:"Raporların güzel ama bizim formatımıza uymuyor. Bir de toplantılarda çok sessizsin.",
+  resp:[
+    {t:"Eski şirketimde hep böyle yapardık ve çok başarılıydı. Bence sizin format gereksiz uzun, benimki daha iyi.", l:0, reply:"Burada işler biraz farklı yürüyor ama.", why:"Yeni yerde sürekli eski işle kıyaslamak uyumu zorlaştırır ve ekiple arana mesafe koyar."},
+    {t:"Haklısınız, kusura bakmayın, hemen düzeltirim. Toplantılarda da daha çok konuşmaya çalışırım, söz veriyorum.", l:1, reply:"Tamam. (Ama neyi nasıl yapacağın belli değil.)", why:"Kabul etmek iyi ama nasıl gelişeceğini sormuyorsun; aynı geri bildirim yeniden gelebilir."},
+    {t:"Teşekkürler. Örnek bir rapor paylaşır mısınız? Toplantılara da her hafta en az bir fikirle geleceğim.", l:2, reply:"Elbette, hemen gönderiyorum. İyi gidiyorsun.", why:"Geri bildirimi savunmadan alıyor, öğrenmek için somut yardım istiyor ve ölçülebilir bir hedef koyuyorsun."}
+  ],
+  best:"İlk aylarda kıyaslamak yerine öğren; geri bildirim iste ve küçük, somut hedefler koy.",
+  reflect:"Kendine sor: Yeni bir iş yerinde ilk 90 günde neyi öğrenmem, kimlerle tanışmam gerekiyor?"
+}
+];
+var SCENES_JOB = [
+  qs("kafe",    { loc:"Şirket kafesi", time:"Öğle arası", pWho:"mert", me:{x:100,dir:"right",pose:"crossed",mood:"upset"}, p:{x:262,dir:"left",pose:"open",mood:"worried",bad:"worried"},
+    alt:"Şirket kafesinde iş arkadaşın Mert, morali bozuk olduğunu fark etmiş." }),
+  qs("salon",   { time:"Akşam, 21:00", tint:"rgba(20,30,70,.18)", pWho:"kardes", props:BG.salon.props.replace('fill="url(#sky)"','fill="#33415C"'),
+    me:{x:70,dir:"right",pose:"stand",mood:"neutral"}, p:{x:290,dir:"left",pose:"crossed",mood:"worried",bad:"upset"},
+    alt:"Akşam salonda kardeşin kollarını kavuşturmuş, istifa planını soruyor." }),
+  qs("gorusme", { time:"Ön görüşme", pWho:"uzman", me:{x:90,dir:"right",pose:"stand",mood:"worried"}, p:{x:272,dir:"left",pose:"open",mood:"neutral",bad:"worried"},
+    alt:"Toplantı odasında işe alım uzmanı bir program hakkında soru soruyor; tahtada yükselen bir grafik var." }),
+  qs("ofis",    { loc:"Yeni şirketin ofisi", time:"Mülakat", pWho:"yonetici", me:{x:96,dir:"right",pose:"brief",mood:"worried"}, p:{x:284,dir:"left",pose:"open",mood:"neutral",bad:"worried"},
+    alt:"Yeni şirketin ofisinde yönetici, mülakatta neden ayrılmak istediğini soruyor." }),
+  qs("gorusme", { loc:"İK odası", time:"Teklif günü", tint:"rgba(255,200,120,.08)", pWho:"ik", me:{x:90,dir:"right",pose:"stand",mood:"happy"}, p:{x:272,dir:"left",pose:"point",mood:"happy",bad:"upset"},
+    alt:"İK uzmanı masadaki teklif kâğıdını gösteriyor." }),
+  qs("ofis",    { time:"Cuma, 17:30", tint:"rgba(20,30,60,.14)", pWho:"mudur", me:{x:96,dir:"right",pose:"stand",mood:"neutral"}, p:{x:284,dir:"left",pose:"point",mood:"worried",bad:"upset"},
+    alt:"Müdürün odasında kapı kapalı; müdürün sana bir karşı teklif yapıyor." }),
+  qs("calisma", { loc:"Ofis köşesi", time:"Son iki hafta", pWho:"mert", me:{x:78,dir:"right",pose:"stand",mood:"neutral"}, p:{x:292,dir:"left",pose:"crossed",mood:"worried",bad:"upset"},
+    alt:"Masanda devir notları duruyor; Mert endişeyle kollarını kavuşturmuş." }),
+  qs("sokak",   { loc:"Yeni ofisin önü", time:"İlk ay, öğle", pWho:"yeni", me:{x:100,dir:"right",pose:"stand",mood:"worried"}, p:{x:250,dir:"left",pose:"open",mood:"neutral",bad:"upset"},
+    alt:"Yeni ofisin önündeki sokakta yeni müdürün sana geri bildirim veriyor." })
+];
+
+
+/* Boyutlar: 0 Neden ve Karar · 1 Finansal Güvence · 2 Hazırlık ve Mülakat · 3 Geçiş ve Uyum */
+attachScenes(SCEN_JOB, SCENES_JOB, [0,1,2,2,1,0,3,3], [0,0,1,1,1,2,2,2]);
+(function(){
+var M = maker("mert"), K = maker("kardes"), MD = maker("mudur"), IK = maker("ik"), U = maker("uzman"), Y = maker("yeni");
+var MORE = [
+M(0, 0, "Alan değiştirmek", "Sıfırdan başlamak",
+  "Öğle arasında Mert'e muhasebeden grafik tasarıma, yani tamamen başka bir alana geçmek istediğini söyledin.",
+  "Sıfırdan başlamak demek bu, maaşın da düşebilir. Buna hazır mısın?",
+  [["Önemli değil, yeteneğim var, kısa sürede yükselirim. Kursa falan da gerek yok, işin içinde öğrenirim.", "Bu biraz fazla iyimser değil mi?", "Yeni bir alanda deneyimsiz başlamak zaman alır; hazırlıksız geçmek hayal kırıklığı getirebilir."],
+   ["Maaş düşerse ne yaparım bilmiyorum, onu hiç düşünmedim. Ama bu işten çok sıkıldım, değişmem lazım.", "Sıkılmak bir neden ama plan değil.", "Değişim isteğin gerçek ama geçişin maddi tarafını ve yolunu planlamamışsın."],
+   ["Akşamları tasarım kursuna gidiyorum, üç küçük iş de yaptım. Düşük maaş için bir yıllık bütçem hazır.", "Bu kadar hazırlıklı olman harika.", "Geçişi denemelerle sınıyor, becerini kanıtlıyor ve maddi riski önceden planlıyorsun."]],
+  "Alan değiştirmeden önce küçük işlerle dene, beceri kazan ve maaş farkını planla.",
+  "Kendine sor: Yeni alanda ilk yıl ne kadar kazanırım ve buna hazır mıyım?",
+  ["kafe","Şirket kafesi","Öğle arası","stand","worried","open","worried","worried"]),
+MD(0, 1, "Şirket içi fırsat", "Başka ekipte açık pozisyon",
+  "İş değiştirmeyi düşünürken şirket içinde, ilgini çeken başka bir ekipte açık pozisyon olduğunu öğrendin ve başvurdun. Müdürün seni çağırdı.",
+  "Başka ekibe başvurduğunu duydum. Bizden memnun değil misin?",
+  [["Açıkçası hayır, burada hiçbir şey öğrenemiyorum. O ekip çok daha iyi, sizinle çalışmak beni geliştirmiyor.", "Bunu daha önce neden söylemedin?", "Sert ve suçlayıcı bir dil, hem şirket içi geçişi hem de mevcut ilişkini zedeleyebilir."],
+   ["Yok, yanlış anlamayın, sadece öylesine baktım. Çok da ciddi değil, isterseniz başvurumu geri çekerim.", "Emin misin? Söylemek istediğin bir şey varsa dinlerim.", "Gerilimi önlemek için gerçek isteğini geri çekiyorsun; bu da gelişme fırsatını kaçırmana yol açar."],
+   ["Burada çok şey öğrendim. O ekipte ürün tarafını öğrenmek istiyorum; geçersem işlerimi düzgünce devrederim.", "Anlıyorum. İstersen bir öneri yazısı hazırla.", "Dürüst ama saygılı konuşuyor, isteğini gelişimle ilişkilendiriyor ve geçişi planlıyorsun."]],
+  "Şirket içi fırsatları da düşün; isteğini dürüst ve saygılı bir dille anlat.",
+  "Kendine sor: Aradığım değişimi şirketimin içinde bulabilir miyim?",
+  ["ofis","Müdürün odası","Salı, 11:00","stand","worried","crossed","worried","upset"]),
+K(1, 1, "Toplam paket", "İki teklif",
+  "İki teklifin var: biri daha yüksek maaşlı ama mesaisi uzun ve uzaktan çalışma yok; diğeri biraz daha düşük ama esnek. Kardeşin ikisini de inceledi.",
+  "İki teklifi de gördüm. Hangisini seçeceksin, neye göre karar vereceksin?",
+  [["Tabii ki yüksek maaşlıyı! Para her şeydir; mesai uzun olsa da alışırım, gerisini düşünmeme hiç gerek yok.", "Para önemli ama tek şey mi?", "Yalnızca maaşa bakmak; zamanı, sağlığı ve yaşam kalitesini etkileyen koşulları göz ardı eder."],
+   ["Çok kararsızım. Hangisi daha prestijliyse onu seçerim herhalde, arkadaşlarım da o şirketi beğeniyor.", "Başkalarının beğenisi senin gününü yaşamayacak.", "Prestij ve başkalarının fikri, senin için neyin önemli olduğunu netleştirmeni engeller."],
+   ["Saatlik ücreti, yol süresini ve izinleri hesapladım. Esnek olan aslında daha kârlı, bana da daha iyi gelir.", "Saatlik hesap çok akıllıca.", "Toplam paketi ve yaşam kaliteni birlikte değerlendirerek karar veriyorsun."]],
+  "Teklifleri maaşla değil toplam paketle karşılaştır: mesai, yol, izin, esneklik.",
+  "Kendine sor: Benim için maaş dışında vazgeçilmez olan üç koşul ne?",
+  ["salon","Salon","Akşam","stand","worried","crossed","neutral","upset"]),
+IK(1, 2, "Sözleşme", "İki aylık deneme süresi",
+  "Yeni işin sözleşmesini imzalamak için İK uzmanının yanındasın. Sözleşmede iki aylık deneme süresi var.",
+  "Sözleşmede iki aylık deneme süresi var. İmzalamadan önce sormak istediğiniz bir şey var mı?",
+  [["Yok, hiçbir sorum yok, hemen imzalayayım. Sözleşmeleri okumam zaten, hepsi aynı şeyleri yazıyor.", "Peki, imza yeri burası.", "Sözleşmeyi okumadan imzalamak; deneme süresi, fesih ve yan haklar gibi önemli maddeleri bilmeden bağlanmak demek."],
+   ["Deneme süresinde çıkarılırsam ne olur? Ama sormaya çekiniyorum, şimdilik bir şey sormayayım, ayıp olur.", "(Sessizce imza bekler.)", "Merak ettiğin önemli bir konuyu sormamak, sonradan sürpriz yaşamana yol açabilir."],
+   ["Deneme süresinde değerlendirme nasıl yapılıyor? Sözleşmeyi bu akşam okuyup yarın imzalasam olur mu?", "Tabii, değerlendirme formunu da gönderiyorum.", "Sormaktan çekinmiyor, sözleşmeyi okumak için zaman istiyorsun. Bu profesyonel bir yaklaşım."]],
+  "Sözleşmeyi okumadan imzalama; deneme süresi ve fesih koşullarını sor.",
+  "Kendine sor: İmzaladığım son sözleşmeyi gerçekten okudum mu?",
+  ["gorusme","İK odası","İmza günü","stand","neutral","point","neutral","upset"]),
+U(2, 1, "Referans", "Müdürüm henüz bilmiyor",
+  "İkinci mülakatı geçtin. İşe alım uzmanı referans istiyor ama şu anki müdürün ayrılmak istediğini henüz bilmiyor.",
+  "Referans olarak kimleri verebilirsiniz?",
+  [["Müdürümü yazın, arayın. Bilmiyor ama olsun, nasılsa öğrenecek. Hem iyi şeyler söyler herhalde bence.", "Müdürünüz habersiz mi? Emin misiniz?", "Habersiz bir referans, mevcut işinde zor bir duruma ve olumsuz bir değerlendirmeye yol açabilir."],
+   ["Şu an kimseyi veremem, kusura bakmayın. Referans şart mı? Olmadan da devam edebilir miyiz acaba?", "Süreç için referans gerekiyor maalesef.", "Endişen haklı ama alternatif sunmadığın için süreç tıkanıyor."],
+   ["Müdürüm henüz bilmiyor. Eski müdürümü ve bir müşterimi verebilirim; ikisinden de izin aldım.", "Çok iyi, ikisi de yeterli olur.", "Mevcut işini korurken önceden izin aldığın güvenilir referanslar sunuyorsun."]],
+  "Referanslarını önceden hazırla ve onlardan izin al; mevcut müdürünü habersiz verme.",
+  "Kendine sor: Benim için iyi konuşacak üç kişi kim ve onlara sordum mu?",
+  ["gorusme","Toplantı odası","İkinci mülakat","stand","worried","open","neutral","worried"]),
+M(2, 0, "CV", "Üç yıllık CV",
+  "Mert'ten CV'ne bakmasını istedin. Üç yıldır güncellemediğini ve iş profilinin boş olduğunu gördü.",
+  "Böyle başvurursan pek dönüş alamazsın. Ne yapmayı düşünüyorsun?",
+  [["CV'ler önemli değil, mülakatta kendimi anlatırım. Profil falan uğraştırıcı, hiç gerek yok bence.", "Mülakata çağrılmak için önce CV'yi geçmen lazım.", "CV ve profil, mülakat kapısını açan ilk adımdır; ihmal etmek fırsatları baştan kaçırır."],
+   ["Haklısın, bir ara güncellerim. Şimdilik eski CV'yi gönderiyorum, belki birileri arar diye umuyorum.", "Belki, ama şansını düşürüyorsun.", "Gerekliliği görüyorsun ama ertelemek başvurularının etkisini azaltıyor."],
+   ["Bu hafta CV'yi başarılarımı rakamlarla göstererek güncelleyeceğim. Her ilana göre de uyarlayacağım.", "İşte bu fark yaratır.", "CV'ni somut başarılarla güçlendiriyor ve her başvuruya özel hale getiriyorsun."]],
+  "CV'ni somut başarılarla güncelle ve her ilana göre uyarla.",
+  "Kendine sor: Son üç yılda başardığım ve rakamla gösterebileceğim üç şey ne?",
+  ["calisma","Evdeki çalışma köşesi","Pazar","stand","worried","point","worried","upset"]),
+M(3, 2, "Veda", "Veda yemeği",
+  "Son günün. Ekip sana bir veda yemeği düzenledi; müdürünle aranız uzun zamandır gergindi.",
+  "Müdür de yemeğe gelecek. Ne yapacaksın, onunla konuşacak mısın?",
+  [["Gelmesin, onunla konuşacak bir şeyim kalmadı. Son gün de olsa her şeyi yüzüne söyleyeceğim artık.", "Son günde köprüleri atmak iyi olmaz.", "Son günde biriken öfkeyi dökmek, sektörde seni takip eden olumsuz bir izlenim bırakabilir."],
+   ["Yemeğe gitmem, bir bahane bulurum. Onunla karşılaşmak istemiyorum, sessizce ayrılmak daha iyi.", "Ekip de seni görmek istiyor ama.", "Gerilimden kaçmak anlaşılır ama ekiple vedalaşma fırsatını da kaybediyorsun."],
+   ["Gideceğim. Müdürüme de kısaca teşekkür edeceğim; anlaşamadığımız şeyler oldu ama çok şey öğrendim.", "Çok olgun, bunu herkes hatırlayacak.", "Gerilime rağmen nazik ve dürüst bir veda yapıyor, arkanda iyi bir iz bırakıyorsun."]],
+  "Ayrılırken nazik ve dürüst bir veda yap; arkanda iyi bir iz bırak.",
+  "Kendine sor: Gerildiğim biriyle bile nasıl kibar bir veda yapabilirim?",
+  ["kafe","Restoran","Son gün, akşam","stand","neutral","open","worried","upset"]),
+Y(3, 2, "İlk gün", "Ekiple öğle yemeği",
+  "Yeni işindeki ilk günün. Yeni müdürün seni ekiple tanıştırdı; öğle yemeğine çıkıyorlar.",
+  "Ekip öğle yemeğine çıkıyor, sen de gelir misin? Bu arada sana rehber olarak Bora'yı atadık.",
+  [["Teşekkürler ama öğlen masamda yerim, işime odaklanmak istiyorum. Tanışmak için zaman var nasılsa.", "Peki, nasıl istersen.", "İlk günlerde ilişkileri ertelemek, ekibe katılmanı ve işi öğrenmeni yavaşlatabilir."],
+   ["Gelirim ama pek konuşmam, ilk günlerde dinlemeyi tercih ederim. Bora'ya da ihtiyacım olursa sorarım.", "Tabii, rahat ol.", "Dinlemek iyi ama ilişki kurmak için küçük bir adım atmıyorsun."],
+   ["Seve seve! Yemekten sonra Bora'ya ilk ay neye dikkat etmem gerektiğini sorabilir miyim?", "Harika, Bora buna çok sevinecek.", "İlk günden ilişki kuruyor ve öğrenmek için somut bir adım atıyorsun."]],
+  "İlk günlerde davetlere evet de ve öğrenmek için ekipten bir rehber edin.",
+  "Kendine sor: Yeni bir ekipte ilk hafta kimlerle tanışmalıyım?",
+  ["sokak","Yeni ofisin önü","İlk gün, öğle","stand","neutral","open","happy","worried"])
+];
+QUIZ.job = { acc:"acc-j", head:"İş Değiştirmeye", sfx:"promo", eyebrow:"YENİ BİR SAYFA",
+  card:{t:"İş Değiştirmeye Ne Kadar Hazırsın?", s:"Neden, birikim, mülakat, pazarlık ve veda; yeni bir işe geçmeden önce dene."},
+  lead:"İş değiştirmek; doğru nedeni bulmak, birikim yapmak, mülakat, pazarlık ve düzgün bir veda demek. Sahnelerde kararlarını dene, sonunda bugünkü durumunu da işaretle ve iş değiştirmeye ne kadar hazır olduğunu öğren.",
+  dims:["Neden ve Karar", "Finansal Güvence", "Hazırlık ve Mülakat", "Geçiş ve Uyum"],
+  pool:SCEN_JOB.concat(MORE),
+  self:[
+    {q:"İşinden ayrılma nedenini net olarak biliyor musun?", o:[["Sadece mutsuzum",0],["Kabaca biliyorum",1],["Evet, ve burada çözmeyi de denedim",2]]},
+    {q:"Gelirin kesilse kaç ay idare edebilirsin?", o:[["Bir aydan az",0],["Bir iki ay",1],["Üç ay ya da daha fazla",2]]},
+    {q:"CV'n ve mülakat hazırlığın ne durumda?", o:[["Güncel değil",0],["Güncel ama genel",1],["Güncel, her ilana uyarlıyorum",2]]},
+    {q:"Ayrılırken işlerini devretmek için bir planın var mı?", o:[["Hiç düşünmedim",0],["Kafamda var",1],["Yazılı bir devir planım var",2]]}
+  ],
+  acts:[
+    ["Seni yoran şeyleri yaz ve hangilerinin mevcut işte çözülebileceğini işaretle.", "Müdürünle gelişim isteklerini konuşacağın bir görüşme ayarla.", "Yeni işte olmazsa olmaz üç koşulunu belirle."],
+    ["En az üç aylık giderini kenara ayırmaya başla.", "Rol için piyasa maaş aralığını araştır ve not et.", "Teklifleri toplam paketle karşılaştıracağın bir tablo hazırla."],
+    ["CV'ni başarılarını rakamlarla göstererek güncelle.", "En sık sorulan beş mülakat sorusuna cevabını yaz ve sesli prova et.", "Üç referansını belirle ve onlardan izin al."],
+    ["İşlerin için bir devir notu şablonu hazırla.", "Yeni işin ilk 90 günü için öğrenme hedefleri yaz.", "Ayrılmadan önce teşekkür edeceğin kişileri listele."]
+  ],
+  hero: qs("ofis", { pWho:"yeni", me:{x:110,dir:"right",pose:"brief",mood:"happy"}, p:{x:272,dir:"left",pose:"open",mood:"happy"},
+    alt:"Ofiste elinde çantayla duruyorsun; yeni müdürün seni karşılıyor, ekrandaki grafik yükseliyor." }),
+  win: ov(qs("ofis", { loc:"Yeni iş", pWho:"yeni", me:{x:118,dir:"right",pose:"joy",mood:"happy"}, p:{x:266,dir:"left",pose:"open",mood:"happy"},
+    alt:"Yeni ofisinde sevinçle kollarını açmışsın; yeni müdürün gülümsüyor, konfeti yağıyor." }), { fx:winFx }),
+  tiers:[
+    {min:80, t:"Yeni Sayfaya Hazırsın", d:"Nedenin net, güvenlik payın var. Mülakattan vedaya kadar her adımı profesyonelce yönetebiliyorsun."},
+    {min:50, t:"Neredeyse Hazırsın", d:"İyi bir temelin var ama bazı adımlar aceleci ya da belirsiz. Boyut grafiğine ve sana önerilen üç adıma bak."},
+    {min:0,  t:"Biraz Daha Hazırlık Gerek", d:"İş değiştirme isteğin anlaşılır ama şu anki kararların risk taşıyor. Önce nedenini, birikimini ve hazırlığını netleştir."}
+  ],
+  tips:[
+    ["Bir kötü güne değil, süregelen nedene bak.", "Önce mevcut işte çözülüp çözülmediğini dene."],
+    ["Teklif gelmeden istifa etme.", "Birkaç aylık birikim, kötü bir teklife razı olmanı engeller."],
+    ["Eksiğini saklama, planla.", "Dürüstlük ve öğrenme planı, abartıdan daha güçlüdür."],
+    ["Kibarca pazarlık et.", "Teşekkür, istek ve piyasa verisi bir arada olsun."],
+    ["Köprüleri yakma.", "Düzgün bir devir, yıllar sonra bile referansın olur."]
+  ] };
+})();

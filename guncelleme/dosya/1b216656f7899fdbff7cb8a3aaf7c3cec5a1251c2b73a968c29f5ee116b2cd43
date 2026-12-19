@@ -1,0 +1,234 @@
+/* Şehir değiştirme: Ece sekiz sahne boyunca yanında. 4 boyut x 4 sahne = 16 sahnelik havuz; her oyunda her boyuttan 2 sahne gelir. */
+/* ---------- Şehir değiştirme: 8 sahne ---------- */
+/* Şehir simülasyonunda karşındaki kişi hep aynıdır: yeni şehirde yaşayan yakın arkadaşın Ece. */
+var SCEN_CITY = [
+{
+  tag:"Motivasyon", title:"Neden gitmek istiyorsun?",
+  setup:"Taşınmayı düşündüğün şehirde yaşayan yakın arkadaşın Ece, hafta sonu seni görmeye geldi. Kafede oturuyorsunuz ve konuyu ciddi şekilde açtı.",
+  msg:"Taşınmayı çok konuşuyorsun ama asıl neden ne? Buradan mı kaçıyorsun, yoksa oradaki bir şeye mi geliyorsun?",
+  resp:[
+    {t:"Burada her şey üstüme geliyor; trafik, işim, insanlar... Nereye olursa olsun gideyim de yeter ki buradan uzak olayım.", l:0, reply:"Peki orada da aynı şeyleri yaşarsan?", why:"Sadece kaçmak için taşınmak, sorunlarının bir kısmının da seninle birlikte taşınabileceğini görmezden gelir."},
+    {t:"Bilmiyorum, sadece bir değişikliğe ihtiyacım var gibi hissediyorum. Gelince ne istediğimi zaten orada anlarım herhalde.", l:1, reply:"Olabilir ama bu biraz kumar gibi.", why:"Değişim isteğin gerçek ama belirsiz. Hedef netleşmezse yeni şehirde de aynı boşluk hissi geri dönebilir."},
+    {t:"İkisi de var. Burada beni yoran şeyleri ve orada beni çeken üç şeyi yazdım; çoğu gerçekten oraya özgü, burada olmuyor.", l:2, reply:"Bunu yazmış olman çok iyi. O listeyi bana da göster.", why:"Seni iten ve çeken nedenleri ayırmışsın. Taşınmanın gerçekten çözüm olup olmadığını sınıyorsun."}
+  ],
+  best:"Kaçtığın şeyle gittiğin şeyi ayır; taşınmanın gerçekten çözdüğü sorunları yaz.",
+  reflect:"Kendine sor: Yeni şehirde beni bekleyen somut üç şey ne? Burada kalsam bunlardan hangilerine ulaşamam?"
+},
+{
+  tag:"Bütçe", title:"Kira iki katı",
+  setup:"Ece orada yaşadığı için kiraları iyi biliyor. Akşam laptopta yeni şehirdeki ilanlara birlikte bakıyorsunuz.",
+  msg:"Bizim oradaki kiralar burada ödediğinin neredeyse iki katı. Taşınma ve ilk aylar için ne kadar paran var?",
+  resp:[
+    {t:"Bir şekilde idare ederim, maaşım döner. Hesap kitap yaptıkça gözüm korkuyor, o yüzden pek hesaplamak istemiyorum.", l:0, reply:"Hesaplamamak rakamları değiştirmiyor ama.", why:"Belirsizlikten kaçmak, taşınmanın en çok sorun çıkaran kısmını şansa bırakır."},
+    {t:"Birikimim var, taşınma masrafını rahatça karşılar. Gerisini orada maaşımla öderim, ilk ayları sonra düşünürüm.", l:1, reply:"Peki depozito, eşya, ilk ayın faturaları?", why:"Tek seferlik nakliyeyi düşünmüşsün ama depozito, eşya ve ilk ayların açığı hesapta yok."},
+    {t:"Nakliye, depozito ve eşyayı topladım. Üstüne üç aylık gideri ayırdım; kirayı da maaşıma göre bir üst sınırla seçeceğim.", l:2, reply:"Bu tabloyla içim rahat. Bir de faturaları ekleyelim.", why:"Tek seferlik masrafları, yaşam maliyeti farkını ve bir güvenlik payını birlikte düşünmüşsün."}
+  ],
+  best:"Nakliye, depozito, eşya ve en az üç aylık gideri önceden hesapla; kira için gelirine göre bir üst sınır koy.",
+  reflect:"Kendine sor: Yeni şehirde aylık sabit giderlerim tam olarak ne kadar olacak?"
+},
+{
+  tag:"Deneme", title:"Tatildeki şehir",
+  setup:"Karar vermeden önce Ece'nin yanına bir ziyarete gittin, Ece seni garda karşıladı. Bu şehri daha önce sadece iki kez, yaz tatilinde görmüştün.",
+  msg:"Sonunda geldin! Kaç gün kalacaksın? Haberin olsun, burada kışlar sandığından sert geçer.",
+  resp:[
+    {t:"İki gün kalıp dönerim, kararımı zaten verdim. Kış falan önemli değil, alışırım; sonuçta her yer aynı.", l:0, reply:"Bence şehri tanımak için kendine biraz zaman ver.", why:"Şehri sadece tatil haliyle tanıyorsun. Günlük hayatı, iklimi ve ulaşımı görmeden karar vermek sürpriz getirir."},
+    {t:"Bir hafta kalacağım ama daha çok gezip eğleneceğim. Ne de olsa taşınınca her şeyi zaten öğrenmiş olacağım.", l:1, reply:"Gezmek güzel ama sıradan bir günü de yaşa.", why:"Süre iyi ama turist gibi gezmek, orada yaşamanın nasıl olduğunu göstermez."},
+    {t:"Bir hafta kalıyorum. İşe gider gibi sabah yola çıkacağım; sen de bana sıradan bir gününü göster.", l:2, reply:"Harika fikir! Yarın sabah 8'de metroya biniyoruz.", why:"Şehri bir turist gibi değil, orada yaşayan biri gibi deniyorsun. Kararın gerçek deneyime dayanacak."}
+  ],
+  best:"Taşınmadan önce şehirde sıradan bir hafta geçir: işe gidiş, alışveriş, hava, akşam saatleri.",
+  reflect:"Kendine sor: Yeni şehirde en çok hangi sıradan anı merak ediyorum? Onu gerçekten denedim mi?"
+},
+{
+  tag:"Araştırma", title:"Bugün kapora verin",
+  setup:"Ece'yle ev bakmaya gittiniz. Daire güzel ama mahalleyi hiç bilmiyorsun. Emlakçı 'Bugün kapora vermezseniz yarın başkası tutar' deyip telefonla odadan çıktı.",
+  msg:"Emlakçı bayağı acele ettiriyor. Ne yapacaksın, kaporayı bugün veriyor musun?",
+  resp:[
+    {t:"Kaçırmak istemiyorum, hemen kaporayı göndereyim. Mahalleyi de taşındıktan sonra yavaş yavaş öğrenirim nasılsa.", l:0, reply:"Emin misin? Mahalleyi hiç görmedin ama.", why:"Baskıyla karar vermek; ulaşım, gürültü ve güvenlik gibi her gün yaşayacağın şeyleri görmeden bağlanmak demek."},
+    {t:"Çok güzel ama emin olamadım. Biraz düşüneyim, emlakçıya sonra dönerim; belki başka ilanlara da bakarım.", l:1, reply:"Olur ama neye bakacağını bilirsen daha kolay karar verirsin.", why:"Baskıya direnmen iyi ama neyi kontrol edeceğin belli değil. Kararsızlık uzayıp gidebilir."},
+    {t:"Evi beğendim. Akşam mahalleyi gezip işe gidiş yolunu deneyelim; sözleşmeyi okuyup yarın öğlene dönerim.", l:2, reply:"Süper, akşam seni metroyla götüreyim.", why:"Baskıya kapılmıyorsun; neyi kontrol edeceğini ve ne zaman karar vereceğini netleştiriyorsun."}
+  ],
+  best:"Baskıyla karar verme: mahalleyi farklı saatlerde gez, işe gidişi dene, sözleşmeyi oku, sonra karar ver.",
+  reflect:"Kendine sor: Bir mahallede benim için vazgeçilmez olan üç şey ne? (ulaşım, sessizlik, yeşil alan...)"
+},
+{
+  tag:"Gelir", title:"Orada nasıl geçineceksin?",
+  setup:"Ece ev aramana yardım ederken iş konusunu açtı. Şirketinin yeni şehirde ofisi yok ama uzaktan çalışan birkaç kişi var.",
+  msg:"Peki burada nasıl geçineceksin? Müdürüne söyledin mi, bir iş planın var mı?",
+  resp:[
+    {t:"Önce bir geleyim, iş burada nasılsa bulunur. Yarın istifamı veriyorum, gerisini taşınınca düşüneceğim.", l:0, reply:"Bu kadar acele etmen beni endişelendirdi.", why:"Gelir planı olmadan istifa etmek, yeni şehirdeki ilk ayları büyük bir stresle geçirmene yol açabilir."},
+    {t:"Burada birkaç şirkete başvurdum, henüz dönüş yok. Bir şekilde olur diye düşünüyorum, biraz da şansa bırakıyorum.", l:1, reply:"Umarım. Dönüş gelmezse ne yapacaksın?", why:"Başvurular iyi bir başlangıç ama yedek planın yok, gelirin belirsiz kalıyor."},
+    {t:"Müdürüme altı ay uzaktan çalışmayı önereceğim. Bu arada burada iş bakarım; olmazsa ayrılışımı düzgünce planlarım.", l:2, reply:"Çok mantıklı. Gördüğüm ilanları ben de sana gönderirim.", why:"Geliri kesmeden geçiş için somut bir plan yapıyor ve kendine süre tanıyorsun."}
+  ],
+  best:"Taşınmadan önce gelirini güvenceye al: uzaktan çalışma, iş teklifi ya da birkaç aylık birikim.",
+  reflect:"Kendine sor: Yeni şehirde ilk gelirim nereden gelecek? Bu olmazsa B planım ne?"
+},
+{
+  tag:"Aile", title:"Annenin itirazı",
+  setup:"Haberi ailene verdin. Annen çok üzüldü ve 'Bir şey olsa yanımızda olmayacaksın' dedi. Ece mutfakta çay demlerken ona anlatıyorsun.",
+  msg:"Annen ne dedi? Gerçekten çok üzüldüyse ona nasıl bir cevap vereceksin?",
+  resp:[
+    {t:"Ben artık çocuk değilim, kendi hayatımı yaşayacağım. Her kararıma karışmalarından zaten bıktım, ne derlerse desinler.", l:0, reply:"Ama o sadece seni özleyeceğini söylüyor.", why:"Annenin kaygısını kontrol diye okuyup sert cevap vermek, desteğe ihtiyaç duyacağın bir dönemde bağı zayıflatır."},
+    {t:"Üzülmesin diye 'Belki hiç gitmem' dedim. Kesin değilmiş gibi davranırsam konu kendiliğinden kapanır.", l:1, reply:"Ama bu, hem onu hem seni askıda bırakır.", why:"Annen üzülmesin diye kararını belirsizleştiriyorsun. Bu hem seni hem onu askıda bırakır."},
+    {t:"Onu özleyeceğimi söyleyeceğim. Her pazar görüntülü konuşalım; bayramlarda ben gideyim, o da bana gelsin.", l:2, reply:"Bu çok güzel. Annen buna sevinecektir.", why:"Kararını değiştirmeden annenin duygusunu kabul ediyor, bağı koruyacak somut bir düzen öneriyorsun."}
+  ],
+  best:"Kararını koru ama kaygıyı küçümseme; bağı sürdürecek somut bir düzen öner.",
+  reflect:"Kendine sor: Uzakta olduğumda ailemle nasıl bir iletişim ritmi bana da onlara da iyi gelir?"
+},
+{
+  tag:"Sosyal çevre", title:"Kapıdaki davet",
+  setup:"Taşınalı iki hafta oldu. Ece dışında kimseyi tanımıyorsun, akşamları hep evdesin. Ece sana uğradığında kapıda üst kat komşusunun bıraktığı bir davet notu buldu.",
+  msg:"Komşun cumartesi bahçede bir buluşmaya çağırmış. Gidecek misin? Benden başka kimseyi tanımıyorsun burada.",
+  resp:[
+    {t:"Yok, ben pek böyle şeylere katılmam. Zaten burada ne kadar kalacağımı da bilmiyorum, gerek yok bence.", l:0, reply:"Ama akşamları hep evdesin...", why:"Yalnızlık, yeni şehirden geri dönme isteğinin en büyük nedenlerinden biridir. İlk fırsatları geri çevirmek bunu büyütür."},
+    {t:"Belki giderim, o gün işim olabilir, bir bakarım. Gidemezsem de olur, komşular nasılsa hep orada.", l:1, reply:"Böyle deyince genelde gidilmiyor ama.", why:"Kapıyı yarım aralık bırakıyorsun; büyük ihtimalle gitmeyeceksin ve fırsat kaçacak."},
+    {t:"Gideceğim! Yeni olduğumu söyleyip bir şey götürürüm. Yakında iyi bir fırın var mı, onlara da sorarım.", l:2, reply:"Harika! İstersen ben de gelirim.", why:"Daveti kabul ediyor, yeni olduğunu söylemeye hazırsın ve sohbeti başlatacak bir soru düşünüyorsun."}
+  ],
+  best:"İlk aylarda davetlere evet de; yeni olduğunu söylemekten çekinme, yardım istemek bağ kurar.",
+  reflect:"Kendine sor: Yeni bir şehirde ilk ayda kimlerle tanışabilirim? (komşular, kurslar, spor, iş yeri)"
+},
+{
+  tag:"Uyum", title:"Üçüncü ay krizi",
+  setup:"Taşınalı üç ay oldu. İlk heyecan geçti, işler yorucu ve eski arkadaşlarını özlüyorsun. Ece akşam sana uğradı, balkondasınız.",
+  msg:"Yüzün pek gülmüyor. Pişman mısın? İstersen geri dön, kimse sana bir şey demez.",
+  resp:[
+    {t:"Evet, galiba büyük hata yaptım. Burada hiçbir şey yolunda gitmiyor, ay sonunda eşyalarımı toplayıp dönüyorum.", l:0, reply:"Bu kadar hızlı karar verme bence.", why:"Üçüncü ay civarındaki düşüş birçok kişide görülür. Bu dalgada verilen ani kararlar sonradan pişmanlık getirebilir."},
+    {t:"Bilmiyorum, her gün fikrim değişiyor. Bazen kalayım diyorum, bazen gideyim. Şimdilik hiç düşünmemeye çalışıyorum.", l:1, reply:"Düşünmemek de seni yoruyor gibi.", why:"Kararsızlık doğal ama düşünmekten kaçmak, sorunları netleştirmeni engeller."},
+    {t:"Bunu bekliyordum. Altı ayı dolduracağım; beni zorlayanları yazıp her ay bakacağım, sonra karar vereceğim.", l:2, reply:"Çok olgun bir plan. Ben de buradayım, her hafta buluşalım.", why:"Uyum sürecindeki inişi normal karşılıyor, ani karar yerine ölçülebilir bir değerlendirme süresi koyuyorsun."}
+  ],
+  best:"İlk aylardaki düşüşü bekle; karar için önceden bir süre belirle ve zorlayan şeyleri tek tek ele al.",
+  reflect:"Kendine sor: Yeni şehirde ne olursa 'geri dönme' kararı vereceğim? Bunu önceden belirledim mi?"
+}
+];
+var SCENES_CITY = [
+  qs("kafe",    { time:"Cumartesi öğlen", pWho:"ece", me:{x:100,dir:"right",pose:"stand",mood:"worried"}, p:{x:262,dir:"left",pose:"open",mood:"neutral",bad:"worried"},
+    alt:"Kafede arkadaşın Ece merakla taşınma nedenini soruyor." }),
+  qs("plan",    { time:"Akşam", pWho:"ece", me:{x:112,dir:"right",pose:"stand",mood:"worried"}, p:{x:186,dir:"right",pose:"point",mood:"worried",bad:"upset"},
+    alt:"Ece'yle laptopta kira ilanlarına bakıyorsunuz; pencerede iki şehir arasında bir rota var." }),
+  qs("gar",     { time:"Cuma, 08:15", pWho:"ece", me:{x:96,dir:"right",pose:"case",mood:"happy"}, p:{x:262,dir:"left",pose:"joy",mood:"happy",bad:"worried"},
+    alt:"Tren garında Ece seni sevinçle karşılıyor; arkada bir tren geçiyor." }),
+  qs("daire",   { time:"Cumartesi, 11:00", pWho:"ece", me:{x:84,dir:"right",pose:"stand",mood:"worried"}, p:{x:250,dir:"left",pose:"open",mood:"worried",bad:"upset"},
+    alt:"Boş bir dairede Ece'yle duruyorsunuz; köşede boya kovası ve merdiven var." }),
+  qs("calisma", { loc:"Ece'nin evi", time:"Pazar, 15:00", pWho:"ece", me:{x:78,dir:"right",pose:"open",mood:"worried"}, p:{x:292,dir:"left",pose:"crossed",mood:"worried",bad:"upset"},
+    alt:"Ece'nin evindeki çalışma köşesinde iş ilanlarına bakıyorsunuz; Ece kollarını kavuşturmuş düşünüyor." }),
+  qs("mutfak",  { loc:"Mutfak", time:"Akşam, 19:00", pWho:"ece", me:{x:112,dir:"right",pose:"stand",mood:"sad"}, p:{x:188,dir:"left",pose:"crossed",mood:"worried",bad:"sad"},
+    alt:"Mutfakta çay demleniyor; Ece kollarını kavuşturmuş seni dinliyor." }),
+  qs("hol",     { loc:"Yeni ev", time:"Perşembe, 19:30", pWho:"ece", props:BG.hol.props+BOXES, me:{x:96,dir:"right",pose:"stand",mood:"neutral"}, p:{x:228,dir:"left",pose:"point",mood:"happy",bad:"upset"},
+    alt:"Yeni evinin girişinde taşınma kutuları duruyor; Ece kapıdaki davet notunu gösteriyor." }),
+  qs("balkon",  { loc:"Yeni evin balkonu", time:"Üçüncü ay, 21:30", pWho:"ece", me:{x:96,dir:"right",pose:"stand",mood:"sad"}, p:{x:258,dir:"left",pose:"open",mood:"worried",bad:"sad"},
+    alt:"Gece yeni evinin balkonunda Ece'yle şehir ışıklarına bakıyorsunuz." })
+];
+
+
+/* Boyutlar: 0 Para ve Gelir · 1 Araştırma ve Deneme · 2 Aile ve Sosyal Çevre · 3 Motivasyon ve Uyum
+   Dönem: 0 karar öncesi · 1 hazırlık · 2 taşındıktan sonra */
+attachScenes(SCEN_CITY, SCENES_CITY, [3,0,1,1,0,2,2,3], [0,1,0,1,1,1,2,2]);
+(function(){
+var S = maker("ece");
+var MORE = [
+S(0, 1, "Bütçe", "Maaş yüzde yirmi fazla",
+  "Yeni şehirden bir iş teklifi aldın; maaş yüzde yirmi daha yüksek. Ece orada kira ve ulaşımın da pahalı olduğunu biliyor.",
+  "Teklif güzel görünüyor ama burada yaşamak pahalı. Gerçekten kâra geçiyor musun?",
+  [["Yüzde yirmi fazla, daha ne olsun! Hesap yapmaya gerek yok; maaş artıyorsa hayatım da kesin daha iyi olur.", "Bence önce bir hesap yap.", "Maaş artışı, yaşam maliyeti farkını hesaba katmadan yanıltıcı olabilir."],
+   ["Kira biraz daha yüksek ama ulaşımı falan bilmiyorum. Herhalde biraz kâra geçerim, sonra görürüz artık.", "'Herhalde' demek biraz riskli.", "Kirayı düşünmüşsün ama ulaşım, fatura ve günlük harcamaları hesaba katmamışsın."],
+   ["Kira, ulaşım, market ve faturaları iki şehir için yan yana yazdım; giderlerden sonra bile kârdayım.", "Bu tabloyla karar vermek çok daha kolay.", "Maaşı değil, harcamalardan sonra elinde kalanı karşılaştırıyorsun."]],
+  "Maaşı değil, giderlerden sonra elinde kalanı karşılaştır.",
+  "Kendine sor: Yeni şehirde her ay elimde ne kadar para kalacak?",
+  ["plan","Salon","Akşam","stand","worried","point","neutral","upset"]),
+S(0, 2, "Beklenmedik masraf", "Kombi bozuldu",
+  "Taşınalı bir ay oldu. Kışın ilk soğuk sabahında kombi bozuldu, ev sahibi de telefonu açmıyor. Ece kahve getirdi.",
+  "Kombi bozulmuş, ev sahibi de ortada yok. Tamiri ne yapacaksın?",
+  [["Kendim öderim, uğraşamam. Birikimim azaldı ama napalım, gerekirse kredi kartından taksitle öderim.", "Ama bu senin sorumluluğun olmayabilir.", "Sözleşmeyi bilmeden masrafı üstlenmek ve borçla ödemek, zaten zor olan ilk ayları daha da zorlaştırır."],
+   ["Ev sahibine kızgın bir mesaj attım. Gelip yaptırmazsa kirayı geç ödeyeceğimi söyleyeceğim, başka çarem yok.", "Bu, sözleşmede sorun çıkarabilir.", "Haklı olabilirsin ama tehdit ve öfke ev sahibiyle ilişkiyi bozar, seni hukuken de zor durumda bırakabilir."],
+   ["Sözleşmeye göre tamir ev sahibinin. Yazılı bildirdim; şimdilik acil durum fonumdan ödeyip faturayı saklarım.", "Hem çözüm hem kayıt, çok iyi.", "Sözleşmeni biliyor, yazılı iletişim kuruyor ve acil durum fonuyla krizi yönetiyorsun."]],
+  "Sözleşmeni bil, iletişimi yazılı yap ve beklenmedik masraflar için bir acil durum fonu tut.",
+  "Kendine sor: Beklenmedik bir masrafı karşılayacak ayrı bir birikimim var mı?",
+  ["hol","Yeni ev","Kış, 08:00","crossed","upset","open","worried","upset"]),
+S(1, 1, "Ulaşım", "Haritada yakın görünüyordu",
+  "Beğendiğin evle iş yerin arasındaki mesafeye Ece'yle birlikte bakıyorsunuz. Haritada yakın görünüyordu ama Ece başka düşünüyor.",
+  "Baktığın ev işine sabah trafiğinde bir buçuk saat. Bunu hiç denedin mi?",
+  [["Haritada yakın görünüyordu, sorun olmaz. Yolda kitap okurum, müzik dinlerim, hiç sıkılmam bence.", "Her gün üç saat ama...", "Uzun yolculuklar zamanla yorgunluğun ve mutsuzluğun sık nedenlerindendir; denemeden hafife alınmamalı."],
+   ["Biraz uzakmış ama ev çok güzel. Belki ileride arabam olur, o zaman daha kısa sürer diye düşünüyorum.", "Belki ama şimdilik araban yok.", "Gelecekteki belirsiz bir çözüme güvenip bugünkü sorunu görmezden geliyorsun."],
+   ["Yarın sabah sekizde o evden işe gidip geleceğim. Çok yorucuysa daha yakın bir mahalleye bakarız.", "Çok mantıklı, ben de seninle gelirim.", "Kararını haritaya değil gerçek deneyime dayandırıyor ve yedek bir seçenek bırakıyorsun."]],
+  "Ev seçmeden önce işe gidiş yolunu gerçek saatinde dene.",
+  "Kendine sor: Günde ne kadar yol bana katlanılabilir geliyor?",
+  ["sokak","Yeni şehir","Sabah, 08:00","stand","worried","point","worried","upset"]),
+S(1, 0, "Yaşam koşulları", "Eski binalar ve kış havası",
+  "Ece, yeni şehirde insanların en çok neden şikâyet ettiğini anlatıyor: kışın hava kirliliği ve eski binalar.",
+  "Burada hava kirliliği ve deprem riski çok konuşuluyor. Bunlara hiç baktın mı?",
+  [["Bunlara bakmaya gerek yok, insanlar her yerde şikâyet eder. Ben şehrin enerjisini seviyorum, gerisi önemsiz.", "Ama her gün yaşayacağın şeyler bunlar.", "Hava, bina güvenliği ve sağlık hizmetleri gibi temel konuları önemsememek ileride ciddi sorunlar çıkarabilir."],
+   ["Doğru, biraz endişelendim. Ama ne yapabilirim ki, nereye gitsem bir sorun var; şansıma güveneceğim.", "Bazılarını seçimlerinle azaltabilirsin.", "Endişeyi fark ediyorsun ama çaresiz hissedip araştırmayı bırakıyorsun."],
+   ["Binaların yapım yılına ve deprem raporuna bakacağım. Hastane ve parklara yakınlığı da listeme ekledim.", "Bu konularda gerçekten bilinçlisin.", "Somut ölçütlerle araştırıyor ve riskleri seçimlerinle azaltıyorsun."]],
+  "Bina güvenliği, hava ve sağlık hizmetleri gibi temel yaşam koşullarını somut olarak araştır.",
+  "Kendine sor: Yeni şehirde benim için vazgeçilmez yaşam koşulları neler?",
+  ["balkon","Ece'nin balkonu","Akşam","stand","worried","open","worried","upset"]),
+S(2, 2, "Eski arkadaşlar", "Doğum günü daveti",
+  "Taşınalı bir ay oldu. Eski arkadaş grubun doğum günü için seni çağırıyor ama bilet pahalı. Ece moralinin bozuk olduğunu fark etti.",
+  "Eski grubun seni çağırmış. Gidecek misin, yoksa uzaktan mı kutlayacaksın?",
+  [["Gidemem, para da yok. Zaten ben gidince beni unuttular, kimse doğru dürüst aramıyor bile, boş ver.", "Biraz kırgın görünüyorsun.", "Kırgınlığı genellemek ve bağı koparmak, eski dostluklarını gereksiz yere kaybetmene yol açabilir."],
+   ["Gitmek istiyorum ama bilet çok pahalı. Bir şey demeden gitmeyeceğim, nasılsa anlarlar diye düşünüyorum.", "Bir mesaj atsan iyi olabilir.", "Bütçeni korumak doğru ama haber vermemek, uzaklığın bağı zayıflatmasına izin vermek demek."],
+   ["Bu sefer gidemiyorum ama görüntülü bağlanıp kutlayacağım. Ayda bir de çevrim içi bir akşam ayarlayalım.", "Harika fikir, eminim çok sevinecekler.", "Bütçeni koruyor ama bağı sürdürecek düzenli ve yaratıcı bir yol buluyorsun."]],
+  "Uzaklık bağı koparmasın: düzenli, küçük ve yaratıcı buluşmalar ayarla.",
+  "Kendine sor: Taşınınca hangi dostluklarımı korumak istiyorum ve bunu nasıl yapacağım?",
+  ["kafe","Kafe","Cumartesi","stand","sad","open","worried","sad"]),
+S(2, 1, "Aile sorumluluğu", "Babanın kontrolleri",
+  "Taşınmayı planlarken babanın sağlık kontrolleri sıklaştı. Ece bunu öğrenince akşam yemeğinde konuyu açtı.",
+  "Babanın kontrolleri sıklaşmış. Uzakta olunca bunu nasıl idare edeceksin?",
+  [["Kardeşlerim orada, onlar ilgilenir. Benim kendi hayatımı düşünmem lazım; her şey için ben koşturamam.", "Onlarla bu konuyu konuştun mu peki?", "Sorumluluğu konuşmadan başkalarına bırakmak, ailede kırgınlığa ve sonradan suçluluğa yol açabilir."],
+   ["Çok endişeliyim, belki de hiç gitmemeliyim. Ama gitmezsem de hep içimde kalacak, gerçekten bilmiyorum.", "İkisinin ortası olabilir mi?", "Endişen anlaşılır ama 'ya hep ya hiç' düşüncesi ara çözümleri görmeni engeller."],
+   ["Kardeşlerimle konuşup bir düzen kuracağım. Ayda bir gideceğim, acil durum için de bir bütçe ayırıyorum.", "Bu herkesi rahatlatır.", "Aileyle sorumluluğu paylaşıyor, düzenli ziyaret ve acil durum için somut bir plan yapıyorsun."]],
+  "Aile sorumluluklarını konuşarak paylaş; ziyaret ve acil durum için önceden plan yap.",
+  "Kendine sor: Ailemde bana ihtiyaç duyulursa ne kadar sürede yanlarında olabilirim?",
+  ["mutfak","Mutfak","Akşam","stand","worried","crossed","worried","sad"]),
+S(3, 0, "Motivasyon", "Başkasının hayali",
+  "Ece'ye taşınma fikrinin aslında en yakın arkadaşının o şehre taşınmasıyla başladığını söyledin.",
+  "Peki o arkadaşın gitmeseydi, sen yine de taşınmak ister miydin?",
+  [["Yok herhalde, o gidiyor diye ben de gidiyorum. Yalnız kalmak istemiyorum, gerisini çok düşünmedim.", "Onun planı değişirse ne olacak?", "Kararı tamamen bir başkasına bağlamak, onun planı değişince seni boşlukta bırakır."],
+   ["Bilmiyorum, belki isterdim belki istemezdim. Ama şu an o gidiyor ve bu bana iyi bir fırsat gibi geliyor.", "Fırsat güzel ama senin nedenin ne?", "Fırsatı görüyorsun ama kendi nedenlerini netleştirmemişsin."],
+   ["Onun gitmesi beni cesaretlendirdi ama asıl nedenim oradaki iş olanakları. O gitmese de giderdim.", "Bunu bilmen çok önemli.", "Bir destekten güç alıyor ama kararını kendi nedenlerine dayandırıyorsun."]],
+  "Başkalarından güç al ama kararını kendi nedenlerine dayandır.",
+  "Kendine sor: Bu kararı tek başıma da verir miydim?",
+  ["park","Park","Pazar","stand","worried","open","neutral","worried"]),
+S(3, 2, "Rutin", "Evden işe, işten eve",
+  "Taşınalı iki ay oldu. Evden işe, işten eve gidiyorsun; hafta sonları bütün günü telefonla geçiriyorsun. Ece seni yürüyüşe çıkardı.",
+  "Hep evdesin. Burada kendine ait bir rutin kurdun mu?",
+  [["Rutin falan gerek yok, iş zaten yoruyor. Hafta sonu dinlenmek hakkım, evde olmaktan çok memnunum.", "Ama sesin hiç mutlu gelmiyor.", "Dinlenmek önemli ama yeni şehirde tamamen içe kapanmak yalnızlık hissini büyütür."],
+   ["Bir şeyler yapmak istiyorum ama nereden başlayacağımı bilmiyorum. Belki bir gün bir kursa yazılırım.", "O gün bugün olabilir mi?", "İsteğin var ama 'bir gün' ertelemesi, rutinin hiç oluşmamasına yol açabilir."],
+   ["Haklısın. Pazar sabahları koşu grubuna yazıldım, çarşamba da kütüphanedeki kitap kulübüne gideceğim.", "Harika! Pazar sabahı ben de gelirim.", "Küçük ama düzenli adımlarla yeni şehirde kendine ait bir hayat kuruyorsun."]],
+  "Yeni şehirde haftalık küçük ve düzenli rutinler kur; şehri eve bunlar dönüştürür.",
+  "Kendine sor: Yeni şehirde haftanın hangi günü bana ait olacak?",
+  ["sokak","Yeni şehir","Cumartesi, 10:00","stand","sad","point","worried","sad"])
+];
+QUIZ.city = { acc:"acc-c", head:"Şehir Değiştirmeye", sfx:"train", eyebrow:"YENİ BİR ŞEHİR",
+  card:{t:"Şehir Değiştirmeye Ne Kadar Hazırsın?", s:"Bütçe, ev, iş, aile ve yalnızlık; yeni bir şehre taşınmadan önce son prova."},
+  lead:"Taşınmak heyecan verir ama bütçe, ev, iş, aile ve yalnızlık da bavula girer. Yeni şehirde yaşayan arkadaşın Ece sahneler boyunca yanında. Kararlarını dene, sonunda bugünkü durumunu da işaretle ve ne kadar hazır olduğunu öğren.",
+  dims:["Para ve Gelir", "Araştırma ve Deneme", "Aile ve Sosyal Çevre", "Motivasyon ve Uyum"],
+  pool:SCEN_CITY.concat(MORE),
+  self:[
+    {q:"Taşınma ve ilk üç ay için ne kadar birikimin var?", o:[["Neredeyse hiç",0],["Taşınmaya yetecek kadar",1],["Taşınma ve üç aylık gider",2]]},
+    {q:"Taşınmayı düşündüğün şehirde kaç gün geçirdin?", o:[["Hiç ya da sadece tatilde",0],["Birkaç kısa ziyaret",1],["Orada sıradan bir hafta yaşadım",2]]},
+    {q:"Yakınlarına bu kararı anlattın mı?", o:[["Henüz kimseye",0],["Bazılarına, tam değil",1],["Evet, bir iletişim düzeni de konuştuk",2]]},
+    {q:"Neden taşınmak istediğini tek cümleyle söyleyebilir misin?", o:[["Pek emin değilim",0],["Kabaca biliyorum",1],["Evet, net nedenlerim var",2]]}
+  ],
+  acts:[
+    ["İki şehirde kira, ulaşım, market ve faturaları yan yana bir tabloya yaz.", "Taşınma, depozito ve eşya masraflarını topla; üstüne üç aylık gideri ekle.", "Yeni şehirde gelirini güvenceye alacak bir plan yap: teklif, uzaktan çalışma ya da birikim."],
+    ["Yeni şehirde sıradan bir hafta geçir: işe gidiş, market, akşam saatleri.", "Beğendiğin mahallede sabah ve akşam saatlerinde yürüyüş yap.", "Kira sözleşmesinde nelere bakman gerektiğini listele."],
+    ["Ailenle haftalık bir iletişim günü belirleyip onlara anlat.", "Yeni şehirde katılabileceğin üç topluluk bul: spor, kurs, gönüllülük.", "Eski arkadaşlarınla ayda bir çevrim içi buluşma ayarla."],
+    ["Seni iten ve çeken nedenleri iki sütuna yaz.", "Taşındıktan sonra kendine bir değerlendirme tarihi koy, örneğin altıncı ay.", "Zorlandığın günlerde ne yapacağını önceden bir kâğıda yaz."]
+  ],
+  hero: qs("gar", { pWho:"ece", me:{x:116,dir:"right",pose:"case",mood:"happy"}, p:{x:250,dir:"left",pose:"joy",mood:"happy"},
+    alt:"Tren garında elinde bavulla duruyorsun, arkadaşın Ece sevinçle el sallıyor; arkada bir tren geçiyor." }),
+  win: ov(qs("sokak", { loc:"Yeni şehir", pWho:"ece", me:{x:132,dir:"right",pose:"joy",mood:"happy"}, p:{x:230,dir:"left",pose:"joy",mood:"happy"},
+    alt:"Yeni şehrin sokağında Ece'yle sevinçle kollarınızı açmışsınız, konfeti yağıyor." }), { fx:winFx }),
+  tiers:[
+    {min:80, t:"Bavulunu Hazırla", d:"Nedenlerin net, bütçen ve planın hazır. Yeni şehirde zorlandığın anlarda bile adım adım ilerleyeceğin bir yol haritan var."},
+    {min:50, t:"Neredeyse Hazırsın", d:"Temel adımları düşünmüşsün ama bazı konular hâlâ şansa kalmış. Boyut grafiğine ve sana önerilen üç adıma bak."},
+    {min:0,  t:"Biraz Daha Plan Gerek", d:"Taşınma isteğin gerçek olabilir ama karar için biraz erken. Bütçe, gelir ve deneme konularını netleştirdikten sonra yeniden dene."}
+  ],
+  tips:[
+    ["Kaçtığın şeyle gittiğin şeyi ayır.", "Taşınmak, sorunlarının bir kısmını da seninle taşır."],
+    ["Bütçeyi üç ay ileriye kur.", "Depozito, eşya ve ilk ayların açığı hesapta olsun."],
+    ["Önce sıradan bir hafta yaşa.", "Tatilde gördüğün şehir, yaşayacağın şehir değildir."],
+    ["Geliri taşınmadan güvenceye al.", "Uzaktan çalışma, teklif ya da birikim: en az biri hazır olsun."],
+    ["İlk aylarda evet de.", "Davetler ve küçük sohbetler yeni şehri eve dönüştürür."]
+  ] };
+})();

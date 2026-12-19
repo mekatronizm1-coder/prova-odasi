@@ -1,0 +1,232 @@
+/* Mühendislik eğitimi: Ozan yanında. 4 boyut x 4 sahne = 16 sahnelik havuz; her oyunda her boyuttan 2 sahne gelir. */
+/* ---------- Mühendislik ---------- */
+var SCEN_ENG = [
+{
+  tag:"Motivasyon", title:"Neden mühendislik?",
+  setup:"Tercih dönemi yaklaşıyor. Üniversitede dördüncü sınıfta mühendislik okuyan Ozan'la kampüs kafesinde buluştun.",
+  msg:"Mühendislik neden? Puanın tuttuğu için mi, yoksa gerçekten bir şeyler tasarlamak mı istiyorsun?",
+  resp:[
+    {t:"Puanım tutuyor, ailem de istiyor. Mühendis olunca iyi para kazanılır diyorlar, gerisini çok düşünmedim açıkçası.", l:0, reply:"Para tek başına dört yılı taşımayabilir.", why:"Yalnızca puan, aile isteği ya da para; zorlu derslerde motivasyonu ayakta tutmaya yetmeyebilir."},
+    {t:"Sayısal derslerim iyi, o yüzden mantıklı geldi. Hangi bölüm olduğu çok fark etmez, nasılsa hepsi mühendislik.", l:1, reply:"Bölümler birbirinden çok farklı ama.", why:"Sayısal yetenek iyi bir başlangıç ama bölümler arasındaki farkı bilmeden seçmek sonradan sıkılmana yol açabilir."},
+    {t:"Bir şeyin nasıl çalıştığını çözmeyi severim. Robotik kulübünde kod yazdım; bilgisayarla elektrik arasındayım.", l:2, reply:"İşte bu! İkisinin derslerini sana göstereyim.", why:"Merakını somut bir deneyimle destekliyor ve bölümleri bilinçli olarak karşılaştırıyorsun."}
+  ],
+  best:"Puandan önce merakına bak: hangi problemleri çözmek seni heyecanlandırıyor?",
+  reflect:"Kendine sor: Son zamanlarda bir şeyi söküp anlamaya ya da kendim yapmaya çalıştım mı? Hangi alanda?"
+},
+{
+  tag:"Matematik", title:"Ezber mi, anlamak mı?",
+  setup:"Ozan seni bir dersine davet etti. Tahtada integraller ve fizik formülleri var. Sen matematikte iyisin ama ezberle çalışmaya alışkınsın.",
+  msg:"İlk iki yıl bol matematik ve fizik var; burada ezberle değil, anlayarak geçiliyor. Sen nasıl çalışırsın?",
+  resp:[
+    {t:"Lisede hep son gece ezberleyip geçtim, burada da öyle yaparım. Formülleri bilmek yeter bence, gerisi gelir.", l:0, reply:"Burada sınavlar formül değil, problem çözme ister.", why:"Ezber, mühendislik sınavlarında genellikle yetmez; kavramayı gerektiren sorularda zorlanırsın."},
+    {t:"Matematiği pek sevmiyorum ama katlanırım. Nasılsa iş hayatında pek kullanılmıyormuş, öyle duydum.", l:1, reply:"Temel dersler sonraki her dersin altyapısı aslında.", why:"Matematiğe katlanmak yerine onu bir araç olarak görmek gerekir; temel dersler sonraki derslerin dayanağıdır."},
+    {t:"Ezberi bırakmam lazım. Her gün problem çözüp anlamadığımı soracağım, bir çalışma grubu da kurarım.", l:2, reply:"Çalışma grubu altın değerinde. İlk dönem ben de yardım ederim.", why:"Zayıf yanını kabul ediyor, somut bir çalışma planı ve destek ağı kuruyorsun."}
+  ],
+  best:"Ezberden anlamaya geç: düzenli problem çöz, takıldığında sor, çalışma grubu kur.",
+  reflect:"Kendine sor: Bir problemi ezberlemeden, adım adım çözmeye ne kadar sabrım var?"
+},
+{
+  tag:"Başarısızlık", title:"Fizikten 35",
+  setup:"Hayal et: ilk vize sonuçları açıklandı ve fizikten 35 aldın. Mesajlarına cevap vermediğini gören Ozan yurt odana geldi.",
+  msg:"Duydum, fizik kötü geçmiş. Herkesin başına gelir. Şimdi ne yapacaksın?",
+  resp:[
+    {t:"Demek ki ben mühendislik için yaratılmamışım. Bölüm değiştirmeyi ya da bırakmayı düşünüyorum, çok utandım.", l:0, reply:"Bir sınavla bu kararı verme bence.", why:"Tek bir kötü notu yeteneksizlik saymak, mühendislikte sık yaşanan bir zorlukta erkenden pes etmene yol açar."},
+    {t:"Hoca çok zor sordu, kimse yapamadı zaten. Finalde nasılsa telafi ederim, şimdilik hiç kafaya takmıyorum.", l:1, reply:"Belki, ama nerede hata yaptığını görmek önemli.", why:"Suçu tamamen dışarıda aramak kendi eksiklerini görmeni engeller; aynı hata finalde tekrar edebilir."},
+    {t:"Moralim bozuk ama kâğıdıma bakıp hatalarımı çıkaracağım. Hocanın ofis saatine gideceğim; sen de bakar mısın?", l:2, reply:"Tabii, akşam birlikte bakalım.", why:"Duygunu kabul ediyor, hatayı inceliyor ve yardım kaynaklarını kullanıyorsun. Mühendislik eğitiminde en çok işe yarayan beceri bu."}
+  ],
+  best:"Kötü notu bilgi olarak gör: hatanı incele, hocana danış, yardım iste.",
+  reflect:"Kendine sor: Başarısız olduğumda ilk tepkim ne oluyor: pes etmek mi, suçlamak mı, incelemek mi?"
+},
+{
+  tag:"Ekip çalışması", title:"Çalışmayan grup arkadaşı",
+  setup:"Dönem projesinde dört kişilik bir ekiptesin. Bir arkadaşınız hiçbir işi yapmıyor ve teslime bir hafta var. Ozan fikrini soruyor.",
+  msg:"Mühendislikte işlerin çoğu ekip işi. Böyle bir durumda ne yaparsın?",
+  resp:[
+    {t:"Hocaya gidip adını projeden çıkarttırırım. Ya da onun kısmını ben yaparım, sonra herkese ne kadar tembel olduğunu anlatırım.", l:0, reply:"Bu, ekipte büyük bir kırgınlık yaratır.", why:"Konuşmadan şikâyet etmek ya da arkasından konuşmak ekibi böler; iş hayatında da aynı sorun çıkar."},
+    {t:"Hiçbir şey demem, kavga çıkmasın. Onun kısmını da ben hallederim; bir hafta az uyurum, olur biter.", l:1, reply:"Bu sefer biter ama her projede aynısı olur.", why:"Çatışmadan kaçmak işi kurtarır ama yükü sana bindirir ve sorun her projede tekrarlar."},
+    {t:"Önce onunla konuşurum, belki bir sorunu vardır. Görevleri tarihleriyle yazarız; olmazsa hocaya birlikte söyleriz.", l:2, reply:"Tam bir mühendis gibi düşündün.", why:"Önce anlamaya çalışıyor, görevleri netleştiriyor ve gerekirse adil bir yolu açık tutuyorsun."}
+  ],
+  best:"Önce konuş, görevleri tarihleriyle yaz, çözülmezse birlikte danışın.",
+  reflect:"Kendine sor: Grup çalışmalarında genelde hangi rolü üstleniyorum ve bu bana nasıl geliyor?"
+},
+{
+  tag:"Sabır", title:"Gece yarısı laboratuvarı",
+  setup:"Ozan seni akşam laboratuvara getirdi. Devre bir türlü çalışmıyor; saat 23:00 ve üç saattir aynı hatayla uğraşıyorlar.",
+  msg:"Bazen tek bir hatayı bulmak saatler sürer. Sıkıcı mı geldi, yoksa merak mı ettin?",
+  resp:[
+    {t:"Açıkçası çok sıkıldım. Ben hızlı sonuç almayı severim, bu kadar uğraşacağımı bilsem hiç gelmezdim.", l:0, reply:"Bu meslekte sabır işin büyük kısmı.", why:"Hata ayıklama mühendisliğin günlük işidir; hızlı sonuç beklentisi sürekli hayal kırıklığı yaratabilir."},
+    {t:"Biraz sıkıldım ama sonunda çalışınca güzel olur herhalde. Bu kısmı başkası yapsa, ben sonucu görsem yeter.", l:1, reply:"Ama asıl öğrenme bu kısımda oluyor.", why:"Sonucu sevmek iyi ama süreci başkasına bırakmak, öğrenmenin en önemli kısmını kaçırmak demek."},
+    {t:"İlginç geldi! Şu bağlantıları tek tek ölçsek mi? Hatayı bulmak bulmaca gibi, ben de denemek istiyorum.", l:2, reply:"Hah, işte buldun galiba! Aferin.", why:"Sürece merakla yaklaşıyor, sistematik bir öneri yapıyor ve işin içine giriyorsun. Mühendisliğin özü bu."}
+  ],
+  best:"Hata ayıklamayı bir bulmaca gibi gör; sabırlı ve sistematik ilerle.",
+  reflect:"Kendine sor: Saatlerce uğraşıp sıkılmadığım bir iş var mı?"
+},
+{
+  tag:"Araştırma", title:"Sadece sıralamaya göre",
+  setup:"Tercih listeni hazırlıyorsun. Ozan laptopta listene bakıyor; bölümleri yalnızca şehirlerine ve başarı sıralamalarına göre dizmişsin.",
+  msg:"Bu bölümlerin ders programlarına, laboratuvarlarına, staj imkânlarına baktın mı?",
+  resp:[
+    {t:"Yok, sadece sıralamaya göre dizdim. En yüksek puanlı hangisiyse orası en iyisidir, değil mi? Herkes öyle yapıyor.", l:0, reply:"Her zaman öyle değil.", why:"Yalnızca sıralamaya bakmak; ders içeriği, laboratuvar ve staj gibi eğitimi asıl belirleyen şeyleri gözden kaçırır."},
+    {t:"Birkaçının sitesine göz attım ama çok karışık geldi. Herhalde hepsinin programı aşağı yukarı aynıdır.", l:1, reply:"Aslında oldukça farklılar.", why:"Araştırmaya başlaman iyi ama yarım bırakmak farkları görmeni engelliyor."},
+    {t:"İlk beşin ders planlarını karşılaştırdım. İkisine laboratuvarlarını sordum, bir öğrenciyle de konuşacağım.", l:2, reply:"Süper. Benim bölümden birini de bağlayayım.", why:"Sıralamanın ötesine bakıyor, birinci elden bilgi topluyorsun. Bu, tercih pişmanlığını en çok azaltan adım."}
+  ],
+  best:"Sıralamanın ötesine bak: ders planı, laboratuvar, staj ve öğrencilerin deneyimi.",
+  reflect:"Kendine sor: Tercih edeceğim bölümde ilk yıl hangi dersleri alacağımı biliyor muyum?"
+},
+{
+  tag:"Kendi kendine öğrenme", title:"Hoca her şeyi anlatmaz",
+  setup:"Ozan kütüphanede derslerin bir kısmının İngilizce olduğunu ve yeni teknolojileri çoğunlukla kendi başına öğrenmen gerektiğini anlatıyor.",
+  msg:"Hocalar her şeyi öğretmiyor; çoğu şeyi kendin araştıracaksın. Buna hazır mısın?",
+  resp:[
+    {t:"Öğretmek hocanın işi değil mi? Ben derste anlatılanı çalışırım, fazlasını kendi başıma öğrenemem.", l:0, reply:"Mühendislikte bu pek işlemiyor ne yazık ki.", why:"Mühendislik hızla değişen bir alan; yalnızca derste anlatılanla yetinmek seni kısa sürede geride bırakır."},
+    {t:"Gerekirse öğrenirim herhalde, internette her şey var. Ama İngilizcem zayıf, o kısmı pek düşünmedim açıkçası.", l:1, reply:"İngilizce ilk dönemden lazım olacak.", why:"Kendi başına öğrenmeye açıksın ama İngilizce gibi kritik bir eksiği planlamadan bırakıyorsun."},
+    {t:"Bu yaz bir kodlama kursu bitireceğim. İngilizce için her gün teknik bir video izleyip not alıyorum.", l:2, reply:"Harika, okula başladığında çok önde olacaksın.", why:"Kendi kendine öğrenmeyi şimdiden alışkanlık haline getiriyor ve eksiğini somut bir planla kapatıyorsun."}
+  ],
+  best:"Kendi kendine öğrenmeyi şimdiden alışkanlık yap; İngilizceyi her gün küçük adımlarla güçlendir.",
+  reflect:"Kendine sor: Kimse zorlamadan, sırf merak ettiğim için en son ne öğrendim?"
+},
+{
+  tag:"Sorumluluk", title:"Hesapta küçük bir hata",
+  setup:"Hayal et: stajdasın. Bir köprü projesinin hesaplarında küçük bir hata buldun; teslim yarın ve ekip yorgun. Ozan da aynı şirkette.",
+  msg:"Hatayı söylersen teslim gecikir, herkes sana kızabilir. Ne yapacaksın?",
+  resp:[
+    {t:"Stajyerim, kimse beni dinlemez zaten. Küçük bir hata, büyük ihtimalle bir şey olmaz; sessiz kalırım.", l:0, reply:"Mühendislikte küçük hata diye bir şey yok.", why:"Mühendislik kararları insanların güvenliğini etkiler; bir hatayı görmezden gelmek ciddi sonuçlar doğurabilir."},
+    {t:"Hatayı kendim gizlice düzeltirim, kimseye söylemem. Böylece hem teslim gecikmez hem de kimse bana kızmaz.", l:1, reply:"Ya senin düzeltmen yanlışsa? Kimse kontrol etmemiş olur.", why:"İyi niyetli ama şeffaf değil; kontrol edilmeyen bir düzeltme yeni bir hataya dönüşebilir."},
+    {t:"Hemen ekip liderine hesaplarımla göstereceğim. Gecikse bile doğrusu bu; düzeltmeye yardım ederim.", l:2, reply:"Bu cesaret gerçek bir mühendis işi.", why:"Sorumluluk alıyor, kanıtla ve çözüm odaklı konuşuyorsun. Mühendislikte güvenlik takvimden önce gelir."}
+  ],
+  best:"Hatayı kanıtıyla ve hemen bildir, çözüme katıl. Güvenlik takvimden önce gelir.",
+  reflect:"Kendine sor: Doğruyu söylemek beni zor durumda bıraktığında ne yaparım?"
+}
+];
+var SCENES_ENG = [
+  qs("kafe",      { loc:"Kampüs kafesi", time:"Tercih dönemi", pWho:"ozan", me:{x:100,dir:"right",pose:"stand",mood:"worried"}, p:{x:262,dir:"left",pose:"open",mood:"neutral",bad:"worried"},
+    alt:"Kampüs kafesinde Ozan neden mühendislik istediğini soruyor." }),
+  qs("amfi",      { time:"Matematik dersi", pWho:"ozan", me:{x:96,dir:"right",pose:"stand",mood:"worried"}, p:{x:268,dir:"left",pose:"point",mood:"neutral",bad:"upset"},
+    alt:"Amfide tahtada integraller ve fizik formülleri var; Ozan tahtayı gösteriyor." }),
+  qs("calisma",   { loc:"Yurt odası", time:"Vize haftası", tint:"rgba(20,30,60,.18)", pWho:"ozan", me:{x:78,dir:"right",pose:"stand",mood:"sad"}, p:{x:292,dir:"left",pose:"open",mood:"worried",bad:"sad"},
+    alt:"Yurt odasında moralin bozuk; Ozan ellerini açmış seni teselli ediyor." }),
+  qs("lab",       { time:"Proje haftası", pWho:"ozan", me:{x:92,dir:"right",pose:"crossed",mood:"upset"}, p:{x:284,dir:"left",pose:"open",mood:"worried",bad:"upset"},
+    alt:"Laboratuvarda robot kol ve osiloskop var; Ozan ekip sorununu soruyor." }),
+  qs("lab",       { time:"Gece, 23:00", tint:"rgba(20,30,70,.24)", pWho:"ozan", me:{x:92,dir:"right",pose:"stand",mood:"neutral"}, p:{x:284,dir:"left",pose:"point",mood:"worried",bad:"upset"},
+    alt:"Gece laboratuvarda osiloskopta dalgalar akıyor; Ozan hatalı devreyi gösteriyor." }),
+  qs("plan",      { loc:"Salon", time:"Tercih listesi", pWho:"ozan", me:{x:112,dir:"right",pose:"stand",mood:"worried"}, p:{x:186,dir:"right",pose:"point",mood:"neutral",bad:"upset"},
+    alt:"Laptopta tercih listene bakıyorsunuz; Ozan ekranı gösteriyor." }),
+  qs("kutuphane", { time:"Öğleden sonra", pWho:"ozan", me:{x:92,dir:"right",pose:"stand",mood:"neutral"}, p:{x:280,dir:"left",pose:"open",mood:"neutral",bad:"worried"},
+    alt:"Kütüphanede raflar arasında Ozan kendi kendine öğrenmeyi anlatıyor." }),
+  qs("ofis",      { loc:"Staj, mühendislik ofisi", time:"Teslimden bir gün önce", pWho:"ozan", me:{x:96,dir:"right",pose:"open",mood:"worried"}, p:{x:284,dir:"left",pose:"crossed",mood:"worried",bad:"upset"},
+    alt:"Mühendislik ofisinde ekranda grafikler var; Ozan kollarını kavuşturmuş düşünüyor." })
+];
+
+
+/* Boyutlar: 0 Motivasyon ve Araştırma · 1 Çalışma Yöntemi · 2 Dayanıklılık · 3 Ekip ve Sorumluluk */
+attachScenes(SCEN_ENG, SCENES_ENG, [0,1,2,3,2,0,1,3], [0,1,1,1,1,0,1,2]);
+(function(){
+var S = maker("ozan");
+var MORE = [
+S(0, 0, "Bölüm seçimi", "Tanıtım günü",
+  "Ozan seni üniversitenin tanıtım gününe götürdü. Elektrik, makine, inşaat ve bilgisayar mühendisliği standları var.",
+  "Hangi standı ziyaret etmek istersin? Neye göre seçeceksin?",
+  [["En kalabalık hangisiyse oraya gideyim, demek ki en popüler o. Popüler olan bölüm en iyisidir bence.", "Kalabalık iyi bir ölçü değil ama.", "Popülerlik, bölümün senin ilgi alanlarına ve güçlü yanlarına uygun olduğunu göstermez."],
+   ["Hepsini hızlıca gezip broşür alırım, sonra evde bakarım. Şimdi soru sormak biraz utandırıcı geliyor.", "Broşürler her şeyi anlatmaz.", "Bilgi topluyorsun ama en değerli kaynak olan öğrencilere ve hocalara soru sormuyorsun."],
+   ["İki standda öğrencilere bir günlerini ve en zor derslerini sorup not alacağım.", "Doğru sorular, doğru kararlar getirir.", "İlgine göre seçiyor ve birinci elden, somut bilgi topluyorsun."]],
+  "Bölüm tanıtımlarında öğrencilere günlük hayatı ve zor dersleri sor.",
+  "Kendine sor: Bir bölümün ilk yıl derslerinden hangisi beni heyecanlandırıyor?",
+  ["sokak","Kampüs","Tanıtım günü","stand","worried","point","happy","worried"]),
+S(0, 0, "Meslek gerçekleri", "Rapor ve toplantılar",
+  "Ozan, geçen yıl mezun olan bir arkadaşının ilk işinde günün çoğunu rapor yazarak ve toplantılarda geçirdiğini anlatıyor.",
+  "Mühendislik hep icat yapmak değil; çok fazla belge, toplantı ve rapor da var. Bu seni şaşırttı mı?",
+  [["Açıkçası hayal kırıklığı oldu. Ben sadece icat yapılır sanıyordum, rapor yazmak bana hiç göre değil.", "Ama bu, işin önemli bir parçası.", "Mesleğin günlük gerçeğini kabul etmemek, ileride ciddi bir hayal kırıklığına yol açabilir."],
+   ["Biraz şaşırdım ama iyi bir şirkette çalışırsam bunlarla uğraşmam, başkaları yapar diye düşünüyorum.", "Her şirkette bir şekilde var aslında.", "Gerçeği görüyorsun ama bunlardan kaçabileceğini varsaymak beklentini gerçekçi olmaktan uzaklaştırıyor."],
+   ["Biraz şaşırdım ama iyi yazmak ve anlatmak da bir beceri. Derslerin yanında bunları da geliştiririm.", "Bunu bilen mühendisler çok öne geçiyor.", "Mesleğin tüm yönlerini kabul ediyor ve eksik becerileri geliştirmeye açık oluyorsun."]],
+  "Mesleğin parlak ve sıradan yanlarını birlikte öğren; iletişim de mühendisliğin parçası.",
+  "Kendine sor: Bir mühendisin sıradan bir günü bana nasıl görünüyor?",
+  ["kafe","Kampüs kafesi","Öğleden sonra","stand","worried","open","neutral","worried"]),
+S(1, 1, "Yapay zekâ", "Ödevi kim yazacak?",
+  "İlk dönem programlama dersi var. Ozan, bazı öğrencilerin ödevlerini tamamen yapay zekâ araçlarına yazdırdığını anlatıyor.",
+  "Bazı arkadaşlar ödevleri baştan sona yapay zekâya yazdırıyor. Sen ne yaparsın?",
+  [["Ben de öyle yaparım, nasılsa çalışıyor. Kodun nasıl çalıştığını anlamam gerekmez, önemli olan sonuç.", "Sınavda yapay zekâ olmayacak ama.", "Öğrenmeden teslim etmek, temel becerileri kazanmadan ilerlemek ve akademik dürüstlük sorunu yaşamak demek."],
+   ["Ara sıra kullanırım, herkes kullanıyor. Hocalar anlamaz zaten, ben de vaktimi başka derslere ayırırım.", "Anlarlarsa ciddi sorun olabilir.", "Kuralları göz ardı etmek risklidir ve öğrenme fırsatını kaçırırsın."],
+   ["Önce kendim yazarım; takıldığım yeri açıklaması için kullanırım. Hocanın kurallarına da uyarım.", "Doğru kullanım bu, aferin.", "Aracı öğrenmek için kullanıyor, kurallara uyuyor ve temel becerini geliştiriyorsun."]],
+  "Yapay zekâyı senin yerine yazması için değil, anlaman için kullan; kurallara uy.",
+  "Kendine sor: Bir aracı kullanırken gerçekten öğreniyor muyum, yoksa sadece bitiriyor muyum?",
+  ["calisma","Yurt odası","Akşam","stand","neutral","point","worried","upset"]),
+S(1, 1, "Zaman yönetimi", "Üç sınav, bir rapor",
+  "Vize haftası: üç sınav, bir laboratuvar raporu ve kulüp etkinliği aynı haftaya denk geldi. Ozan'la kütüphanedesiniz.",
+  "Bu haftayı nasıl planlayacaksın?",
+  [["Hiç plan yapmam, son gece hepsine çalışırım. Kulübü de bırakmam, eğlence de lazım, bir şekilde yetişir.", "Hepsi aynı geceye kalırsa zor.", "Plansız çalışmak yoğun haftalarda stres ve düşük sonuçlar getirir."],
+   ["Kulüpten çıkarım, uyku da uyumam. Bütün hafta sadece ders çalışırım, başka çarem yok gibi görünüyor.", "Uykusuz çalışmak verimini düşürür.", "Fedakârlık niyetin var ama dinlenmeyi ve dengeyi tamamen bırakmak verimi düşürür."],
+   ["Teslim tarihlerine göre bir takvim yaptım. Kulüpten bu hafta izin aldım; her gün yedi saat de uyuyacağım.", "Gerçekçi ve dengeli bir plan.", "Önceliklendiriyor, sınır koyuyor ve uyku gibi temel ihtiyaçları koruyorsun."]],
+  "Yoğun haftaları takvimle önceliklendir; uykudan ve dinlenmeden ödün verme.",
+  "Kendine sor: Yoğun bir haftada ilk neyden vazgeçiyorum?",
+  ["kutuphane","Kütüphane","Vize haftası","crossed","worried","open","neutral","worried"]),
+S(2, 2, "Kriz", "Yanan motor",
+  "Robot yarışmasına bir hafta kala, aylardır üzerinde çalıştığınız robotun motoru yandı. Ekip laboratuvarda toplandı.",
+  "Motor yandı, yenisi beş gün sonra gelebilir. Ne yapıyoruz?",
+  [["Bu iş bitti, şansımız yok. Yarışmadan çekilelim, bunca emek boşa gitti, gerçekten çok sinir bozucu.", "Bu kadar çabuk vazgeçmeyelim.", "Krizde hemen vazgeçmek ekibin motivasyonunu düşürür ve alternatifleri denemeden kapıyı kapatır."],
+   ["Kimin hatasıysa o çözsün, ben elimden geleni yaptım. Motoru kim bağladıysa önce ona sormak lazım.", "Suçlu aramak motoru tamir etmiyor.", "Sorumlu aramak krizde ekibi böler ve çözümü geciktirir."],
+   ["Önce neden yandığını bulalım ki yenisi yanmasın. Bu arada başka takımdan geçici motor isteriz.", "Harika fikir, hemen soruyorum.", "Kök nedeni arıyor, yaratıcı bir geçici çözüm üretiyor ve ekibi harekete geçiriyorsun."]],
+  "Krizde önce nedeni bul, sonra geçici çözüm üret; suçlu aramak yerine birlikte çöz.",
+  "Kendine sor: Aylarca emek verdiğim bir şey bozulduğunda nasıl tepki veriyorum?",
+  ["lab","Laboratuvar","Yarışmadan bir hafta önce","crossed","upset","open","worried","upset"]),
+S(2, 1, "Kıyaslama", "Herkes benden hızlı",
+  "Sınıfta herkes senden daha hızlı kod yazıyor gibi görünüyor. Ders arasında Ozan moralinin bozuk olduğunu fark etti.",
+  "Neden bu kadar sessizsin? Derste bir şey mi oldu?",
+  [["Herkes benden daha yetenekli. Ben bu bölüme ait değilim galiba, hiçbir zaman onlar gibi olamayacağım.", "Herkes başta böyle hisseder, inan.", "Kendini sürekli başkalarıyla kıyaslamak, kendi gelişimini görmeni engeller ve motivasyonu düşürür."],
+   ["Bir şey yok, sadece yorgunum. Bu konuları konuşmak istemiyorum, kendi başıma hallederim nasılsa.", "Peki, ama istersen buradayım.", "Duygunu saklamak, destek alma fırsatını kaçırmana ve yalnız hissetmene yol açar."],
+   ["Herkes benden hızlı gibi geliyor. Ama üç ay önce hiç kod bilmiyordum; kendi ilerlememe bakıyorum.", "Kesinlikle. Ben de ilk yıl aynısını yaşadım.", "Duygunu paylaşıyor ve kıyaslamayı kendi gelişimine çeviriyorsun."]],
+  "Kendini başkalarıyla değil, dünkü halinle kıyasla; duygunu paylaşmaktan çekinme.",
+  "Kendine sor: Son üç ayda neyi öğrendim, nerede geliştim?",
+  ["amfi","Amfi","Ders arası","stand","sad","open","worried","sad"]),
+S(3, 2, "Emeğin görünmesi", "Fikrin başkasının oldu",
+  "Ekip projesinde senin fikrin işe yaradı ama sunumda bir arkadaşınız fikri kendisinin gibi anlattı.",
+  "Sunumda fikrin onunmuş gibi anlatıldı. Ne yapacaksın?",
+  [["Herkesin önünde söz alıp fikrin bana ait olduğunu söyleyeceğim. Bunu yanına bırakamam, çok haksızlık.", "Herkesin önünde gerginlik çıkabilir.", "Herkesin önünde suçlamak ekibi zor durumda bırakır ve çözüm yerine çatışma yaratır."],
+   ["Hiçbir şey demem, kavga çıksın istemem. Ama bir daha ona hiçbir fikrimi söylemeyeceğim, öğrendim.", "Böyle olunca ekip de kaybeder.", "Sessiz kalıp kendini geri çekmek ekip çalışmasını zayıflatır ve sorunu çözmez."],
+   ["Sunumdan sonra onunla yalnız konuşacağım; kimin neyi yaptığını dosyaya yazmayı önereceğim.", "Çok olgun bir çözüm.", "Konuyu özelde konuşuyor ve tekrarını önleyecek açık bir sistem öneriyorsun."]],
+  "Haksızlığı özelde konuş ve emeği görünür kılacak bir sistem öner.",
+  "Kendine sor: Emeğim görünmediğinde bunu nasıl dile getiririm?",
+  ["gorusme","Toplantı odası","Sunum sonrası","crossed","upset","open","worried","upset"]),
+S(3, 2, "İş güvenliği", "Kasksız işçi",
+  "Hayal et: bir şantiyede stajdasın. Kask takmadan sahaya giren bir işçi görüyorsun; ustası 'Boş ver, alışkın' diyor. Ozan da orada.",
+  "Usta 'boş ver' dedi. Sen ne yaparsın?",
+  [["Stajyerim, karışmam. Usta biliyordur, yıllardır bu işi yapıyor; ben söylersem kızar, ortalık karışır.", "Ama bir kaza olursa...", "Güvenlik kurallarını görmezden gelmek ciddi kazalara yol açabilir; bu, mühendisin de sorumluluğudur."],
+   ["İşçiye kask takmasını söylerim ama dinlemezse yapacak bir şey yok, ben de kendi işime dönerim.", "Birine haber vermek gerekebilir.", "Uyarmak iyi bir adım ama sonuç alınmazsa sorumluya iletmezsen risk sürer."],
+   ["İşçiye nazikçe kask takmasını söylerim; dinlemezse iş güvenliği sorumlusuna hemen haber veririm.", "Doğrusu bu, güvenlik herkesin işi.", "Hem nazikçe uyarıyor hem de gerekirse doğru kişiye iletiyorsun. Güvenlik pazarlık konusu değil."]],
+  "Güvenlik ihlalini nazikçe uyar; sonuç alınmazsa sorumluya bildir.",
+  "Kendine sor: Kuralları çiğneyen biri benden kıdemliyse yine de konuşabilir miyim?",
+  ["sokak","Şantiye","Staj, sabah","stand","worried","point","worried","upset",undefined,"helmet"])
+];
+QUIZ.eng = { acc:"acc-j", parent:"career", head:"Mühendislik Eğitimi Görmeye", sfx:"promo", eyebrow:"MÜHENDİSLİK",
+  card:{t:"Mühendislik Eğitimi", h:"Görmeye Ne Kadar Hazırsın?", s:"Matematik, laboratuvar, ekip projeleri ve sorumluluk; yanında 4. sınıf öğrencisi Ozan var."},
+  lead:"Mühendislik; bol matematik, uzun laboratuvar saatleri, ekip projeleri ve bitmeyen bir merak demek. Dördüncü sınıf öğrencisi Ozan sahneler boyunca yanında. Kararlarını dene ve bu eğitime ne kadar hazır olduğunu öğren.",
+  dims:["Motivasyon ve Araştırma", "Çalışma Yöntemi", "Dayanıklılık", "Ekip ve Sorumluluk"],
+  pool:SCEN_ENG.concat(MORE),
+  self:[
+    {q:"Mühendislik bölümleri arasındaki farkları ne kadar biliyorsun?", o:[["Pek bilmiyorum",0],["Birkaçını biliyorum",1],["Ders planlarını karşılaştırdım",2]]},
+    {q:"Ders çalışırken nasıl bir yol izliyorsun?", o:[["Son gece ezberliyorum",0],["Düzenli ama çoğunlukla okuyarak",1],["Düzenli olarak problem çözüyorum",2]]},
+    {q:"Bir problemde takıldığında ne yaparsın?", o:[["Genelde bırakırım",0],["Bir süre uğraşırım",1],["Farklı yollar dener, yardım isterim",2]]},
+    {q:"Grup çalışmalarında genelde nasılsın?", o:[["Kendi başıma çalışmayı tercih ederim",0],["Bana verileni yaparım",1],["Görev paylaşımını organize ederim",2]]}
+  ],
+  acts:[
+    ["Merak ettiğin iki bölümün ilk yıl ders planlarını karşılaştır.", "Bir mühendislik öğrencisiyle ya da bir mühendisle yarım saat konuş.", "Bir üniversitenin laboratuvarını ya da tanıtım gününü ziyaret et."],
+    ["Her gün yarım saat matematik problemi çözmeye başla.", "Ücretsiz bir başlangıç programlama kursuna kaydol.", "Haftalık bir çalışma takvimi hazırla ve bir hafta dene."],
+    ["Zorlandığın bir problemi bırakmadan farklı yollarla çözmeyi dene.", "Son kötü notunu incele ve hatalarını listele.", "Zor anlarda kimden yardım isteyeceğini belirle."],
+    ["Bir grup projesinde görev ve tarih listesi hazırlamayı üstlen.", "Bir robotik ya da proje kulübüne katıl.", "Bir hatayı gördüğünde nasıl dile getireceğini yaz ve prova et."]
+  ],
+  hero: qs("lab", { pWho:"ozan", me:{x:108,dir:"right",pose:"stand",mood:"happy"}, p:{x:274,dir:"left",pose:"open",mood:"happy"},
+    alt:"Laboratuvarda robot kol sallanıyor, osiloskopta dalgalar akıyor; Ozan seni karşılıyor." }),
+  win: ov(qs("lab", { loc:"Mezuniyet", pWho:"ozan", me:{x:108,dir:"right",pose:"joy",mood:"happy"}, p:{x:274,dir:"left",pose:"joy",mood:"happy"},
+    alt:"Laboratuvarda Ozan'la sevinçle kollarınızı açmışsınız, konfeti yağıyor." }), { fx:winFx }),
+  tiers:[
+    {min:80, t:"Mühendisliğe Hazırsın", d:"Merakın gerçek, çalışma yöntemin sağlam ve zorluklar karşısında problem çözer gibi davranıyorsun. Mühendislik eğitimi sana iyi gelebilir."},
+    {min:50, t:"Neredeyse Hazırsın", d:"İlgin var ama çalışma alışkanlıkların ya da araştırman eksik kalıyor. Boyut grafiğine ve sana önerilen üç adıma bak."},
+    {min:0,  t:"Biraz Daha Keşif Gerek", d:"Mühendisliği seçmeden önce alanı daha yakından tanıman iyi olur. Bir laboratuvarı ziyaret et, bir mühendisle konuş ve yeniden dene."}
+  ],
+  tips:[
+    ["Puandan önce merakına bak.", "Hangi problemleri çözmek seni heyecanlandırıyor?"],
+    ["Ezberden anlamaya geç.", "Mühendislik sınavları formül değil, problem çözme ister."],
+    ["Kötü notu bilgi olarak gör.", "Hatanı incele, hocana danış, yardım iste."],
+    ["Kendi kendine öğren.", "Kodlama ve İngilizce için bugünden küçük adımlar at."],
+    ["Güvenlik takvimden önce gelir.", "Bir hata gördüğünde kanıtıyla ve hemen söyle."]
+  ] };
+})();

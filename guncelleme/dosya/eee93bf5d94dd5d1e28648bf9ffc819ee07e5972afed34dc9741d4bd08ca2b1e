@@ -1,0 +1,847 @@
+/* ---------- Sahneler ---------- */
+var SCENES_M = [
+ { loc:"Salon", time:"19:30", wall:"#D6E4EC", floor:"#A9BCC8", tint:"",
+   props:
+   '<rect x="22" y="22" width="76" height="66" fill="url(#sky)"/><path d="M22 22H98V88H22Z M60 22V88 M22 55H98" fill="none" stroke="#fff" stroke-width="4"/>'+
+   '<rect x="236" y="52" width="100" height="5" fill="#8C6E52"/><rect x="244" y="36" width="8" height="16" fill="#C24F6B"/><rect x="254" y="32" width="8" height="20" fill="#2F6F8F"/><rect x="264" y="38" width="8" height="14" fill="#E3A72F"/><rect x="300" y="42" width="22" height="10" rx="2" fill="#7DB7C9"/>'+
+   '<rect x="136" y="116" width="108" height="8" rx="2" fill="#7A5C44"/><rect x="146" y="124" width="6" height="46" fill="#6A4E3A"/><rect x="228" y="124" width="6" height="46" fill="#6A4E3A"/>'+
+   '<rect x="196" y="82" width="30" height="34" rx="4" fill="#2E3A4A"/><rect x="192" y="78" width="38" height="8" rx="3" fill="#3C4A5E"/><rect x="204" y="100" width="12" height="9" rx="2" fill="#fff"/><circle cx="222" cy="92" r="2.4" fill="#5BE08A"/>'+
+   '<rect x="150" y="96" width="18" height="20" fill="#fff"/><path d="M154 101H164M154 105H164M154 109H161" stroke="#9AA6B8" stroke-width="1.5"/>'+
+   '<g class="roomba"><ellipse cx="116" cy="178" rx="20" ry="5" fill="#4A5568"/><ellipse cx="116" cy="175" rx="18" ry="4" fill="#6B7A90"/><circle cx="122" cy="174" r="1.8" fill="#5BE08A"/></g>',
+   me:{x:70,dir:"right",pose:"stand",mood:"worried"}, p:{x:290,dir:"left",pose:"point",mood:"happy",bad:"angry",good:"happy"},
+   alt:"Salon: eşin yeni aldığı robot süpürge ve kahve makinesini gösteriyor, masada fiş var." },
+
+ { loc:"Mutfak", time:"17:45", wall:"#E6DDF2", floor:"#B9AFD0", tint:"",
+   props:
+   '<rect x="206" y="22" width="140" height="46" rx="3" fill="#C4B8E0"/><path d="M276 22V68" stroke="#A89BCB" stroke-width="2"/><circle cx="270" cy="52" r="2" fill="#7B6AA6"/><circle cx="282" cy="52" r="2" fill="#7B6AA6"/>'+
+   '<rect x="236" y="104" width="112" height="66" fill="#D9DCE6"/><rect x="236" y="100" width="112" height="6" fill="#8A93A6"/><circle cx="262" cy="130" r="7" fill="#9AA3B8"/><circle cx="318" cy="130" r="7" fill="#9AA3B8"/>'+
+   '<rect x="254" y="82" width="40" height="18" rx="3" fill="#7F8AA3"/><rect x="250" y="80" width="48" height="4" rx="2" fill="#6B7590"/>'+
+   '<g class="steam" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".75"><path d="M264 76Q258 66 266 58Q272 50 266 42"/><path d="M282 76Q276 66 284 58Q290 50 284 42"/></g>'+
+   '<rect x="14" y="34" width="58" height="136" rx="3" fill="#9C8FBF"/><rect x="22" y="42" width="42" height="50" rx="2" fill="#B1A5D2"/><circle cx="62" cy="106" r="3" fill="#E8DFA0"/>',
+   extra:function(o){ return o.enter ? person({who:"mom",x:44,dir:"left",s:.88,pose:"stand",mood:"neutral",leave:true}) : ""; },
+   me:{x:112,dir:"right",pose:"stand",mood:"worried"}, p:{x:188,dir:"left",pose:"crossed",mood:"upset",bad:"sad",good:"calm"},
+   alt:"Mutfak: annen kapıdan çıkıyor, eşin kollarını kavuşturmuş sana bakıyor." },
+
+ { loc:"Ev", time:"22:00", wall:"#C9D3E8", floor:"#8E99B6", tint:"rgba(20,30,70,.30)",
+   props:
+   '<circle class="glow" cx="42" cy="78" r="48" fill="#FFE2A0" opacity=".28"/><rect x="40" y="64" width="4" height="46" fill="#8A93A6"/><path d="M30 64L54 64L48 46H36Z" fill="#F4D08A"/>'+
+   '<rect x="18" y="108" width="118" height="54" rx="12" fill="#5F73A3"/><rect x="18" y="136" width="118" height="32" rx="10" fill="#7388B8"/><rect x="10" y="122" width="18" height="46" rx="8" fill="#566A9A"/>'+
+   '<circle cx="190" cy="44" r="18" fill="#fff"/><path d="M190 44L182 39" stroke="#2A3345" stroke-width="2" stroke-linecap="round"/><path class="sweep" d="M190 44V29" stroke="#C24F6B" stroke-width="1.4" stroke-linecap="round"/><circle cx="190" cy="44" r="2" fill="#2A3345"/>'+
+   '<rect x="244" y="104" width="116" height="66" fill="#B7C1D8"/><rect x="244" y="100" width="116" height="6" fill="#8793B0"/><rect x="262" y="92" width="44" height="8" rx="2" fill="#8793B0"/>'+
+   '<g fill="#fff"><rect x="316" y="86" width="26" height="4"/><rect x="318" y="82" width="22" height="4"/><rect x="316" y="78" width="26" height="4"/></g><circle cx="276" cy="86" r="5" fill="#E8F4FF" opacity=".85"/><circle cx="288" cy="82" r="4" fill="#E8F4FF" opacity=".85"/>'+
+   '<rect x="176" y="146" width="40" height="24" rx="5" fill="#E7C37A"/><path d="M176 156H216" stroke="#C9A55A" stroke-width="2"/><path d="M184 146Q190 134 198 146M198 146Q206 132 212 146" fill="#fff" stroke="#fff"/>',
+   me:{x:75,dir:"right",pose:"phone",mood:"neutral"}, p:{x:222,dir:"right",pose:"sink",mood:"upset",bad:"angry",good:"calm"},
+   alt:"Ev, gece 22:00: eşin bulaşık yıkıyor, sen koltukta telefona bakıyorsun." },
+
+ { loc:"Yemek masası", time:"20:00", wall:"#EAD6DD", floor:"#BFA2AB", tint:"rgba(60,20,40,.10)",
+   props:
+   '<rect x="150" y="14" width="60" height="62" rx="4" fill="#fff"/><rect x="150" y="14" width="60" height="14" rx="4" fill="#C24F6B"/><circle cx="180" cy="52" r="15" fill="none" stroke="#C24F6B" stroke-width="2.5"/><path d="M180 58C170 50 172 44 177 44C179 44 180 46 180 46C180 46 181 44 183 44C188 44 190 50 180 58Z" fill="#C24F6B"/>'+
+   '<path d="M104 118H256L262 170H98Z" fill="#F7F4FA"/><rect x="100" y="112" width="160" height="8" rx="3" fill="#fff"/>'+
+   '<ellipse cx="136" cy="112" rx="15" ry="4" fill="#fff" stroke="#D6D0DC"/><ellipse cx="224" cy="112" rx="15" ry="4" fill="#fff" stroke="#D6D0DC"/>'+
+   '<rect x="156" y="92" width="5" height="20" fill="#F5E9D0"/><rect x="199" y="92" width="5" height="20" fill="#F5E9D0"/><ellipse class="flame" cx="158.5" cy="87" rx="3" ry="5.5" fill="#FFC857"/><ellipse class="flame" cx="201.5" cy="87" rx="3" ry="5.5" fill="#FFC857"/>'+
+   '<rect x="176" y="96" width="8" height="16" rx="2" fill="#7DB7C9"/><circle cx="173" cy="91" r="5" fill="#C24F6B"/><circle cx="187" cy="91" r="5" fill="#E88CA0"/><circle cx="180" cy="86" r="5" fill="#E3A72F"/>',
+   me:{x:58,dir:"right",pose:"stand",mood:"worried"}, p:{x:302,dir:"left",pose:"open",mood:"neutral",bad:"sad",good:"happy"},
+   alt:"Mum ışığında hazırlanmış yemek masası, duvarda yıldönümü takvimi; sen eli boş geldin." },
+
+ { loc:"Salon", time:"21:00, yağmur", wall:"#BAC6D8", floor:"#7F8CA6", tint:"rgba(15,25,60,.30)",
+   props:
+   '<circle class="glow" cx="34" cy="86" r="50" fill="#FFD58A" opacity=".22"/>'+
+   '<rect x="118" y="22" width="124" height="92" fill="#5F7898"/>'+
+   '<g class="rain" stroke="#CFE4FF" stroke-width="1.5" stroke-linecap="round" opacity=".85"><path d="M130 30v10M146 48v10M162 34v10M178 60v10M194 30v10M210 52v10M226 38v10M138 78v10M170 86v10M202 80v10M232 70v10"/></g>'+
+   '<path d="M118 22H242V114H118Z M180 22V114" fill="none" stroke="#E9EFF7" stroke-width="5"/>'+
+   '<rect x="10" y="40" width="46" height="130" fill="#7B88A6"/><rect x="52" y="40" width="4" height="130" fill="#FFE3A8" opacity=".8"/>'+
+   '<rect x="276" y="130" width="70" height="40" rx="8" fill="#5A6A8C"/><rect x="276" y="116" width="70" height="24" rx="8" fill="#66779B"/>',
+   me:{x:86,dir:"right",pose:"tray",mood:"worried"}, p:{x:262,dir:"left",pose:"crossed",mood:"upset",bad:"angry",good:"calm"},
+   alt:"Yağmurlu bir akşam: elinde iki çay var, eşin kollarını kavuşturmuş pencerenin önünde duruyor." },
+
+ { loc:"Oturma odası", time:"22:15", wall:"#D6E6D4", floor:"#A5B79F", tint:"rgba(20,30,50,.12)",
+   props:
+   '<rect x="24" y="30" width="38" height="30" fill="#fff"/><rect x="28" y="34" width="30" height="22" fill="#9BC4D6"/><rect x="72" y="36" width="26" height="22" fill="#fff"/><rect x="76" y="40" width="18" height="14" fill="#E8B2BE"/>'+
+   '<rect x="128" y="124" width="104" height="7" rx="2" fill="#8A6F5A"/><rect x="138" y="131" width="6" height="39" fill="#755C49"/><rect x="216" y="131" width="6" height="39" fill="#755C49"/>'+
+   '<rect x="168" y="114" width="26" height="10" rx="2" fill="#1E2430"/><rect x="170" y="116" width="22" height="6" fill="#9FE3FF"/>'+
+   '<g class="msgpop"><rect x="122" y="70" width="116" height="28" rx="14" fill="#fff"/><path d="M174 98L180 108L186 98Z" fill="#fff"/><circle cx="139" cy="84" r="9" fill="#2F6F8F"/><text x="135.5" y="87.5" font-size="10" fill="#fff" font-weight="700">E</text><text x="153" y="81" font-size="8.5" fill="#55627A">Emre</text><text x="153" y="92" font-size="9.5" fill="#17212F">yarınki sunum için…</text></g>'+
+   '<rect x="326" y="140" width="20" height="30" rx="3" fill="#B0674A"/><path d="M336 140Q324 120 330 104M336 140Q340 114 346 100M336 140Q352 124 352 112" stroke="#4E8F5B" stroke-width="5" fill="none" stroke-linecap="round"/>',
+   me:{x:76,dir:"right",pose:"open",mood:"worried"}, p:{x:284,dir:"left",pose:"crossed",mood:"upset",bad:"angry",good:"calm"},
+   alt:"Eşinin masadaki telefonuna iş arkadaşından bir mesaj düştü; sen dikkatle bakıyorsun." },
+
+ { loc:"Giriş holü", time:"18:30, yağmur", wall:"#C9D6E6", floor:"#8DA2BA", tint:"rgba(30,40,60,.18)",
+   props:
+   '<rect x="272" y="26" width="64" height="144" fill="#4F6785"/><rect x="278" y="32" width="52" height="138" fill="#8DA6C4"/>'+
+   '<g class="rain" stroke="#E6F1FF" stroke-width="1.5" stroke-linecap="round" opacity=".85"><path d="M284 40v10M298 62v10M312 44v10M322 80v10M290 92v10M306 110v10"/></g>'+
+   '<rect x="28" y="40" width="4" height="130" fill="#6B7A90"/><path d="M14 54H46" stroke="#6B7A90" stroke-width="4"/><path d="M18 58Q16 94 24 114H40Q46 94 44 58Z" fill="#C24F6B" opacity=".9"/>'+
+   '<path d="M264 170L268 128" stroke="#2A3345" stroke-width="3"/><path d="M252 134Q268 108 284 132Z" fill="#E3A72F"/>'+
+   '<ellipse cx="226" cy="190" rx="32" ry="5" fill="#6EA3D6" opacity=".35"/>',
+   me:{x:96,dir:"right",pose:"open",mood:"worried"}, p:{x:224,dir:"left",pose:"tears",mood:"sad",bad:"sad",good:"calm"},
+   alt:"Giriş holü: eşin yağmurdan ıslanmış, gözleri dolu halde işten döndü." },
+
+ { loc:"Salon", time:"Pazar sabahı", wall:"#D9E3EE", floor:"#AFC0D2", tint:"",
+   props:
+   '<rect x="24" y="20" width="168" height="94" fill="url(#sky2)"/>'+
+   '<g fill="#7C93B3"><rect x="34" y="70" width="14" height="44"/><rect x="50" y="56" width="16" height="58"/><rect x="68" y="74" width="12" height="40"/></g>'+
+   '<g fill="#5F7A9E"><rect x="140" y="64" width="14" height="50"/><rect x="156" y="50" width="16" height="64"/><rect x="174" y="72" width="12" height="42"/></g>'+
+   '<path class="route" d="M80 60Q110 28 140 56" fill="none" stroke="#C24F6B" stroke-width="2" stroke-dasharray="4 4"/><circle cx="80" cy="60" r="4" fill="#C24F6B"/><circle cx="140" cy="56" r="4" fill="#C24F6B"/>'+
+   '<path d="M24 20H192V114H24Z M108 20V114" fill="none" stroke="#fff" stroke-width="4"/>'+
+   '<rect x="224" y="124" width="96" height="7" rx="2" fill="#7A5C44"/><rect x="232" y="131" width="6" height="39" fill="#6A4E3A"/><rect x="306" y="131" width="6" height="39" fill="#6A4E3A"/>'+
+   '<rect x="250" y="116" width="48" height="8" rx="2" fill="#3C4A5E"/><rect x="254" y="88" width="40" height="29" rx="3" fill="#243049"/><rect x="262" y="96" width="24" height="15" rx="1" fill="#fff"/><path d="M262 96L274 105L286 96" fill="none" stroke="#C24F6B" stroke-width="1.6"/>'+
+   '<rect x="328" y="132" width="26" height="38" rx="4" fill="#B5546B"/><rect x="336" y="124" width="10" height="8" rx="2" fill="none" stroke="#7B2F44" stroke-width="2"/>',
+   me:{x:112,dir:"right",pose:"stand",mood:"worried"}, p:{x:186,dir:"right",pose:"point",mood:"worried",bad:"sad",good:"calm"},
+   alt:"İkiniz laptopun başındasınız; ekranda iş teklifi e-postası, pencerede iki şehir." }
+];
+
+var PROVA =
+ { loc:"Prova sahnesi", time:"", wall:"#D6E4EE", floor:"#AEC1D2", tint:"",
+   props:
+   '<path d="M14 18Q180 52 346 18" fill="none" stroke="#fff" stroke-width="2"/><path d="M60 31l4-5 4 5-4 5z" fill="#E0556F"/><path d="M120 40l4-5 4 5-4 5z" fill="#E3A72F"/><path d="M180 42l4-5 4 5-4 5z" fill="#2F9E9F"/><path d="M240 40l4-5 4 5-4 5z" fill="#E0556F"/><path d="M300 31l4-5 4 5-4 5z" fill="#E3A72F"/>'+
+   '<rect x="130" y="56" width="100" height="62" fill="url(#sky)"/><path d="M130 56H230V118H130Z M180 56V118" fill="none" stroke="#fff" stroke-width="4"/>'+
+   '<path d="M118 52Q130 86 122 120H146Q140 86 146 52Z" fill="#C24F6B" opacity=".78"/><path d="M242 52Q230 86 238 120H214Q220 86 214 52Z" fill="#C24F6B" opacity=".78"/>',
+   me:{x:140,dir:"right",pose:"stand",mood:"calm"}, p:{x:222,dir:"left",pose:"stand",mood:"happy"},
+   alt:"İki kişi karşılıklı duruyor." };
+
+/* ---------- Kadın oyuncu için senaryolar ---------- */
+var SCEN_F = [
+{
+  tag:"Para", title:"Arkadaşa verilen borç",
+  setup:"Bankadan gelen bildirimle, ortak birikim hesabından 40.000 TL'nin eşinin arkadaşına gönderildiğini öğrendin. Eşin akşam eve geldi.",
+  msg:"Bildirimi görmüşsündür. Çok acil bir durumdaydı, sana sonra anlatacaktım.",
+  resp:[
+    {t:"Bu para ikimizin! Nasıl bana sormadan 40.000 TL verirsin? Hep böyle yapıyorsun, kararları tek başına alıyorsun!", l:0, reply:"Senin de kendi harcamaların var, her şeyi büyütüyorsun.", why:"'Hep' dili ve suçlama savunma getirir. Konu paradan karşılıklı suçlamaya kayar."},
+    {t:"Arkadaşının zor durumda olduğunu anlıyorum, verdin bir kere, geri istemeyelim. Peki, bu seferlik tamam ama bir daha böyle bir şey olmasın.", l:1, reply:"Tamam. (Ama 'olmasın' derken neyi kastediyorsun?)", why:"Sınır koyuyorsun ama net değil. Hangi tutardan sonra, nasıl haber verileceği belli değil."},
+    {t:"Yardım etmek istemene saygı duyuyorum ama kararın dışında kaldım. 10.000 TL üstü için birbirimize haber verelim, ben de uyarım.", l:2, reply:"Haklısın, önce sana sormalıydım. 10.000 TL kuralı iyi olur.", why:"Niyeti kabul ediyor, duyguyu adlandırıyor ve karşılıklı net bir kural öneriyorsun."}
+  ],
+  best:"Duyguyu söyle, tutar sınırı koy ve kuralı kendine de uygula.",
+  reflect:"Kendine sor: Ortak parayla ilgili hangi kararları birlikte, hangilerini ayrı vereceğimizi hiç konuştuk mu?"
+},
+{
+  tag:"Aile", title:"Eşinin annesi",
+  setup:"Eşinin annesi yemekte 'Evde pek sofra kurulmuyor galiba' dedi. Misafir gidince sen konuyu açtın.",
+  msg:"Annem seni kırmak istemedi ki. Her şeyi gereğinden fazla büyütüyorsun.",
+  resp:[
+    {t:"Senin annen hep böyle! Her gelişinde bir laf sokuyor ve sen hiçbir şey demiyorsun. Ben bunu ne zamana kadar çekeceğim?", l:0, reply:"Annemi bu kadar aşağılamana gerek yok.", why:"Aileyi hedef almak, eşi seninle annesi arasında seçim yapmaya zorlar."},
+    {t:"Tamam, belki haklısın, ben fazla takıldım. Boş ver, unut gitsin, bir şey demedim say. Tartışmak istemiyorum.", l:1, reply:"Bak, böyle yapınca daha kötü hissediyorum.", why:"Kırgınlığı yutmak sorunu çözmez, birikmesine yol açar."},
+    {t:"Niyetini tartışmıyorum ama o cümle beni küçük düşürdü. Böyle anlarda yanımda olman önemli. Annenle nasıl konuşursun, düşünelim mi?", l:2, reply:"Haklısın, sessiz kalmamalıydım. Ona kırıcı olmadan söylerim.", why:"Niyet ile etkiyi ayırıyor, ihtiyacını söylüyor ve çözümü birlikte arıyorsun."}
+  ],
+  best:"Niyetle etkiyi ayır, ne istediğini söyle, çözümü birlikte ara.",
+  reflect:"Kendine sor: Eşimin ailesiyle yaşadığım zorlukları onu suçlamadan nasıl anlatabilirim?"
+},
+{
+  tag:"Ev yaşamı", title:"Akşam yemeği",
+  setup:"Yoğun bir günün ardından saat 19:45'te eve geldin. Eşin erken gelmiş ve iki saattir telefonda sosyal medyaya bakıyor. Mutfak dağınık.",
+  msg:"Geldin mi? Acıktım, akşama ne var?",
+  resp:[
+    {t:"Ellerin mi kırık? İki saattir evdesin ve mutfağa bir kez bile girmemişsin. Ben de çalışıyorum, her akşam yemeği ben mi yapacağım?", l:0, reply:"Ben de yeni gelmiş değil miyim? Hemen saldırma.", why:"Sorgulayıcı ve aşağılayıcı ton karşılık getirir."},
+    {t:"Ben de çok yorgunum ama neyse, uzatmayalım. Dolapta dünden kalan yemek var, ben şimdi bir şeyler ısıtırım.", l:1, reply:"Tamam, sağ ol.", why:"Çatışma çıkmadı ama düzen de değişmedi. Aynı akşam tekrar yaşanır."},
+    {t:"Ben de çok yorgunum. Bu akşam sen yemeği hazırla, ben sofrayı ve bulaşığı alayım. Hafta sonu da bir iş çizelgesi yapalım mı?", l:2, reply:"Olur, bugün ben yaparım. Çizelge de iyi fikir.", why:"Durumu, ihtiyacı ve somut paylaşımı birlikte söylüyorsun. Çözüm tekrarlanabilir."}
+  ],
+  best:"Hemen bir paylaşım öner, sonra kalıcı bir düzen kur.",
+  reflect:"Kendine sor: Evde hangi işin kime ait olduğunu hiç açıkça konuştuk mu, yoksa hep varsaydık mı?"
+},
+{
+  tag:"Plan", title:"Son dakika iptali",
+  setup:"Cumartesi akşamı ailenizle yemeğe gitmeniz konuşulmuştu. Tam çıkarken eşin 'arkadaşlar son dakika buluşma ayarladı' diyerek montunu giydi.",
+  msg:"Arkadaşlarla aylardır görüşemedik, aile yemeğini başka güne alırız, olur mu?",
+  resp:[
+    {t:"Git git, zaten senin için hep arkadaşların birinci planda. Ailem bekliyor ama sen yine onları seçiyorsun, çok belli!", l:0, reply:"Abartıyorsun, bir akşam için bu kadar mı?", why:"İtham ve alay içeren tepki konuyu 'arkadaşlar mı, aile mi' tartışmasına çevirir."},
+    {t:"Tamam, madem bu buluşma bu kadar önemli, gidebilirsin. Ben aileme bir bahane bulurum, yemeği başka bir güne alırız.", l:1, reply:"Süper, sağ ol! (Kapı kapanır.)", why:"Kabul gibi duruyor ama kırgınlık içeride kalıyor. Eşin bunu fark etmeden gidiyor."},
+    {t:"Arkadaşlarına gitmene karşı değilim ama bu yemek önemliydi ve son anda söyledin. Yemeği yarına alalım, plan değişikliğini önceden konuşalım.", l:2, reply:"Haklısın, önceden söylemeliydim. Yarın yemeği ben ayarlarım.", why:"Eşinin ihtiyacını kabul ediyor, kendininkini söylüyor ve bir telafi ile yeni bir kural öneriyorsun."}
+  ],
+  best:"İhtiyaçları karşılıklı kabul et, telafi planı yap, değişiklik için kural koy.",
+  reflect:"Kendine sor: Planlar değişirken birbirimize ne kadar önceden haber vermeyi bekliyorum?"
+},
+{
+  tag:"Saygı", title:"Herkesin önünde şaka",
+  setup:"Arkadaş yemeğinde eşin, planları hep son dakikaya bırakmanla ilgili herkesin önünde bir şaka yaptı. Eve dönünce kırgın ve sessizsin.",
+  msg:"Şaka yaptım. Mizah anlayışın yok mu? Herkes güldü.",
+  resp:[
+    {t:"Hiç mi düşünmezsin? Herkesin önünde beni rezil ettin! Bir daha seninle hiçbir arkadaş yemeğine gelmem, kendi şakana sen gül.", l:0, reply:"Abartma, kimse öyle düşünmedi.", why:"Abartı ve genelleme, hissedilen şeyin küçümsenmesine yol açar."},
+    {t:"Peki, belki ben fazla alındım, geçelim. Herkes güldüyse demek ki o kadar da kötü değildi, uzatmayalım.", l:1, reply:"(Konu kapanır.)", why:"Gerilim bitiyor ama sınırın duyulmadığını gösteriyor. Bir sonraki şakada tekrar eder."},
+    {t:"Şaka olduğunu biliyorum ama herkesin önünde incindim. Beni güldürmek istersen bunu özelde ya da benimle birlikte yap lütfen.", l:2, reply:"Öyle algılanacağını düşünmemiştim. Haklısın, dikkat ederim.", why:"Niyeti kabul ediyor, etkiyi söylüyor ve net bir istekte bulunuyorsun."}
+  ],
+  best:"Niyeti kabul et, etkiyi söyle, net bir istekte bulun.",
+  reflect:"Kendine sor: Hangi şakalar bana iyi gelmez ve bunu eşime hiç söyledim mi?"
+},
+{
+  tag:"Güven", title:"Eski sevgiliden mesaj",
+  setup:"Eşinin telefonu masada duruyor. Ekranda eski sevgilisinden gelen bir mesaj bildirimi belirdi. Eşin senin baktığını fark etti.",
+  msg:"Evet, eski sevgilim yazmış. Ne var bunda? Cevap bile vermedim.",
+  resp:[
+    {t:"Ona cevap verme demiştim! Telefonunu ver bakayım, başka neler yazışmışsınız göreyim. Saklayacak bir şeyin yoksa göster.", l:0, reply:"Beni kontrol mü ediyorsun? Güvenmiyor musun?", why:"Kontrol ve talep, güven sorununu büyütür."},
+    {t:"Peki, cevap vermediysen sorun yok. Umarım doğru söylüyorsundur, çünkü bu konuda sana güvenmek istiyorum.", l:1, reply:"Tabii ki doğru söylüyorum. (Sesi kırgın.)", why:"Şüphe belirtiyorsun ama ihtiyacını söylemiyorsun. Konu çözülmeden kalıyor."},
+    {t:"Cevap vermemen iyi geldi. Beni rahatsız eden, eski bir ilişkiyle yazışma ihtimali. Böyle mesaj gelirse ikimiz de birbirimize söyleyelim.", l:2, reply:"Bana yazmasına ben de şaşırdım. Söylerim, söz.", why:"Güvenceyi kabul ediyor, ihtiyacını söylüyor ve karşılıklı bir kural öneriyorsun."}
+  ],
+  best:"Olumlu olanı kabul et, rahatsızlığı adlandır, karşılıklı şeffaflık öner.",
+  reflect:"Kendine sor: İlişkide şeffaflıktan ne anlıyorum ve eşim de aynı şeyi mi anlıyor?"
+},
+{
+  tag:"Gelecek", title:"Çocuk konuşması",
+  setup:"Pazar akşamı yemekte eşin, yakın zamanda çocuk sahibi olmayı konuşmak istedi. Sen kariyerinde önemli bir döneme giriyorsun.",
+  msg:"Çocuk konusunu artık konuşmamız gerek. Sen ne zaman hazır olacaksın?",
+  resp:[
+    {t:"Daha çok erken, bu konuyu şimdi açmanın sırası değil. Kariyerimde çok önemli bir dönemdeyim, acele etme lütfen, zamanı gelince konuşuruz.", l:0, reply:"Hep sonra diyorsun, ben de sonsuza kadar bekleyemem.", why:"Konuyu geçiştirmek eşin kaygısını büyütür."},
+    {t:"Ben de istiyorum ama şu an değil. Bir iki yıl içinde olabilir bence, o zamana işler de biraz oturur. Olur mu?", l:1, reply:"Bir iki yıl... Emin değilim ama tamam.", why:"Belirsiz bir tarih. Kimin ne yapacağı konuşulmadığı için kaygı geri döner."},
+    {t:"Konuşmaya hazırım. Önce ne istediğimizi, işleri ve ev yükünü nasıl bölüşeceğimizi konuşalım, sonra bir zaman aralığı belirleyelim.", l:2, reply:"İyi olur. İş bölümü netleşince daha rahat edeceğim.", why:"Konuşmayı reddetmiyor, parçalara ayırıyor ve ortak bir plana bağlıyorsun."}
+  ],
+  best:"Konuşmayı kabul et, konuları parçala, ortak bir aralık belirle.",
+  reflect:"Kendine sor: Çocuk konusunda ben ne istiyorum ve bunu eşime hiç net söyledim mi?"
+},
+{
+  tag:"Ortak karar", title:"Şehir değiştirme teklifi",
+  setup:"Başka bir şehirden sana çok iyi bir iş teklifi geldi. Eşinin işi ve sosyal çevresi bulunduğunuz şehirde.",
+  msg:"Tebrikler, gurur duydum. Ama taşınmayı hiç düşünmemiştim. Ne yapacağız?",
+  resp:[
+    {t:"Böyle bir fırsat bir daha gelmez, kaçırmayacağım. Sen de gelirsin, orada da iş bulursun, yeni arkadaşlar edinirsin.", l:0, reply:"Yani benim işim ve hayatım senin için önemsiz.", why:"Tek yönlü karar ve eşin hedeflerini yok sayma."},
+    {t:"Merak etme, teklifi reddederim. Senin hayatını alt üst etmek istemem, zaten seni bırakıp gitmeyi de hiç istemem.", l:1, reply:"Emin misin? Sonra bana kızarsın.", why:"Fedakârlık gibi görünür ama konuşulmayan beklenti ileride kırgınlığa dönebilir."},
+    {t:"Teşekkür ederim, büyük fırsat. Hedeflerimizi yazıp taşınma, uzak mesafe ve süreli denemeyi karşılaştıralım; bir haftada karar verelim.", l:2, reply:"Güzel plan. Önce yazalım, sonra konuşalım.", why:"Duyguyu paylaşıyor, iki tarafın hedeflerini masaya koyuyor ve karar için zaman veriyorsun."}
+  ],
+  best:"İki tarafın hedeflerini yazın, seçenekleri çıkarın, karar için bir tarih koyun.",
+  reflect:"Kendine sor: Kariyer ve ilişki çatıştığında ne kadar esneyebilirim, sınırım nerede?"
+}
+];
+
+function ov(base, o){ var r={}, k; for(k in base) r[k]=base[k]; for(k in o) r[k]=o[k]; return r; }
+
+var SCENES_F = [
+ { loc:"Çalışma köşesi", time:"20:15", wall:"#DCE6E1", floor:"#AFC2B8", tint:"rgba(20,30,50,.12)",
+   props:
+   '<rect x="22" y="24" width="72" height="62" fill="url(#sky2)"/><path d="M22 24H94V86H22Z M58 24V86" fill="none" stroke="#fff" stroke-width="4"/>'+
+   '<rect x="248" y="52" width="92" height="5" fill="#8C6E52"/><rect x="256" y="36" width="8" height="16" fill="#2F6F8F"/><rect x="266" y="32" width="8" height="20" fill="#C24F6B"/><rect x="276" y="38" width="8" height="14" fill="#E3A72F"/><rect x="306" y="42" width="22" height="10" rx="2" fill="#7DB7C9"/>'+
+   '<rect x="120" y="118" width="130" height="8" rx="2" fill="#7A5C44"/><rect x="130" y="126" width="6" height="44" fill="#6A4E3A"/><rect x="234" y="126" width="6" height="44" fill="#6A4E3A"/>'+
+   '<circle class="glow" cx="180" cy="104" r="46" fill="#CFE8FF" opacity=".2"/>'+
+   '<rect x="152" y="96" width="56" height="22" rx="3" fill="#243049"/><rect x="156" y="99" width="48" height="16" rx="1.5" fill="#fff"/><rect x="160" y="103" width="40" height="8" rx="2" fill="#C24F6B"/><path d="M164 107H182" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/><rect x="146" y="118" width="68" height="3" rx="1.5" fill="#3C4A5E"/>'+
+   '<rect x="218" y="108" width="22" height="10" fill="#fff"/><path d="M221 112H236M221 115H232" stroke="#9AA6B8" stroke-width="1.3"/>'+
+   '<rect x="326" y="140" width="20" height="30" rx="3" fill="#B0674A"/><path d="M336 140Q324 120 330 104M336 140Q340 114 346 100M336 140Q352 124 352 112" stroke="#4E8F5B" stroke-width="5" fill="none" stroke-linecap="round"/>',
+   me:{x:78,dir:"right",pose:"stand",mood:"worried"}, p:{x:292,dir:"left",pose:"open",mood:"worried",bad:"angry",good:"calm"},
+   alt:"Çalışma köşesi: bilgisayar ekranında banka bildirimi var, eşin elini açmış açıklama yapıyor." },
+
+ ov(SCENES_M[1], { p:{x:188,dir:"left",pose:"crossed",mood:"upset",bad:"angry",good:"calm"},
+   alt:"Mutfak: eşinin annesi kapıdan çıkıyor, eşin kollarını kavuşturmuş sana bakıyor." }),
+
+ ov(SCENES_M[2], { time:"19:45", tint:"rgba(20,30,70,.16)",
+   me:{x:226,dir:"left",pose:"crossed",mood:"upset"}, p:{x:78,dir:"right",pose:"phone",mood:"neutral",bad:"angry",good:"calm"},
+   alt:"Akşam 19:45: eşin koltukta telefonda sosyal medyaya bakıyor, sen yorgun ve kollarını kavuşturmuş mutfağa bakıyorsun." }),
+
+ ov(SCENES_M[6], { me:{x:96,dir:"right",pose:"crossed",mood:"upset"}, p:{x:224,dir:"left",pose:"open",mood:"neutral",bad:"angry",good:"calm"},
+   alt:"Giriş holü: eşin montunu giymiş kapıya yöneliyor, sen kollarını kavuşturmuş duruyorsun." }),
+
+ ov(SCENES_M[0], { time:"23:00", tint:"rgba(20,30,70,.24)",
+   props: SCENES_M[0].props.replace('fill="url(#sky)"','fill="#33415C"'),
+   me:{x:70,dir:"right",pose:"crossed",mood:"upset"}, p:{x:290,dir:"left",pose:"open",mood:"happy",bad:"angry",good:"calm"},
+   alt:"Arkadaş yemeğinden dönüşte salon: eşin gülüyor, sen kırgın duruyorsun." }),
+
+ ov(SCENES_M[5], {
+   props: SCENES_M[5].props.replace("Emre","Ceren").replace("yarınki sunum için…","selam, nasılsın?").replace(">E</text>",">C</text>"),
+   me:{x:76,dir:"right",pose:"crossed",mood:"upset"}, p:{x:284,dir:"left",pose:"open",mood:"worried",bad:"angry",good:"calm"},
+   alt:"Masadaki telefonda eski sevgiliden bir mesaj bildirimi var; eşin açıklama yapıyor." }),
+
+ ov(SCENES_M[3], { time:"Pazar akşamı",
+   me:{x:58,dir:"right",pose:"open",mood:"worried"}, p:{x:302,dir:"left",pose:"stand",mood:"neutral",bad:"sad",good:"happy"},
+   alt:"Mum ışığında yemek masası: eşin çocuk konusunu açıyor, sen düşünceli dinliyorsun." }),
+
+ ov(SCENES_M[7], {
+   me:{x:112,dir:"right",pose:"stand",mood:"happy"}, p:{x:186,dir:"right",pose:"open",mood:"worried",bad:"sad",good:"calm"},
+   alt:"İkiniz laptopun başındasınız; ekranda iş teklifi e-postası, pencerede iki şehir." })
+];
+
+/* ---------- Seviye 2 ve 3 için dekorlar ---------- */
+function bgOf(sc){ return {loc:sc.loc, wall:sc.wall, floor:sc.floor, tint:sc.tint, props:sc.props}; }
+function railing(){ var s=""; for(var x=10;x<360;x+=24) s+='<rect x="'+x+'" y="133" width="3" height="37"/>'; return s; }
+var BG = {
+  salon: bgOf(SCENES_M[0]), mutfak: bgOf(SCENES_M[1]), evgece: bgOf(SCENES_M[2]), masa: bgOf(SCENES_M[3]),
+  yagmur: bgOf(SCENES_M[4]), oturma: bgOf(SCENES_M[5]), hol: bgOf(SCENES_M[6]), plan: bgOf(SCENES_M[7]), calisma: bgOf(SCENES_F[0]),
+  yatak: { loc:"Yatak odası", wall:"#CBD2E6", floor:"#9AA3BE", tint:"rgba(20,25,60,.28)",
+    props:
+    '<rect x="28" y="26" width="64" height="56" fill="#2B3A5E"/><circle cx="74" cy="44" r="9" fill="#F4E7B5"/><g fill="#fff" opacity=".8"><circle cx="40" cy="36" r="1"/><circle cx="52" cy="62" r="1"/><circle cx="84" cy="68" r="1"/></g><path d="M28 26H92V82H28Z M60 26V82" fill="none" stroke="#E9EFF7" stroke-width="4"/>'+
+    '<rect x="118" y="94" width="124" height="40" rx="10" fill="#6E5A8E"/><rect x="112" y="124" width="136" height="30" rx="6" fill="#ECE8F4"/><rect x="112" y="146" width="136" height="24" rx="4" fill="#9C8FBF"/>'+
+    '<rect x="124" y="114" width="40" height="16" rx="7" fill="#fff"/><rect x="196" y="114" width="40" height="16" rx="7" fill="#fff"/><path d="M112 134H248V154H112Z" fill="#8E7BB8"/>'+
+    '<rect x="292" y="134" width="36" height="36" rx="3" fill="#7A5C44"/><circle class="glow" cx="310" cy="112" r="36" fill="#FFE2A0" opacity=".25"/><rect x="308" y="114" width="4" height="20" fill="#8A93A6"/><path d="M300 114H320L316 100H304Z" fill="#F4D08A"/>' },
+  park: { loc:"Park", wall:"#CFE6F2", floor:"#9CC48E", tint:"",
+    props:
+    '<circle cx="300" cy="34" r="16" fill="#FFE08A"/><g fill="#fff" opacity=".9"><ellipse cx="70" cy="34" rx="22" ry="8"/><ellipse cx="88" cy="30" rx="14" ry="8"/><ellipse cx="200" cy="44" rx="18" ry="6"/></g>'+
+    '<rect x="0" y="140" width="360" height="30" fill="#B5D6A6"/>'+
+    '<rect x="36" y="96" width="8" height="74" fill="#7A5C44"/><circle cx="40" cy="86" r="28" fill="#5E9E66"/><circle cx="24" cy="100" r="18" fill="#6FAE73"/><circle cx="58" cy="100" r="18" fill="#6FAE73"/>'+
+    '<rect x="318" y="104" width="7" height="66" fill="#7A5C44"/><circle cx="322" cy="94" r="24" fill="#5E9E66"/><circle cx="338" cy="106" r="14" fill="#6FAE73"/>'+
+    '<rect x="140" y="132" width="80" height="6" rx="2" fill="#8C6E52"/><rect x="140" y="120" width="80" height="5" rx="2" fill="#8C6E52"/><rect x="146" y="138" width="5" height="22" fill="#4A4F5C"/><rect x="209" y="138" width="5" height="22" fill="#4A4F5C"/>'+
+    '<g fill="#E0556F"><circle cx="96" cy="166" r="3"/><circle cx="104" cy="168" r="3"/></g><g fill="#F4D08A"><circle cx="250" cy="167" r="3"/><circle cx="262" cy="165" r="3"/></g>' },
+  kafe: { loc:"Kafe", wall:"#EADFD3", floor:"#B89C84", tint:"",
+    props:
+    '<rect x="20" y="22" width="120" height="78" fill="url(#sky2)"/><path d="M20 22H140V100H20Z M80 22V100" fill="none" stroke="#5A4636" stroke-width="5"/><path d="M14 20H146" stroke="#C24F6B" stroke-width="10"/>'+
+    '<path d="M210 0V30M260 0V24M310 0V34" stroke="#3C3430" stroke-width="1.5"/><path d="M200 30H220L216 22H204Z" fill="#E3A72F"/><path d="M250 24H270L266 16H254Z" fill="#E3A72F"/><path d="M300 34H320L316 26H304Z" fill="#E3A72F"/><circle class="glow" cx="260" cy="40" r="40" fill="#FFE2A0" opacity=".2"/>'+
+    '<rect x="200" y="56" width="120" height="44" rx="3" fill="#3C3430"/><g fill="#F3EDE4" font-size="8"><text x="212" y="72">Türk kahvesi</text><text x="212" y="84">Çay</text><text x="212" y="96">Kurabiye</text></g>'+
+    '<ellipse cx="180" cy="124" rx="40" ry="6" fill="#7A5C44"/><rect x="177" y="124" width="6" height="40" fill="#5A4636"/><ellipse cx="180" cy="166" rx="16" ry="3" fill="#5A4636"/>'+
+    '<rect x="164" y="112" width="10" height="10" rx="2" fill="#fff"/><rect x="188" y="112" width="10" height="10" rx="2" fill="#fff"/><path d="M168 108Q166 102 170 98M192 108Q190 102 194 98" stroke="#fff" fill="none" opacity=".7"/>' },
+  balkon: { loc:"Balkon", wall:"#3E4A6B", floor:"#6B6F80", tint:"rgba(10,15,40,.12)",
+    props:
+    '<circle cx="300" cy="28" r="10" fill="#F4E7B5"/>'+
+    '<g fill="#2A3352"><rect x="0" y="80" width="40" height="90"/><rect x="44" y="60" width="30" height="110"/><rect x="78" y="90" width="44" height="80"/><rect x="128" y="50" width="26" height="120"/><rect x="160" y="84" width="40" height="86"/><rect x="206" y="66" width="34" height="104"/><rect x="246" y="96" width="50" height="74"/><rect x="300" y="58" width="30" height="112"/><rect x="334" y="88" width="26" height="82"/></g>'+
+    '<g fill="#FFD98A" opacity=".85"><rect x="50" y="70" width="4" height="5"/><rect x="62" y="90" width="4" height="5"/><rect x="134" y="62" width="4" height="5"/><rect x="144" y="84" width="4" height="5"/><rect x="214" y="78" width="4" height="5"/><rect x="226" y="100" width="4" height="5"/><rect x="306" y="70" width="4" height="5"/><rect x="316" y="96" width="4" height="5"/><rect x="88" y="100" width="4" height="5"/><rect x="256" y="106" width="4" height="5"/></g>'+
+    '<path d="M0 20Q90 48 180 20Q270 48 360 20" fill="none" stroke="#1E2438" stroke-width="1"/><g fill="#FFE08A"><circle cx="30" cy="28" r="2.5"/><circle cx="70" cy="34" r="2.5"/><circle cx="110" cy="33" r="2.5"/><circle cx="150" cy="26" r="2.5"/><circle cx="210" cy="28" r="2.5"/><circle cx="250" cy="34" r="2.5"/><circle cx="290" cy="33" r="2.5"/><circle cx="330" cy="26" r="2.5"/></g>'+
+    '<rect x="0" y="128" width="360" height="5" fill="#C9CDD6"/><g fill="#C9CDD6">'+railing()+'</g>'+
+    '<rect x="16" y="146" width="20" height="24" rx="3" fill="#B0674A"/><path d="M26 146Q16 128 22 116M26 146Q30 124 36 114" stroke="#4E8F5B" stroke-width="4" fill="none" stroke-linecap="round"/>' },
+  hastane: { loc:"Hastane", wall:"#E3EBEE", floor:"#B8C6CC", tint:"",
+    props:
+    '<rect x="120" y="0" width="40" height="5" fill="#fff"/><rect x="240" y="0" width="40" height="5" fill="#fff"/>'+
+    '<rect x="0" y="96" width="360" height="6" fill="#9FC3CF"/>'+
+    '<rect x="24" y="30" width="58" height="140" fill="#C9D9DE"/><rect x="30" y="36" width="46" height="40" fill="#E9F4F7"/><circle cx="72" cy="104" r="2.5" fill="#6B7A90"/>'+
+    '<rect x="136" y="24" width="88" height="20" rx="3" fill="#2F6F8F"/><text x="180" y="38" text-anchor="middle" font-size="9.5" fill="#fff" font-weight="700">BEKLEME ALANI</text>'+
+    '<g fill="#5C8FA3"><rect x="236" y="130" width="22" height="6" rx="2"/><rect x="236" y="110" width="4" height="22"/><rect x="262" y="130" width="22" height="6" rx="2"/><rect x="262" y="110" width="4" height="22"/><rect x="288" y="130" width="22" height="6" rx="2"/><rect x="288" y="110" width="4" height="22"/></g>'+
+    '<rect x="234" y="136" width="80" height="4" fill="#3E5560"/><rect x="240" y="140" width="4" height="30" fill="#3E5560"/><rect x="304" y="140" width="4" height="30" fill="#3E5560"/>'+
+    '<rect x="322" y="120" width="22" height="50" rx="3" fill="#D5E1E5"/><rect x="326" y="128" width="14" height="10" fill="#7DB7C9"/>' },
+  dugun: { loc:"Düğün bahçesi", wall:"#DCEBF5", floor:"#A8CFA0", tint:"",
+    props:
+    '<g fill="#fff" opacity=".9"><ellipse cx="60" cy="30" rx="22" ry="8"/><ellipse cx="300" cy="40" rx="20" ry="7"/></g>'+
+    '<g fill="#fff" stroke="#D8DEE6"><rect x="16" y="140" width="22" height="6" rx="2"/><rect x="16" y="122" width="4" height="22"/><rect x="46" y="140" width="22" height="6" rx="2"/><rect x="46" y="122" width="4" height="22"/>'+
+    '<rect x="292" y="140" width="22" height="6" rx="2"/><rect x="310" y="122" width="4" height="22"/><rect x="322" y="140" width="22" height="6" rx="2"/><rect x="340" y="122" width="4" height="22"/></g>'+
+    '<path d="M126 170V86Q181 24 236 86V170" fill="none" stroke="#fff" stroke-width="7"/>'+
+    '<g fill="#7FB069"><ellipse cx="128" cy="108" rx="7" ry="4"/><ellipse cx="146" cy="60" rx="7" ry="4"/><ellipse cx="216" cy="60" rx="7" ry="4"/><ellipse cx="234" cy="108" rx="7" ry="4"/></g>'+
+    '<g><circle cx="126" cy="122" r="6" fill="#F28B9B"/><circle cx="128" cy="94" r="6" fill="#fff" stroke="#F0D5DC"/><circle cx="138" cy="70" r="6" fill="#E0556F"/><circle cx="158" cy="52" r="6" fill="#fff" stroke="#F0D5DC"/>'+
+    '<circle cx="181" cy="46" r="7" fill="#F28B9B"/><circle cx="204" cy="52" r="6" fill="#fff" stroke="#F0D5DC"/><circle cx="224" cy="70" r="6" fill="#E0556F"/><circle cx="234" cy="94" r="6" fill="#fff" stroke="#F0D5DC"/><circle cx="236" cy="122" r="6" fill="#F28B9B"/></g>'+
+    '<path d="M160 170H202L232 210H130Z" fill="#fff" opacity=".85"/>' }
+};
+function mk(k, o){
+  var b = BG[k];
+  return { loc:o.loc||b.loc, time:o.time||"", wall:b.wall, floor:b.floor, tint:o.tint!==undefined ? o.tint : (b.tint||""),
+           props:o.props||b.props, me:o.me, p:o.p, alt:o.alt, pWho:o.pWho };
+}
+
+/* ---------- Erkek oyuncu: 2. perde (orta) ve 3. perde (zor) ---------- */
+SCEN_M = SCEN_M.concat([
+{
+  tag:"Plan", title:"Yaz izni nerede?",
+  setup:"Yaz izni yaklaşıyor. Sen aylardır ikiniz için baş başa bir tatil düşlüyorsun. Eşin ise akşam, bilet fiyatlarına bakarken başka bir öneriyle geldi.",
+  msg:"Annemler yazlığa çağırıyor. Bu yıl izni orada geçirsek? Hem masrafsız olur.",
+  resp:[
+    {t:"Yine mi seninkiler? Bütün yıl çalıştım, tatilde de kayınpederin sohbetini dinlemek istemiyorum. Ben baş başa sakin bir yer istiyorum.", l:0, reply:"Ailemden bu kadar mı sıkılıyorsun? Çok kırıcı.", why:"Eşinin ailesini küçümseyen bir dil, konuyu tatilden sadakat sınavına çevirir."},
+    {t:"Masrafsız olması iyi, haklısın. Sen bilirsin, nereye istersen oraya gideriz. Benim için çok fark etmez aslında.", l:1, reply:"Emin misin? Sonra yine surat asma.", why:"Uyumlu görünüyor ama kendi isteğini saklıyorsun. Söylenmeyen beklenti tatil boyunca gerginlik olarak geri döner."},
+    {t:"Masrafsız olması güzel, ailenle vakit de. Ben de baş başa zaman istiyorum. Bir hafta yazlıkta, birkaç gün ikimiz başka yerde olsak?", l:2, reply:"Olur, bence ikisi de güzel olur. Yer seçimini sana bırakıyorum.", why:"Eşinin isteğinin iyi yanlarını görüyor, kendi ihtiyacını açıkça söylüyor ve iki isteği birleştiren somut bir plan öneriyorsun."}
+  ],
+  best:"Karşı tarafın isteğinin değerini gör, kendi ihtiyacını söyle, ikisini birleştiren bir plan öner.",
+  reflect:"Kendine sor: Tatilden beklentim ne: dinlenmek mi, baş başa zaman mı, macera mı? Bunu eşime söyledim mi?"
+},
+{
+  tag:"Mahremiyet", title:"Arkadaşa anlatılan kavga",
+  setup:"Geçen hafta eşinle tartışmıştınız. Sen içini dökmek için olanları arkadaşın Burak'a anlattın. Burak'ın eşi de bunu senin eşine söylemiş.",
+  msg:"Kavgamızı Burak'a anlatmışsın. Aramızdaki şeylerin başkalarında konuşulması beni çok rahatsız ediyor.",
+  resp:[
+    {t:"Ne var bunda? Herkes arkadaşına dert anlatır. Sen de kendi arkadaşlarına her şeyi anlatıyorsundur, eminim. Büyütme bence.", l:0, reply:"Yani suç yine bende mi oldu?", why:"Karşı suçlamayla kendi davranışını aklamaya çalışıyorsun. Eşin duyulmadığını hisseder."},
+    {t:"Haklısın, yanlış yaptım, özür dilerim. Söz veriyorum, bundan sonra aramızdaki hiçbir şeyi kimseye anlatmayacağım.", l:1, reply:"Konu hiç anlatmaman değil ki... (Hâlâ kırgın.)", why:"Özür niyeti iyi ama aşırı ve gerçekçi olmayan bir söz. Hangi konuların özel kalacağı netleşmedi."},
+    {t:"Rahatsız olman çok anlaşılır. Bunalmıştım ama önce seninle konuşmalıydım. Hangi konular aramızda kalsın, birlikte belirleyelim mi?", l:2, reply:"Teşekkür ederim. Kavgalarımız aramızda kalsın, gerisini konuşuruz.", why:"Sorumluluğu alıyor, nedenini bahane etmeden açıklıyor ve ileriye dönük ortak bir sınır öneriyorsun."}
+  ],
+  best:"Sorumluluk al, ihtiyacını söyle, özel kalacak konuları birlikte belirleyin.",
+  reflect:"Kendine sor: Zorlandığımda kime danışırım ve eşim bu kişileri biliyor mu?"
+},
+{
+  tag:"Kişisel alan", title:"Yalnız kalmak isteyen eş",
+  setup:"Hafta sonu için arkadaşlarınızla piknik planlamıştın. Eşin cuma gecesi yatmadan önce planı iptal etmek istediğini söyledi.",
+  msg:"Bu hafta sonu biraz yalnız kalmaya, kitap okumaya ihtiyacım var. Seninle ilgili değil, sadece çok yoruldum.",
+  resp:[
+    {t:"Benimle vakit geçirmek istemiyorsun yani, anladım. Bütün hafta bu pikniği bekledim, herkese de söyledim ama senin için önemli değil demek.", l:0, reply:"Bunu demedim ki. Neden her şeyi kendine alıyorsun?", why:"Eşinin ihtiyacını sana yönelik bir red gibi okuyorsun. Bu, dinlenme isteğini suçluluğa çevirir."},
+    {t:"Tamam, anladım, sorun değil. Sen evde kitabını oku, ben de tek başıma pikniğe giderim o zaman. Akşam dönerim.", l:1, reply:"Olur... (Sesi biraz kırık.)", why:"Esnek ama mesafeli. Eşinin yorgunluğuna ilgi göstermeden kendi planına dönüyorsun."},
+    {t:"Dinlenmeye ihtiyacın varsa cumartesi senin. Ben pikniğe kısa uğrarım, akşam yemeği birlikte olsun mu? Anlatmak istersen buradayım.", l:2, reply:"Çok iyi gelir. Akşam yemeği harika fikir.", why:"Alan tanıyor, bağı koruyacak küçük bir an öneriyor ve ilgini gösteriyorsun."}
+  ],
+  best:"Yalnız kalma isteğini kişisel algılama. Alan tanı, küçük bir bağ anı öner.",
+  reflect:"Kendine sor: Ben yorulduğumda yalnız kalmaya mı, yoksa birlikte olmaya mı ihtiyaç duyarım?"
+},
+{
+  tag:"Para", title:"Söylenmemiş kart borcu",
+  setup:"Ortak bütçe yaparken eşinin kredi kartında 60.000 TL borç olduğunu öğrendin. Daha önce hiç bahsetmemişti.",
+  msg:"Evet, borcum var. Söylemeye utandım, kendim kapatırım sandım.",
+  resp:[
+    {t:"60.000 TL mi? Başka neler saklıyorsun benden? Evliyiz ve ben bunu şimdi öğreniyorum. Sana nasıl güveneceğim şimdi?", l:0, reply:"Bak, işte bu yüzden söyleyemedim.", why:"Utanç içindeki birine suçlamayla yaklaşmak, saklamayı ödüllendirir. Bir dahaki sefere yine saklanır."},
+    {t:"Tamam, utanmana gerek yok, önemli değil. Ben bu ay birikimden öderim, kapanır gider. Sen hiç kafana takma.", l:1, reply:"Ama bu benim sorumluluğum. Kendimi daha kötü hissettim.", why:"Cömert görünse de konuyu kapatıyor. Borcun nasıl oluştuğu ve ortak bütçe konuşulmadan kalıyor."},
+    {t:"Söylemen cesaret istedi, teşekkürler. Sakladığın için biraz kırıldım ama çözeriz. Borcu ve aylık ödemeyi yazıp bütçeye ekleyelim.", l:2, reply:"Rahatladım. Hesap dökümünü hemen açıyorum.", why:"Dürüstlüğü takdir ediyor, kendi duygunu da söylüyor ve konuyu suçlamadan ortak bir plana bağlıyorsun."}
+  ],
+  best:"Açık sözlülüğü ödüllendir, duygunu söyle, rakamları birlikte masaya koy.",
+  reflect:"Kendine sor: Benim eşime söylemekte zorlandığım bir mali durumum var mı?"
+},
+{
+  tag:"Ev yaşamı", title:"Yine yatağın üstünde",
+  setup:"Eşin sabah aceleyle çıkarken ıslak havluyu yine yatağın üstüne bırakmış. Bunu daha önce birkaç kez söylemiştin. Akşam yatak odasında karşılaştınız.",
+  msg:"Bir şey mi oldu? Yüzün asık.",
+  resp:[
+    {t:"Islak havlu yine yatağın üstünde! Kaç kere söyleyeceğim, sen beni hiç dinlemiyorsun zaten, hep aynı şey.", l:0, reply:"Ufacık bir havlu için beni kapıda mı karşılıyorsun?", why:"'Hep' ve 'hiç' ile başlayan bir suçlama eşini savunmaya iter; asıl istek duyulmaz."},
+    {t:"Yok bir şey, boş ver. (Havluyu kendin kaldırırsın ama içinden söylenmeye devam edersin.)", l:1, reply:"Peki... (Bir şey olduğunu anlar ama sormaz.)", why:"Söylemeden kendin halletmek bugünü kurtarır ama alışkanlık değişmez ve kırgınlık birikir."},
+    {t:"Havlu yine yatağın üstündeydi, bu beni yoruyor. Banyoya bir askı taksak ve bir hafta denesek olur mu?", l:2, reply:"Haklısın, fark etmiyorum bile. Askı iyi fikir, deneyelim.", why:"Davranışı suçlamadan söylüyor, duygunu adlandırıyor ve tekrarı önleyecek somut bir düzen öneriyorsun."}
+  ],
+  best:"Küçük şikâyetleri biriktirme; suçlamadan söyle ve tekrarı önleyecek bir düzen öner.",
+  reflect:"Kendine sor: Beni yoran küçük alışkanlıkları eşime suçlamadan nasıl söylüyorum?"
+},
+{
+  tag:"Hayaller", title:"Pastane hayali",
+  setup:"Eşin kahve içerken yıllardır içinde tuttuğu bir fikri anlatmaya başladı. Sabit bir işi ve düzenli maaşı var.",
+  msg:"İşimden ayrılıp küçük bir pastane açmak istiyorum. Sence delilik mi?",
+  resp:[
+    {t:"Açıkçası evet. Bu ekonomide dükkân açmak çok büyük risk. Düzenli maaşını bırakıp hayal peşinden koşmak bence mantıklı değil.", l:0, reply:"Sana sormamın bir anlamı yokmuş.", why:"Hayali ilk cümlede yıkmak, eşinin seninle hayallerini paylaşma isteğini söndürür."},
+    {t:"Harika fikir, bence hiç bekleme! Yarın hemen istifa et, dükkânı da açarız. Ne olursa olsun ben her zaman arkandayım.", l:1, reply:"Gerçekten mi? Ama kira, sermaye... Hiç düşünmedin mi?", why:"Destekleyici ama aceleci. Riskleri birlikte düşünmeyince eşin yükü yine tek başına taşır."},
+    {t:"Delilik değil, anlatırken gözlerin parlıyor. Nasıl bir yer hayal ediyorsun? Sonra maliyeti çıkaralım, önce hafta sonu siparişle dene.", l:2, reply:"Hafta sonu siparişi çok mantıklı! Bu akşam listeyi yapalım.", why:"Önce hayale merakla eşlik ediyor, sonra riski küçültecek gerçekçi bir adım öneriyorsun."}
+  ],
+  best:"Önce hayale merak göster, sonra riski birlikte küçültün.",
+  reflect:"Kendine sor: Benim ertelediğim bir hayalim var mı ve eşim bunu biliyor mu?"
+},
+{
+  tag:"Aile", title:"Bayram kimde?",
+  setup:"Bayram yaklaşıyor. Son iki bayramı da senin ailenle geçirdiniz. Eşin mutfakta kahve yaparken konuyu açtı.",
+  msg:"Bu bayram da yine sizin aileye mi gidiyoruz? Annemler bizi iki yıldır bayramda görmedi.",
+  resp:[
+    {t:"Benim annem yalnız, seninkiler ise kalabalık, bizi pek arayan olmaz. Bu zaten belli bir şey, tartışmaya gerek yok.", l:0, reply:"Yani benim ailemin isteği hiç sayılmıyor.", why:"Kararı tek taraflı olarak doğal kabul ediyorsun. Eşin, ailesinin ikinci planda olduğunu hisseder."},
+    {t:"Haklısın, biraz dengesiz oldu. Tamam, bu bayram sizinkilere gideriz. Ben de annemi arar, bu sefer gelemeyeceğimizi bir şekilde anlatırım.", l:1, reply:"Tamam... ama her bayram aynı pazarlığı mı yapacağız?", why:"Bu bayram için adil bir çözüm ama kalıcı bir kural yok. Gerilim bir sonraki bayramda geri döner."},
+    {t:"Haklısın, dengesiz oldu. Bu bayram sizinkilere gidelim, sonra sırayla paylaşalım. Annem yalnız kalmasın, ilk gün ona da uğrar mıyız?", l:2, reply:"Çok adil. Annene uğramak beni de sevindirir.", why:"Dengesizliği kabul ediyor, bu bayram için çözüm üretiyor ve iki aileyi de gözeten kalıcı bir kural öneriyorsun."}
+  ],
+  best:"Dengesizliği kabul et, bu seferi düzelt, kalıcı ve adil bir kural koy.",
+  reflect:"Kendine sor: Bayramlar ve özel günler için iki ailenin beklentisini nasıl dengeleyeceğiz?"
+},
+{
+  tag:"İlgi", title:"Yemekte telefon",
+  setup:"Akşam yemeğindesiniz. Eşin gün içinde yaşadığı bir şeyi anlatırken sen iş grubundaki mesajlara bakıyorsun.",
+  msg:"Konuşurken telefona bakıyorsun. Beni dinliyor musun, yoksa duvara mı anlatıyorum?",
+  resp:[
+    {t:"Dinliyorum işte, her şeyi duydum! İşle ilgili acil bir şey var, iki mesaja bakmak da mı yasak oldu bu evde artık?", l:0, reply:"Neyse, boş ver, anlatmıyorum.", why:"Savunmaya geçmek, eşinin ilgisizlik hissini doğrular ve konuşma kapanır."},
+    {t:"Pardon, haklısın, iş grubundan acil bir mesaj gelmişti, ona bakıyordum. Tamam, buradayım, sen devam et, dinliyorum.", l:1, reply:"(Kısaca anlatır, hevesi kaçmıştır.)", why:"Özür dilemek iyi ama telefon hâlâ masada. Dikkatinin geri geldiğini gösteren bir şey yok."},
+    {t:"Haklısın, kusura bakma. Telefonu kapatıp kenara koyuyorum. Toplantıda ne olmuştu, en baştan anlatır mısın?", l:2, reply:"Tamam, anlatayım. Gerçekten dinlediğini görmek iyi geldi.", why:"Özür, davranışta gerçek bir değişiklik ve ilgini gösteren somut bir soru."}
+  ],
+  best:"Özür dile, dikkat dağıtanı ortadan kaldır, ilgini bir soruyla göster.",
+  reflect:"Kendine sor: Telefonsuz geçirdiğimiz ortak bir zaman dilimi var mı? Olmalı mı?"
+},
+{
+  tag:"Kıyaslama", title:"Eşinin terfisi",
+  setup:"Aylardır beklediğin terfiyi alamadın. Aynı hafta eşin terfi aldı. Akşam eve geldiğinde heyecanla kutlama planı yapıyor.",
+  msg:"Bu akşam kutlama yemeğine çıkalım mı? Ama sen pek sevinmiş gibi değilsin.",
+  resp:[
+    {t:"Tebrikler. Ama senin müdürün zaten herkese terfi veriyor, biliyorsun. Bizim şirkette terfi almak çok daha zor, orası ayrı bir konu.", l:0, reply:"Yani hak etmediğimi mi söylüyorsun?", why:"Kendi hayal kırıklığını eşinin başarısını küçülterek dışa vuruyorsun. Sevinç anı kırgınlığa döner."},
+    {t:"Yok canım, sevindim tabii, neden sevinmeyeyim? Sadece biraz yorgunum. Hadi hazırlan, güzel bir yere yemeğe gidelim.", l:1, reply:"Emin misin? Yüzün öyle demiyor.", why:"Kutlamayı bozmamaya çalışıyorsun ama duygunu saklıyorsun. Eşin bunu hisseder ve aranıza sessiz bir mesafe girer."},
+    {t:"Senin adına çok seviniyorum. Dürüst olayım, kendi terfim olmadığı için biraz buruğum. Bu akşam seni kutlayalım, gerisi sonra.", l:2, reply:"Dürüst olman çok iyi geldi. Bu akşam kutlayalım, sonra seninkini de konuşuruz.", why:"Eşinin sevincine ortak oluyor, kendi duygunu suçlamadan söylüyor ve iki duyguya da ayrı bir zaman ayırıyorsun."}
+  ],
+  best:"Sevincine ortak ol, kendi duygunu suçlamadan söyle, ikisine de ayrı alan aç.",
+  reflect:"Kendine sor: Eşimin başarısı bana ne hissettiriyor? Kıyaslama ilişkimize nasıl sızıyor?"
+},
+{
+  tag:"Güven", title:"Üç haftalık sır",
+  setup:"Üç hafta önce işten çıkarıldın. Eşini üzmemek için her sabah evden çıkıp kütüphanede iş ilanlarına baktın. Bugün eşin, iş yerini aramış.",
+  msg:"Üç haftadır işe gitmediğini bugün öğrendim. Neden bana söylemedin? Ben senin neyinim?",
+  resp:[
+    {t:"Seni üzmemek için söylemedim, yeni iş bulunca anlatacaktım. Senin iyiliğin için yaptım, bunu anlayışla karşılaman lazım.", l:0, reply:"Beni koruyormuş gibi yapma. Bana güvenmemişsin.", why:"Niyetin iyi olabilir ama 'anlayış göstermelisin' demek, kırılan güveni eşinin sorumluluğuna çeviriyor."},
+    {t:"Haklısın, özür dilerim. Çok utandım ve kimseye söyleyemedim. Ama lütfen şimdi bunu konuşmayalım, bugün zaten yeterince kötü hissediyorum.", l:1, reply:"Ben de kötüyüm. Bunu birlikte konuşmamız lazım.", why:"Özür ve utancını paylaşman değerli ama konuşmayı kapatman, eşini yine dışarıda bırakıyor."},
+    {t:"Haklısın, özür dilerim. Başarısız görünmekten korktum ama bu güvenini sarstı. Bu akşam bütçeye ve başvurularıma birlikte bakalım mı?", l:2, reply:"Utandığını anlıyorum. Ama ben senin yanındayım, birlikte bakalım.", why:"Bahane üretmeden sorumluluk alıyor, altındaki duyguyu açıklıyor, eşinin yaşadığı etkiyi adlandırıyor ve şeffaflığı somutlaştırıyorsun."}
+  ],
+  best:"Bahanesiz özür dile, altındaki duyguyu açıkla, etkisini kabul et, şeffaflığı somut bir adımla göster.",
+  reflect:"Kendine sor: Eşimden bir şey saklamak istediğimde aslında neyden korkuyorum?"
+},
+{
+  tag:"Onarım", title:"Ağzından kaçan söz",
+  setup:"Dün geceki tartışmada öfkeyle 'Tam annene çekmişsin' dedin. Eşin o andan beri sessiz. Sabah göz göze gelmiyorsunuz.",
+  msg:"Dün söylediğin söz hâlâ aklımda. Bunu gerçekten mi düşünüyorsun?",
+  resp:[
+    {t:"Öfkeliydim, ne dediğimi bilmiyordum, o kadar takılma. Hem sen de dün bana az şey söylemedin, onları da unutmadım.", l:0, reply:"Yani özür bile yok.", why:"Öfkeyi bahane etmek ve karşılıklılığa sığınmak, onarım fırsatını kaçırır."},
+    {t:"Özür dilerim, öyle düşünmüyorum, sadece öfkeyle ağzımdan çıktı. Hadi artık unutalım, geride bırakalım bu konuyu.", l:1, reply:"Unutmak o kadar kolay değil.", why:"Özür doğru ama 'unutalım' demek, eşinin hâlâ yaşadığı acıyı hızla kapatmaya çalışmak gibi duyulur."},
+    {t:"Öyle düşünmüyorum, o söz için çok üzgünüm, en hassas yerine vurdum. Anlatmak istersen dinlerim; öfkelenince artık mola isteyeceğim.", l:2, reply:"Bunu söylemen önemliydi. Biraz zaman ver ama içim rahatladı.", why:"Sözün etkisini açıkça adlandırıyor, acıya alan açıyor ve tekrarını önleyecek bir söz veriyorsun."}
+  ],
+  best:"İyi bir onarım: net özür, etkinin adını koymak, dinlemek ve tekrarı önleyecek bir söz.",
+  reflect:"Kendine sor: Öfkelendiğimde hangi sözler ağzımdan kaçıyor ve bunları nasıl durdurabilirim?"
+},
+{
+  tag:"Kavga yönetimi", title:"Sesler yükseliyor",
+  setup:"Gece yarısı başlayan bir tartışma büyüdü. İkiniz de bağırıyorsunuz, kalbin hızlı atıyor ve ne söylediğini artık tartamıyorsun.",
+  msg:"Yine konuyu değiştiriyorsun! Bu konu bitmeden hiçbir yere gitmiyorsun!",
+  resp:[
+    {t:"Tamam, bitirelim o zaman, ben de kaçmıyorum! Ama bil ki asıl sorun sensin, her küçük şeyi böyle büyütüyorsun!", l:0, reply:"Ben mi büyütüyorum? İnanamıyorum sana!", why:"Öfke yükseldiğinde devam etmek, ikinizin de pişman olacağı sözlere kapı açar."},
+    {t:"Ben bu şekilde, bağırarak konuşmuyorum. Sen sakinleşince konuşuruz, ben şimdi biraz dışarı çıkıyorum, beni arama. (Kapıyı kapatıp çıkar.)", l:1, reply:"Yine kaçıyorsun! Hep böyle yapıyorsun!", why:"Ara vermek doğru ama açıklama ve dönüş zamanı olmadan çekip gitmek terk edilmek gibi hissettirir."},
+    {t:"Bu konu benim için de önemli. Ama şu an ikimiz de çok öfkeliyiz ve birbirimizi kırıyoruz. Yirmi dakika ara verip tekrar oturalım, söz.", l:2, reply:"(Derin bir nefes alır.) Tamam, yirmi dakika. Sonra konuşuyoruz.", why:"Konunun önemini kabul ediyor, ara vermenin nedenini açıklıyor ve somut bir dönüş zamanı veriyorsun. Bu kaçmak değil, kavgayı yönetmektir."}
+  ],
+  best:"Öfke yükselince ara ver ama nedenini söyle ve dönüş zamanını belirle.",
+  reflect:"Kendine sor: Kavgada 'artık düşünemiyorum' noktasına geldiğimi nasıl anlarım? Eşimle bir mola işaretimiz var mı?"
+},
+{
+  tag:"Destek", title:"Hastanede bir ay",
+  setup:"Eşinin babası ameliyat oldu ve uzun süre bakıma ihtiyacı olacak. Eşin bir süre başka şehirdeki ailesinin yanında kalmak istiyor. Hastane koridorunda konuşuyorsunuz.",
+  msg:"Babamın yanında kalmam lazım, belki bir ay. Evi, faturaları, her şeyi sana bırakıyorum. Kusura bakma.",
+  resp:[
+    {t:"Bir ay mı? Bu kadar uzun süre ben ne yapacağım peki? Kardeşin de var, bu sefer o kalamaz mı babanın yanında?", l:0, reply:"Babam hasta ve sen kendini düşünüyorsun.", why:"Kendi zorluğun gerçek olabilir ama bu anda öne koymak, eşinin yükünü artırır."},
+    {t:"Tabii, git, babanın yanında ol. Evi, faturaları, her şeyi ben hallederim, sen hiç merak etme. Biz burada iyiyiz.", l:1, reply:"Teşekkürler. (Ama yalnızlığını konuşamadan ayrılır.)", why:"Destekleyici ama tek yönlü. Bir ay boyunca nasıl bağlantıda kalacağınızı ve ihtiyaçlarınızı konuşmadınız."},
+    {t:"Babanın yanında olman çok doğal, ev bende. Her akşam görüntülü konuşalım, hafta sonları ben gelirim. Sen de kendine iyi bak, olur mu?", l:2, reply:"Bunu duymaya çok ihtiyacım vardı. Hafta sonu gelmen beni çok rahatlatır.", why:"Kararı destekliyor, pratik yükü üstleniyor, ayrılık boyunca bağı koruyacak bir düzen kuruyor ve eşinin kendi iyiliğini de gözetiyorsun."}
+  ],
+  best:"Kararı destekle, yükü paylaş, ayrılık boyunca bağı koruyacak bir düzen kurun.",
+  reflect:"Kendine sor: Ailelerimizden biri bakıma ihtiyaç duyarsa nasıl bir düzen kurarız?"
+},
+{
+  tag:"Sınırlar", title:"Gitmeyen misafir",
+  setup:"Eşinin yakın arkadaşı Selda ayrılık sonrası 'birkaç günlüğüne' yanınıza geldi. Üç hafta oldu. Gece yatmadan önce eşin fısıltıyla konuyu açtı.",
+  msg:"Selda biraz daha kalsa olur mu? Şu an gidecek bir yeri yok.",
+  resp:[
+    {t:"Ev otel mi? Üç hafta oldu, yeter artık. Yarın sabah ona açıkça söyle, kendine başka bir yer bulsun, ben buna daha fazla katlanamam.", l:0, reply:"Arkadaşım zor durumda ve sen onu kapı dışarı ediyorsun.", why:"Sınırın haklı olabilir ama sert ve kesin bir dil, eşini arkadaşıyla senin arana sıkıştırır."},
+    {t:"Tabii, zor bir dönemden geçiyor, istediği kadar kalsın. Benim için hiç sorun değil, alışırım ben. (İçinden bunalmış.)", l:1, reply:"Teşekkür ederim, çok iyisin!", why:"Cömert görünüyor ama kendi sınırını hiç söylemiyorsun. Bastırılan rahatsızlık birikir ve daha sonra patlar."},
+    {t:"Yardım etmek istemeni anlıyorum ama üç haftadır evde rahat değilim. Selda'ya bir hafta daha diyelim, ev bulmasına yardım edelim mi?", l:2, reply:"Haklısın, ben de söylemekte zorlanıyordum. Yarın birlikte konuşalım.", why:"Eşinin değerini ve arkadaşının durumunu gözetiyor, kendi ihtiyacını açıkça söylüyor ve süresi belli, destekleyici bir çözüm öneriyorsun."}
+  ],
+  best:"Yardım etme isteğini paylaş, kendi sınırını açıkça söyle, süresi belli bir çözüm öner.",
+  reflect:"Kendine sor: Evimize ve zamanımıza dair sınırlarımız neler? Bunları birlikte mi koyuyoruz?"
+},
+{
+  tag:"Yakınlık", title:"Ev arkadaşı gibiyiz",
+  setup:"Son aylarda ikiniz de çok yoğunsunuz. Akşamlar ekran başında, hafta sonları işlerle geçiyor. Balkonda çay içerken eşin uzun bir sessizliği bozdu.",
+  msg:"Son zamanlarda ev arkadaşı gibiyiz. Bana en son ne zaman sarıldın, hatırlıyor musun?",
+  resp:[
+    {t:"Çok yoğunum, biliyorsun, kafam hep işte. Bu dönem geçsin, işler düzelince her şey eskisi gibi olur, biraz sabret.", l:0, reply:"Hep 'işler düzelince'. Ben şimdi buradayım.", why:"Mazeret doğru olabilir ama ihtiyacı geleceğe ertelemek, eşinin yalnızlık hissini büyütür."},
+    {t:"Haklısın, gerçekten uzun zaman olmuş, kusura bakma. (Kalkıp sarılır.) Bak, işte sarıldım. Tamam mı şimdi?", l:1, reply:"Güzel ama... konuşmak istediğim şey sadece sarılmak değildi.", why:"Anlık bir yakınlık jesti iyi ama altındaki ihtiyaç (birlikte zaman, ilgi) konuşulmadan kalıyor."},
+    {t:"Haklısın, aramıza mesafe girdi, ben de özlüyorum. (Elini tutar.) Sana nasıl hissettiriyor? Haftada bir telefonsuz akşam bizim olsun mu?", l:2, reply:"Özlediğini duymak çok iyi geldi. Perşembe akşamları bizim olsun.", why:"Gözlemi kabul ediyor, kendi duygunu paylaşıyor, eşini dinliyor ve düzenli bir bağ ritüeli öneriyorsun."}
+  ],
+  best:"Mesafeyi kabul et, özlemini söyle, dinle ve düzenli bir 'biz' zamanı kur.",
+  reflect:"Kendine sor: Yoğun dönemlerde ilişkimizi canlı tutacak küçük ritüellerimiz neler?"
+},
+{
+  tag:"Güven", title:"Saklanan kahve",
+  setup:"Geçen hafta eski sevgilin bir iş konusunda yardım istedi, kısa bir kahve içtiniz. Eşine söylemedin. Bugün ortak bir arkadaşınız sizi gördüğünü eşine yazmış.",
+  msg:"Eski sevgilinle kahve içtiğini başkasından duydum. Neden benden sakladın?",
+  resp:[
+    {t:"Sadece bir kahveydi, iş konuşmak içindi, hepsi bu. Asıl sorun, başkalarının hayatını sana taşıyan o dedikoducu arkadaşın.", l:0, reply:"Konu arkadaşım değil, senin saklaman!", why:"Buluşmayı küçümsemek ve konuyu başkasına yöneltmek, asıl kırılmayı (saklamayı) görmezden gelir."},
+    {t:"Haklısın, söylemeliydim, bu benim hatam. Ama gerçekten hiçbir şey olmadı, sadece işle ilgili yarım saat konuştuk ve kalktık. Bana güvenmen lazım.", l:1, reply:"Güvenmek istiyorum ama 'bana güven' demek yetmiyor.", why:"Kabul var ama güveni talep ediyorsun. Kırılan güven talep edilerek değil, şeffaflıkla geri kazanılır."},
+    {t:"Saklamam yanlıştı, başkasından duymak kırıcı olmalı. Ne konuştuğumuzu anlatayım, mesajları da göstereyim. Bundan sonra önce sana söylerim.", l:2, reply:"Anlatman iyi geldi. Biraz zamana ihtiyacım var ama bu konuşma önemliydi.", why:"Saklamayı ve etkisini net biçimde kabul ediyor, nedenini savunmadan açıklıyor, şeffaflık sunuyor ve ileriye dönük bir kural koyuyorsun."}
+  ],
+  best:"Saklamanın etkisini kabul et, nedenini savunmadan açıkla, şeffaflık sun, kural koy.",
+  reflect:"Kendine sor: Eski ilişkilerle iletişim konusunda eşimle ortak bir sınırımız var mı?"
+}
+]);
+
+SCENES_M = SCENES_M.concat([
+  mk("plan",   { time:"Cumartesi", me:{x:84,dir:"right",pose:"stand",mood:"neutral"}, p:{x:200,dir:"left",pose:"open",mood:"calm",bad:"upset"},
+    alt:"Salonda eşin laptopta tatil seçeneklerine bakıyor, pencerede iki şehir arasında bir rota var." }),
+  mk("evgece", { loc:"Salon", time:"21:30", me:{x:80,dir:"right",pose:"stand",mood:"worried"}, p:{x:226,dir:"left",pose:"crossed",mood:"upset",bad:"angry"},
+    alt:"Akşam salonda eşin kollarını kavuşturmuş, arkadaşına anlattığın kavgayı soruyor." }),
+  mk("yatak",  { time:"Cuma, 23:00", me:{x:70,dir:"right",pose:"stand",mood:"worried"}, p:{x:292,dir:"left",pose:"phone",mood:"calm",bad:"upset"},
+    alt:"Yatak odasında eşin elinde telefonla duruyor, hafta sonu planını konuşuyorsunuz." }),
+  mk("calisma",{ time:"20:00", me:{x:78,dir:"right",pose:"stand",mood:"worried"}, p:{x:292,dir:"left",pose:"tears",mood:"sad",bad:"sad"},
+    alt:"Çalışma köşesinde ekranda kart ekstresi açık; eşin utanmış, eli yüzünde." }),
+  mk("yatak",  { time:"19:00", tint:"rgba(20,25,60,.1)", me:{x:70,dir:"right",pose:"crossed",mood:"upset"}, p:{x:292,dir:"left",pose:"open",mood:"neutral",bad:"angry"},
+    alt:"Yatak odasında yatağın üstünde ıslak bir havlu duruyor; eşin sana yüzünün neden asık olduğunu soruyor." }),
+  mk("kafe",   { time:"Pazar, 11:00", me:{x:100,dir:"right",pose:"stand",mood:"neutral"}, p:{x:262,dir:"left",pose:"open",mood:"happy",bad:"sad"},
+    alt:"Kafede eşin heyecanla ellerini açmış, pastane hayalini anlatıyor." }),
+  mk("mutfak", { time:"Bayramdan önce", me:{x:112,dir:"right",pose:"stand",mood:"worried"}, p:{x:188,dir:"left",pose:"crossed",mood:"upset",bad:"angry"},
+    alt:"Mutfakta eşin kollarını kavuşturmuş, bayramı kimde geçireceğinizi soruyor." }),
+  mk("masa",   { time:"20:30", tint:"", me:{x:58,dir:"right",pose:"phone",mood:"neutral"}, p:{x:302,dir:"left",pose:"crossed",mood:"upset",bad:"angry"},
+    alt:"Yemek masasında sen telefona bakıyorsun, eşin kollarını kavuşturmuş seni izliyor." }),
+
+  mk("salon",  { time:"19:00", me:{x:70,dir:"right",pose:"stand",mood:"worried"}, p:{x:290,dir:"left",pose:"open",mood:"happy",bad:"sad"},
+    alt:"Akşam salonda eşin heyecanla terfisini kutlamak istiyor, sen buruk duruyorsun." }),
+  mk("hol",    { time:"18:00", me:{x:96,dir:"right",pose:"stand",mood:"worried"}, p:{x:226,dir:"left",pose:"crossed",mood:"angry",bad:"angry"},
+    alt:"Giriş holünde eşin kollarını kavuşturmuş, iş yerini aradığını söylüyor." }),
+  mk("yagmur", { time:"Sabah, yağmur", me:{x:86,dir:"right",pose:"stand",mood:"worried"}, p:{x:262,dir:"left",pose:"crossed",mood:"sad",bad:"sad"},
+    alt:"Yağmurlu bir sabah salonda eşin pencerenin önünde, kollarını kavuşturmuş ve üzgün." }),
+  mk("salon",  { time:"00:30", tint:"rgba(20,30,70,.24)", props:BG.salon.props.replace('fill="url(#sky)"','fill="#33415C"'),
+    me:{x:70,dir:"right",pose:"open",mood:"upset"}, p:{x:290,dir:"left",pose:"point",mood:"angry",bad:"angry"},
+    alt:"Gece yarısı salonda eşin parmağıyla seni gösteriyor, ikiniz de öfkelisiniz." }),
+  mk("hastane",{ time:"Akşam", me:{x:96,dir:"right",pose:"stand",mood:"worried"}, p:{x:236,dir:"left",pose:"open",mood:"worried",bad:"sad"},
+    alt:"Hastane koridorunda eşin ellerini açmış, babasının yanında kalması gerektiğini anlatıyor." }),
+  mk("yatak",  { time:"23:30", me:{x:70,dir:"right",pose:"stand",mood:"neutral"}, p:{x:292,dir:"left",pose:"open",mood:"worried",bad:"upset"},
+    alt:"Gece yatak odasında eşin fısıltıyla arkadaşının biraz daha kalıp kalamayacağını soruyor." }),
+  mk("balkon", { time:"22:00", me:{x:96,dir:"right",pose:"stand",mood:"neutral"}, p:{x:258,dir:"left",pose:"crossed",mood:"sad",bad:"sad"},
+    alt:"Gece balkonda, şehir ışıklarının önünde eşin kollarını kavuşturmuş ve üzgün." }),
+  mk("oturma", { time:"21:00", props:BG.oturma.props.replace("Emre","Ayşe").replace("yarınki sunum için…","sizi kafede gördüm…").replace(">E</text>",">A</text>"),
+    me:{x:76,dir:"right",pose:"open",mood:"worried"}, p:{x:284,dir:"left",pose:"crossed",mood:"angry",bad:"angry"},
+    alt:"Masadaki telefonda bir arkadaşınızın mesajı var: sizi kafede gördüğünü yazıyor. Eşin öfkeli." })
+]);
+
+/* ---------- Kadın oyuncu: 2. perde (orta) ve 3. perde (zor) ---------- */
+SCEN_F = SCEN_F.concat([
+{
+  tag:"Kişisel alan", title:"Arkadaşlarla tatil",
+  setup:"Eşin üniversiteden arkadaşlarıyla dört günlük bir tatil planlıyor. O hafta sonu sen de annenlere gitmeyi düşünüyordun.",
+  msg:"Çocuklarla dört günlüğüne Kaş'a gitmeyi düşünüyoruz. Sorun olur mu?",
+  resp:[
+    {t:"Git tabii, beni hiç düşünme zaten. Ben evde tek başıma otururum, sen arkadaşlarınla eğlenirsin. Hep böyle değil mi?", l:0, reply:"Sorun varsa açıkça söyle, ima etme.", why:"İğneleyici bir onay gerçek duyguyu saklar ve eşini tahmin etmeye zorlar."},
+    {t:"Bu sefer olmaz, kusura bakma. O hafta sonu annemlere gidecektik, onlara söz verdim. Başka bir zaman gidersiniz.", l:1, reply:"Ama bunu hiç konuşmamıştık ki...", why:"Kendi planını söylemen doğru ama kesin bir ret, iki planı birleştirme ihtimalini kapatıyor."},
+    {t:"Arkadaşlarınla vakit geçirmen güzel. Yalnız o hafta annemlere gidecektik; tarihi bir hafta kaydırır mısınız? Dönünce bir akşam bizim olsun.", l:2, reply:"Bir hafta kaydırırız, sorun değil. Dönüşte yemek benden!", why:"Eşinin ihtiyacına alan tanıyor, kendi planını açıkça söylüyor ve iki planı uzlaştıran bir öneri sunuyorsun."}
+  ],
+  best:"Kişisel alana evet de, kendi planını söyle, ikisini uzlaştır.",
+  reflect:"Kendine sor: Ayrı geçirilen zaman bana nasıl hissettiriyor: özgür mü, dışlanmış mı?"
+},
+{
+  tag:"Sınırlar", title:"Ablası araya girdi",
+  setup:"Dün eşinle küçük bir tartışma yaşadınız. Bugün eşinin ablası seni arayıp 'kardeşimi üzmüşsün' dedi. Eşin olanları ablasına anlatmış.",
+  msg:"Ablam seni aradı mı? Ben sadece biraz dertleştim, böyle olacağını bilmiyordum.",
+  resp:[
+    {t:"Her şeyi ablana mı anlatıyorsun? Yetişkin bir insansın! Ablan bugün beni arayıp resmen azarladı, bunun hesabını bu akşam sen vereceksin.", l:0, reply:"Ablam hakkında böyle konuşma!", why:"Aşağılayıcı bir dil ve ailesine dokunan bir söz; konu sınırdan gurura kayar."},
+    {t:"Tamam, olan oldu, çok önemli değil. Ben yarın ablanla kendim konuşurum, ona her şeyi açıklarım, mesele kapanır.", l:1, reply:"Sen mi konuşacaksın? Bu daha da karışabilir.", why:"Sorunu kendin çözmeye kalkmak, eşinin kendi ailesiyle sınır kurma sorumluluğunu ondan alıyor ve yeni bir gerilim yaratabilir."},
+    {t:"Dertleşmene itirazım yok ama ablanın beni araması zor oldu. Kavgalarımız aramızda kalsın; ablana sınırı nasıl çizersin, konuşalım mı?", l:2, reply:"Haklısın, ben de rahatsız oldum. Ablamla konuşacağım.", why:"Eşinin ihtiyacını kabul ediyor, yaşadığın etkiyi söylüyor ve ortak bir sınır üzerinde birlikte çalışmayı öneriyorsun."}
+  ],
+  best:"Duygunu söyle, mahremiyet sınırını belirle; kendi ailesiyle sınırı eşinin kurmasını iste.",
+  reflect:"Kendine sor: Ailelerimize hangi konularda danışırız, hangileri sadece bizde kalır?"
+},
+{
+  tag:"Para", title:"Pahalı fotoğraf makinesi",
+  setup:"Ev almak için ortak bir birikim yapıyorsunuz. Eşin akşam, fotoğrafçılık hobisi için çok beğendiği bir makineyi gösterdi.",
+  msg:"Biriktirdiğimiz paranın bir kısmıyla bu makineyi almak istiyorum. Uzun zamandır hayalim.",
+  resp:[
+    {t:"Ev almak için kuruş kuruş biriktiriyoruz ve sen fotoğraf makinesi mi düşünüyorsun? Ciddi misin? Bazen gerçekten çocuk gibisin.", l:0, reply:"Hiçbir şeyden keyif almayalım mı yani?", why:"Küçümseyici ton, isteğin altındaki ihtiyacı (keyif, emeğinin karşılığını görme) görmezden gelir."},
+    {t:"Tamam, madem bu kadar istiyorsun, al. Ama o zaman ben de aynı paradan kendime istediğim bir şey alacağım, adil olsun.", l:1, reply:"Bu bir yarış mı şimdi?", why:"Kabul gibi ama karşılıklı hesap tutmak, ortak birikimi kişisel bir yarışa çeviriyor."},
+    {t:"Ne kadar istediğini görüyorum ama ev hedefimiz var. Her ay ikimize de küçük bir kişisel bütçe ayıralım, makineyi oradan biriktirsen?", l:2, reply:"Kişisel bütçe iyi fikir. Birkaç ayda biriktiririm.", why:"İsteği küçümsemeden ortak hedefi koruyor ve ikinize de alan tanıyan kalıcı bir çözüm öneriyorsun."}
+  ],
+  best:"Ortak hedefi koru, kişisel isteklere de alan tanıyan bir bütçe düzeni kur.",
+  reflect:"Kendine sor: Ortak paramızla kişisel harcamalarımız arasındaki sınır nerede?"
+},
+{
+  tag:"Sorumluluk", title:"Kırk dakika gecikme",
+  setup:"Eşinle kafede buluşacaktınız. İşten çıkarken bir arkadaşınla sohbete daldın ve kırk dakika geç kaldın. Telefonun da sessizdeydi.",
+  msg:"Yine kırk dakika bekledim. Mesajlarıma da bakmadın. Her seferinde aynı şey.",
+  resp:[
+    {t:"Trafik vardı, ne yapayım, uçarak mı gelseydim? Hem sen de hiç geç kalmıyorsun sanki, geçen ay ben de seni bekledim.", l:0, reply:"Trafik değil, telefonuna bakmaman beni kızdırıyor!", why:"Bahane ve karşı suçlama, eşinin beklerken yaşadığı kaygıyı ve değersizlik hissini yok sayar."},
+    {t:"Özür dilerim, haklısın, seni çok beklettim. Hadi şimdi bunu uzatmayalım, bir şeyler sipariş edelim, güzel akşamımızı bozmayalım.", l:1, reply:"Tamam... ama yine olacak, biliyorum.", why:"Özür iyi ama tekrar eden bir davranış için somut bir değişiklik yok."},
+    {t:"Haklısın, özür dilerim. Sohbete daldım, telefon da sessizdeydi. Seni endişelendirdim; artık gecikirsem hemen haber vereceğim.", l:2, reply:"Teşekkür ederim. Haber vermen yeterli aslında.", why:"Gerçek nedeni söylüyor, eşinin yaşadığını kabul ediyor ve tekrar eden davranış için somut bir önlem alıyorsun."}
+  ],
+  best:"Bahanesiz özür dile, etkisini kabul et, tekrar eden davranışa somut önlem al.",
+  reflect:"Kendine sor: Dakiklik benim için ne ifade ediyor, eşim için ne ifade ediyor?"
+},
+{
+  tag:"Hayaller", title:"Yüksek lisans kabulü",
+  setup:"Eşin yıllardır istediği yüksek lisans programına kabul aldı. Ancak iki yıl boyunca yarı zamanlı çalışacak ve evin geliri azalacak.",
+  msg:"Kabul aldım! Ama iki yıl yarı zamanlı çalışmam gerekecek. Sen ne dersin?",
+  resp:[
+    {t:"Şimdi mi? Ev, kira, bu kadar masraf varken iki yıl yarı zamanlı çalışmak bence biraz bencilce. Biraz daha bekleyemez misin?", l:0, reply:"Bencilce mi? Bunun için yıllardır çalışıyorum.", why:"Mali kaygın gerçek olabilir ama 'bencil' etiketi, eşinin başarı anını kırgınlığa çevirir."},
+    {t:"Tebrikler, çok sevindim! Para hiç dert değil, ben çalışıyorum, iki yıl evi tek başıma idare ederim. Sen hiç düşünme.", l:1, reply:"Emin misin? Bütün yükü sana bırakmak istemem.", why:"Destekleyici ama gerçekçi değil. Bütçe konuşulmazsa yük sende birikir ve ileride kırgınlığa dönebilir."},
+    {t:"Tebrik ederim, gurur duydum! Bu akşam iki yıllık bütçeyi birlikte çıkaralım: neyi erteleriz, burs imkânı var mı, bakalım.", l:2, reply:"Seninle bunu planlamak çok iyi hissettiriyor. Burs başvurusu da yapacağım!", why:"Önce sevince ortak oluyor, sonra kaygıyı gizlemeden ortak ve somut bir planlamaya dönüştürüyorsun."}
+  ],
+  best:"Önce sevince eşlik et, sonra kaygıları ortak bir planla konuş.",
+  reflect:"Kendine sor: Birimizin hayali ortak bütçemizi etkilediğinde nasıl karar vereceğiz?"
+},
+{
+  tag:"Aile", title:"Her pazar annemde",
+  setup:"Evlendiğinizden beri her pazar eşinin annesine kahvaltıya gidiyorsunuz. Bu pazar evde dinlenmek istiyorsun. Eşin kapıda montunu giyiyor.",
+  msg:"Annem yine kahvaltıya bekliyor. Gelmeyecek misin?",
+  resp:[
+    {t:"Her pazar annen, annen, annen! Benim de bir hayatım var! Evlendiğimizden beri tek bir pazar bile kendimize ait olmadı, artık bıktım gerçekten.", l:0, reply:"Annemi ziyaret etmek bu kadar mı kötü?", why:"Biriken yorgunluğu öfkeyle boşaltmak, isteği ailesine yönelik bir saldırı gibi duyurur."},
+    {t:"Sen git bu sefer, ben gelmeyeyim. Sabahtan beri başım çok ağrıyor, evde biraz uzanacağım. Annene selamımı söyle.", l:1, reply:"Peki... annem soracak ama.", why:"Bahane bugünü kurtarır ama asıl istek (pazarların bir kısmının size ait olması) hiç konuşulmuyor."},
+    {t:"Annenle vakit geçirmeyi seviyorum ama her pazar yoruyor. Ayda iki pazar gidelim, gerisi bizim olsun mu? Bugün sen git, ben öğlen gelirim.", l:2, reply:"Haklısın, ben de fark etmemişim. Ayda iki pazar mantıklı, annemle konuşurum.", why:"Aileye saygıyı koruyarak ihtiyacını açıkça söylüyor ve hem bugün hem gelecek için dengeli bir düzen öneriyorsun."}
+  ],
+  best:"Aileye saygıyı koru, ihtiyacını açıkça söyle, dengeli bir düzen öner.",
+  reflect:"Kendine sor: Ailelerimizle ne sıklıkla görüşmek ikimize de iyi gelir?"
+},
+{
+  tag:"Takdir", title:"Sürpriz doğum günü",
+  setup:"Eşine haftalarca hazırlandığın bir sürpriz doğum günü yaptın. Misafirler gittikten sonra eşin bir eleştiriyle söze başladı.",
+  msg:"Çok güzeldi ama neden iş arkadaşlarımı da çağırmadın? Biraz eksik kaldı.",
+  resp:[
+    {t:"Haftalarca uğraştım, her şeyi tek başıma hazırladım ve sen teşekkür bile etmeden kusur buluyorsun. Bir daha asla yapmam!", l:0, reply:"Teşekkür edecektim, bir şey sordum sadece!", why:"Kırgınlığın anlaşılır ama tehdit içeren bir suçlama, takdir isteğini kavgaya çevirir."},
+    {t:"Haklısın, iş arkadaşlarını hiç düşünmemişim, unuttum. Kusura bakma, bir dahaki sefere onları da mutlaka çağırırım.", l:1, reply:"Önemli değil. (Konu kapanır, sen kırgın kalırsın.)", why:"Çatışmadan kaçıyorsun ama emeğinin görülmemesi içinde kalıyor. Söylenmeyen kırgınlık birikir."},
+    {t:"Mekân küçüktü, o yüzden çağıramadım. Haftalardır uğraştım ve ilk duyduğum eksik kısım oldu. Önce beğendiğin yanları duymak isterdim.", l:2, reply:"Haklısın, çok emek vermişsin. Teşekkür ederim, gerçekten harikaydı.", why:"Soruyu açıklıyor, kırgınlığını suçlamadan söylüyor ve ihtiyacını (takdir) net biçimde dile getiriyorsun."}
+  ],
+  best:"Kırgınlığını suçlamadan söyle, neye ihtiyacın olduğunu açıkça iste.",
+  reflect:"Kendine sor: Emeğimin görülmesine ne kadar ihtiyaç duyuyorum ve bunu eşime nasıl söylüyorum?"
+},
+{
+  tag:"Ev yaşamı", title:"“Sana yardım ettim”",
+  setup:"Eşin bugün bulaşıkları yıkadı ve bunu birkaç kez vurguladı. Sen ise bütün hafta yemek, temizlik ve alışverişle uğraştın.",
+  msg:"Bugün bulaşıkları ben yıkadım, sana yardım ettim. En azından bir teşekkür etsen?",
+  resp:[
+    {t:"Aferin sana! Bir akşam bulaşık yıkadın diye sana madalya mı takayım? Ben bütün hafta yemek, temizlik, alışveriş, her şeyi yaptım.", l:0, reply:"Bir daha hiçbir şey yapmam o zaman!", why:"Alay, eşinin katkısını değersizleştirir ve tekrar yapma isteğini söndürür."},
+    {t:"Teşekkür ederim, gerçekten çok iyi oldu, mutfak tertemiz olmuş. Eline sağlık. (Gülümser ama içinden kırgındır.)", l:1, reply:"Rica ederim! (Gülümser, hiçbir şey değişmez.)", why:"Teşekkür nazik ama 'yardım' kelimesinin altındaki sorun konuşulmuyor. İş yükü yine sende kalıyor."},
+    {t:"Teşekkür ederim. Ama 'yardım' deyince ev işleri benimmiş gibi geliyor, bu ev ikimizin. Hafta sonu işleri listeleyip paylaşalım mı?", l:2, reply:"Hiç öyle düşünmemiştim. Haklısın, listeyi yapalım.", why:"Katkıyı takdir ediyor, kelimenin arkasındaki düşünceyi suçlamadan gösteriyor ve sahiplenmeye dayalı bir düzen öneriyorsun."}
+  ],
+  best:"Katkıyı takdir et, 'yardım' ile 'sahiplenme' farkını nazikçe göster, işleri bölüşün.",
+  reflect:"Kendine sor: Evimizde hangi işler 'görünmez'? Kim fark ediyor, kim yapıyor?"
+},
+{
+  tag:"Kıyaslama", title:"Benim terfim, onun sessizliği",
+  setup:"Bu hafta terfi aldın ve maaşın eşininkini geçti. Eşin de terfi bekliyordu ama alamadı. Kutlama yemeğinde tebrik ederken sesi soğuk.",
+  msg:"Tebrikler. Herhalde artık benden çok kazanacaksın.",
+  resp:[
+    {t:"Kıskandın mı yoksa? Benim başarıma sevinemeyecek kadar mı küçüksün? Bunu senden hiç beklemezdim, açıkçası çok ayıp.", l:0, reply:"Bir şey demedim ki, hemen saldırıyorsun.", why:"Altındaki duyguyu küçümseyip etiketlemek, eşini savunmaya iter ve konuşmayı kapatır."},
+    {t:"Hiç önemli değil, terfi de maaş da önemli değil aslında. Kimin ne kazandığı aramızda hiç fark etmez, sen takma kafana.", l:1, reply:"Peki... (Konuyu değiştirir.)", why:"Gerginliği yumuşatmaya çalışıyorsun ama hem eşinin duygusunu hem de kendi başarını küçültüyorsun. Asıl mesele konuşulmadan kalır."},
+    {t:"Sesinde burukluk var, terfini alamamak zor olmalı. Ben de bu başarıyı seninle kutlamak istiyorum. Gelir konusunu da konuşalım mı?", l:2, reply:"Haklısın, biraz buruktum. Tebrik ederim, gerçekten. Sonra konuşalım.", why:"Eşinin duygusunu adlandırıyor, kendi başarını küçültmüyor ve gelir farkı gibi hassas bir konuyu açıkça konuşmaya davet ediyorsun."}
+  ],
+  best:"Burukluğu adlandır, başarını küçültme, gelir değişimini açıkça konuş.",
+  reflect:"Kendine sor: Kimin daha çok kazandığı ilişkimizde neyi değiştiriyor? Bunu hiç konuştuk mu?"
+},
+{
+  tag:"Güven", title:"Söylenmeyen işten çıkarılma",
+  setup:"Eşinin iki haftadır işsiz olduğunu banka hesabına yatan tazminattan öğrendin. Sana hiçbir şey söylememişti.",
+  msg:"Evet, işten çıkarıldım. Söyleseydim ne değişecekti? Zaten yeterince utanıyorum.",
+  resp:[
+    {t:"Ne değişecekti mi? Ben senin eşinim! İki haftadır her sabah işe gidiyormuş gibi yapıp bana yalan söylüyorsun!", l:0, reply:"Bak, işte bu yüzden söylemedim.", why:"Öfken haklı bir yerden geliyor ama suçlama, utanç içindeki birini daha da kapatır."},
+    {t:"Tamam, önemli değil, olur böyle şeyler. Ben çalışıyorum, bir süre benim maaşımla idare ederiz. Sen hiç kendini üzme, eminim her şey düzelecek.", l:1, reply:"Sen idare edersin, ben de işe yaramaz biri gibi otururum, öyle mi?", why:"Teselli niyetli ama saklamanın etkisini konuşmuyor ve eşinin özsaygısını zedeliyor."},
+    {t:"Utandığını anlıyorum, işini kaybetmek çok ağır. Ama bunu senden duymak isterdim, yalnız taşımışsın. Bu akşam bütçeye birlikte bakalım mı?", l:2, reply:"Haklısın. Yalnız taşımak daha zordu aslında. Bakalım.", why:"Utancı anlıyor, kendi kırgınlığını suçlamadan söylüyor ve sorunu ortak bir plana dönüştürüyorsun."}
+  ],
+  best:"Utancı anla, kırgınlığını suçlamadan söyle, sorunu ortaklaştır.",
+  reflect:"Kendine sor: Kötü bir haberi eşimden saklamak istediğimde neden korkuyorum?"
+},
+{
+  tag:"Onarım", title:"Söylenmemesi gereken söz",
+  setup:"Dün akşamki tartışmada öfkeyle 'Sen zaten hiçbir işi beceremiyorsun' dedin. Eşin o andan beri çok az konuşuyor.",
+  msg:"O söz gerçekten canımı yaktı. Beni böyle mi görüyorsun?",
+  resp:[
+    {t:"O an öyle çıktı ağzımdan, bu kadar büyütme. Ama sen de dün bana neler söyledin, tek tek hatırlatayım mı istersen?", l:0, reply:"Yani bu bir özür değil.", why:"Karşılıklı hesaba dönmek, onarım fırsatını kaçırır ve yarayı derinleştirir."},
+    {t:"Özür dilerim, gerçekten çok kızgındım, o yüzden ağzımdan kaçtı. Hadi artık unutalım mı, ikimiz de üzülmeyelim.", l:1, reply:"Kızgın olmak bunu söylemeyi haklı çıkarmıyor.", why:"Özür var ama öfkeyi gerekçe yapmak ve hızla unutmayı istemek, eşinin acısını küçültür."},
+    {t:"Hayır, seni öyle görmüyorum. O söz haksız ve kırıcıydı, çok üzgünüm. Anlatmak istersen dinlerim; öfkelendiğimde artık ara vereceğim.", l:2, reply:"Teşekkür ederim. Biraz zaman lazım ama bu konuşma iyi geldi.", why:"Sözü açıkça geri alıyor, etkisini adlandırıyor, dinlemeye açık oluyor ve tekrarı önleyecek bir söz veriyorsun."}
+  ],
+  best:"Sözü açıkça geri al, etkisinin adını koy, dinle ve tekrarı önleyecek bir söz ver.",
+  reflect:"Kendine sor: Kavgada kullandığım 'hep', 'hiç', 'zaten' gibi genellemeler eşimi nasıl etkiliyor?"
+},
+{
+  tag:"Kavga yönetimi", title:"Kapıya yürüyen eş",
+  setup:"Uzayan bir tartışmanın ortasında eşin aniden sustu, montunu aldı ve kapıya yöneldi. Sen konuyu bitirmek istiyorsun.",
+  msg:"Yeter, konuşmak istemiyorum. Ben çıkıyorum.",
+  resp:[
+    {t:"Git o zaman, ne duruyorsun! Hep böyle kaçıyorsun zaten. Bir kere de söylediklerinin arkasında dur ve konuş benimle!", l:0, reply:"(Kapıyı çarpıp çıkar.)", why:"Suçlama ve meydan okuma, geri çekilme ihtiyacındaki birini tamamen uzaklaştırır."},
+    {t:"Hayır, hiçbir yere gitmiyorsun! Her seferinde konuyu ortada bırakıp gidiyorsun. Önce bunu sonuna kadar konuşacağız, otur şuraya.", l:1, reply:"Beni zorlama! Şu an konuşamıyorum!", why:"Konuyu bitirme isteğin anlaşılır ama sıkıştırmak, zaten bunalmış birini daha çok kapatır."},
+    {t:"Tamam, şu an ikimiz de çok gerginiz, ara vermek iyi olabilir. Yalnız konuyu kapatmadan gitme: bir saat sonra dönüp konuşalım mı?", l:2, reply:"(Durur, nefes alır.) Bir saat sonra. Sadece yürüyüp kafamı toplayacağım.", why:"Ara verme ihtiyacını kabul ediyor, kendi kaygını sakin biçimde söylüyor ve somut bir dönüş zamanı istiyorsun."}
+  ],
+  best:"Molaya izin ver ama dönüş zamanını birlikte belirle.",
+  reflect:"Kendine sor: Kavgada ben mi üstüne giderim, eşim mi geri çekilir? Bu döngüyü nasıl kırarız?"
+},
+{
+  tag:"Aile ve bakım", title:"Annem yanımıza gelsin",
+  setup:"Eşinin annesi kalça ameliyatı oldu ve bir süre tek başına yaşayamayacak. Doktordan yeni çıktınız, hastane koridorunda konuşuyorsunuz.",
+  msg:"Annemi bir süre yanımıza almak istiyorum. Başka çaremiz yok gibi.",
+  resp:[
+    {t:"Olmaz, kusura bakma. Evimiz zaten küçük ve ben çalışırken bakıcılık yapamam. Kardeşin de var, bu sefer annenizi o alsın.", l:0, reply:"Annem hasta ve sen hemen kapıyı kapatıyorsun.", why:"Kaygıların gerçek olabilir ama bu anda kesin bir ret, eşini zor bir anda yalnız bırakır."},
+    {t:"Tabii, hiç düşünme, annen hemen gelsin. Ne kadar kalırsa kalsın, benim için sorun değil, hallederiz. (İçinden endişeli.)", l:1, reply:"Teşekkür ederim, biliyordum.", why:"Destekleyici ama kendi sınırlarını ve endişelerini söylemiyorsun. Bakım yükü konuşulmazsa sende birikir."},
+    {t:"Annenin yanında olman çok doğal, yanındayım. Bu büyük bir değişiklik; süresini, bakımı, kardeşinin desteğini birlikte planlayalım mı?", l:2, reply:"Haklısın, plan yapalım. Kardeşimi de arayıp görev paylaşalım.", why:"Kararı desteklerken kendi kaygını açıkça söylüyor ve yükün adil paylaşılacağı somut bir plan öneriyorsun."}
+  ],
+  best:"Destekle ama sınırlarını söyle; süreyi ve bakım yükünü birlikte planla.",
+  reflect:"Kendine sor: Ailelerimizden biri bakıma ihtiyaç duyarsa sınırlarımız neler olur?"
+},
+{
+  tag:"Gurur", title:"Ailemden gelen yardım",
+  setup:"Ev almak için peşinat biriktiriyorsunuz. Senin ailen eksik kalan kısmı vermeyi teklif etti. Eşin teklifi duyunca sertleşti.",
+  msg:"Ailenden para almam. Sonra her konuda söz hakları olur.",
+  resp:[
+    {t:"Gurur yapma şimdi! Bu fırsatı kaçırırsak peşinatın kalanını sen mi bulacaksın? Ailem iyilik yapmak istiyor, o kadar.", l:0, reply:"Yani benim kazancım yetmiyor, öyle mi?", why:"Kaygısını gurur diye küçümsemek ve parayı yüzüne vurmak, eşinin özsaygısını yaralar."},
+    {t:"Peki, madem bu kadar istemiyorsun, almayız. Biriktirmeye devam ederiz, ev birkaç yıl daha gecikir artık, ne yapalım. (İçinden kırgın.)", l:1, reply:"İyi. (Konu kapanır.)", why:"Çatışmadan kaçıyorsun ama eşinin kaygısı da senin isteğin de konuşulmadan kalıyor. Kırgınlık birikir."},
+    {t:"Ailemin karışmasından endişen haklı, ben de bağımsız olmak istiyorum. Yazılı bir planla borç olarak alsak, kuralları baştan koysak?", l:2, reply:"Borç olarak ve kuralları baştan koyarsak... olabilir. Birlikte konuşalım.", why:"Kaygıyı ciddiye alıyor, ortak bir değeri (bağımsızlık) öne çıkarıyor ve endişeyi gideren somut bir çözüm öneriyorsun."}
+  ],
+  best:"Kaygıyı ciddiye al, ortak değeri bul, endişeyi gideren somut koşullar öner.",
+  reflect:"Kendine sor: Ailelerimizden yardım almak bizim için ne anlama geliyor ve sınırımız nerede?"
+},
+{
+  tag:"Yakınlık", title:"Ekranın başındaki eş",
+  setup:"Haftalardır eşin her akşam bilgisayar başında oyun oynuyor ya da çalışıyor. Bu akşam yanına gidip birlikte vakit geçirmek istediğini söyledin.",
+  msg:"Ne yani, her akşam seninle mi oturmam lazım? Günün kendime ait tek saati bu.",
+  resp:[
+    {t:"Tamam, sen o oyununla evlen o zaman! Ben her akşam salonda tek başıma otururken sen ekranla mutlusun zaten.", l:0, reply:"Yine abartıyorsun.", why:"Alaycı bir çıkış, ihtiyacını değil öfkeni duyurur ve konu kapanır."},
+    {t:"Haklısın, gün boyu çalışıyorsun, kendine zaman ayırman lazım. Sorun değil, ben de içeride dizimi izlerim, sen oyna.", l:1, reply:"(Rahatlar, ekrana döner.)", why:"Eşinin ihtiyacını kabul ediyorsun ama kendi yalnızlığını hiç söylemiyorsun. Mesafe büyümeye devam eder."},
+    {t:"Kendine zamana ihtiyacını anlıyorum ama seni özlüyorum, yan yana ama ayrıyız. Haftada iki akşam ekransız bizim olsa, gerisi senin?", l:2, reply:"Haklısın, ben de fark etmemişim. Salı ve cuma bizim olsun.", why:"Eşinin ihtiyacını tanıyor, kendi duygunu suçlamadan söylüyor ve iki ihtiyacı birlikte karşılayan bir düzen öneriyorsun."}
+  ],
+  best:"Karşı tarafın alan ihtiyacını tanı, kendi özlemini söyle, iki ihtiyacı birleştiren bir düzen kur.",
+  reflect:"Kendine sor: Birlikte geçirdiğimiz zamanın ne kadarı gerçekten 'birlikte'?"
+},
+{
+  tag:"Geçmiş", title:"Geçmişten gelen hesap",
+  setup:"Bu akşam hafta sonu planı yüzünden küçük bir tartışma başladı. Eşin konuyu birden iki yıl önce yaptığın bir hataya getirdi.",
+  msg:"Zaten iki yıl önce de doğum günümü unutmuştun. Sen hep böylesin.",
+  resp:[
+    {t:"Yine mi o konu! Kaç yıl oldu, özür de diledim, artık bitti o. Her tartışmada geçmişi önüme koymaktan vazgeç!", l:0, reply:"Benim için bitmedi ama!", why:"Eski yarayı yok saymak, eşinin hâlâ taşıdığı kırgınlığı büyütür ve tartışma daha da dağılır."},
+    {t:"Haklısın, ben zaten hep yanlış yapıyorum. Doğum gününü de unuttum, bunu da beceremedim, hiçbir şeyi beceremiyorum. Ne desem boş, sen haklısın.", l:1, reply:"Böyle deyince konuşamıyoruz ki.", why:"Kendini suçlayarak konuyu kapatıyorsun. Ne eski yara iyileşiyor ne de bugünkü konu çözülüyor."},
+    {t:"O doğum günü hâlâ canını yakıyor, onu ayrıca konuşalım. Ama her şeyi birden açarsak bugünkünü çözemeyiz. Önce hafta sonunu konuşalım mı?", l:2, reply:"Tamam. Onu ciddiye aldığını bilmek yetiyor. Önce hafta sonu.", why:"Eski kırgınlığı küçümsemeden kabul ediyor, ona ayrı bir zaman ayırıyor ve tartışmayı bugünkü konuya geri getiriyorsun."}
+  ],
+  best:"Eski yarayı kabul et ve ona ayrı zaman ayır; tartışmayı bugünkü konuya geri getir.",
+  reflect:"Kendine sor: Aramızda tam kapanmamış eski kırgınlıklar var mı? Onları ne zaman konuşacağız?"
+}
+]);
+
+SCENES_F = SCENES_F.concat([
+  mk("plan",   { time:"Cuma akşamı", me:{x:222,dir:"left",pose:"crossed",mood:"neutral"}, p:{x:100,dir:"right",pose:"open",mood:"happy",bad:"upset"},
+    alt:"Salonda eşin heyecanla tatil planını anlatıyor, pencerede deniz kıyısına uzanan bir rota var." }),
+  mk("mutfak", { time:"18:30", me:{x:112,dir:"right",pose:"phone",mood:"upset"}, p:{x:188,dir:"left",pose:"open",mood:"worried",bad:"angry"},
+    alt:"Mutfakta sen elinde telefonla duruyorsun, eşin ablasının seni aradığını öğrenince açıklama yapıyor." }),
+  mk("salon",  { time:"21:00", me:{x:70,dir:"right",pose:"stand",mood:"worried"}, p:{x:290,dir:"left",pose:"point",mood:"happy",bad:"upset"},
+    alt:"Salonda eşin heyecanla bir şeyi gösteriyor, sen kararsız bakıyorsun." }),
+  mk("kafe",   { time:"20:40", me:{x:100,dir:"right",pose:"stand",mood:"worried"}, p:{x:262,dir:"left",pose:"crossed",mood:"upset",bad:"angry"},
+    alt:"Kafede eşin kollarını kavuşturmuş, uzun süredir seni bekliyor." }),
+  mk("evgece", { loc:"Salon", time:"19:30", tint:"rgba(20,30,70,.12)", me:{x:80,dir:"right",pose:"stand",mood:"calm"}, p:{x:226,dir:"left",pose:"open",mood:"happy",bad:"sad"},
+    alt:"Akşam salonda eşin heyecanla kabul haberini anlatıyor." }),
+  mk("hol",    { time:"Pazar, 09:30", tint:"rgba(30,40,60,.08)", me:{x:96,dir:"right",pose:"crossed",mood:"worried"}, p:{x:226,dir:"left",pose:"open",mood:"neutral",bad:"upset"},
+    alt:"Giriş holünde eşin montunu giymiş, annesine kahvaltıya gitmek için seni bekliyor." }),
+  mk("masa",   { time:"23:00", me:{x:58,dir:"right",pose:"stand",mood:"upset"}, p:{x:302,dir:"left",pose:"open",mood:"neutral",bad:"upset"},
+    alt:"Doğum günü masasında mumlar yanıyor; eşin bir şey soruyor, sen kırgın bakıyorsun." }),
+  mk("mutfak", { time:"21:00", me:{x:112,dir:"right",pose:"stand",mood:"neutral"}, p:{x:188,dir:"left",pose:"point",mood:"calm",bad:"angry"},
+    alt:"Mutfakta eşin yıkanmış bulaşıkları gururla gösteriyor." }),
+
+  mk("masa",   { time:"Kutlama yemeği", me:{x:58,dir:"right",pose:"open",mood:"happy"}, p:{x:302,dir:"left",pose:"crossed",mood:"neutral",bad:"upset"},
+    alt:"Mum ışığında kutlama yemeği; sen mutlusun, eşin kollarını kavuşturmuş ve buruk." }),
+  mk("yagmur", { time:"Akşam, yağmur", me:{x:86,dir:"right",pose:"stand",mood:"worried"}, p:{x:262,dir:"left",pose:"crossed",mood:"upset",bad:"angry"},
+    alt:"Yağmurlu bir akşam salonda eşin kollarını kavuşturmuş, pencereye bakıyor." }),
+  mk("yatak",  { time:"Ertesi gece", me:{x:70,dir:"right",pose:"stand",mood:"worried"}, p:{x:292,dir:"left",pose:"crossed",mood:"sad",bad:"sad"},
+    alt:"Gece yatak odasında eşin kollarını kavuşturmuş, kırgın bakıyor." }),
+  mk("hol",    { time:"22:45", tint:"rgba(20,30,60,.22)", me:{x:96,dir:"right",pose:"open",mood:"upset"}, p:{x:226,dir:"left",pose:"crossed",mood:"angry",bad:"angry"},
+    alt:"Giriş holünde eşin montunu almış, kapıya yöneliyor; sen elini uzatmış konuşmak istiyorsun." }),
+  mk("hastane",{ time:"Öğle", me:{x:96,dir:"right",pose:"stand",mood:"worried"}, p:{x:236,dir:"left",pose:"open",mood:"worried",bad:"sad"},
+    alt:"Hastane koridorunda eşin ellerini açmış, annesini yanınıza almak istediğini anlatıyor." }),
+  mk("evgece", { loc:"Salon", time:"21:00", tint:"rgba(20,30,70,.16)", me:{x:80,dir:"right",pose:"open",mood:"worried"}, p:{x:226,dir:"left",pose:"crossed",mood:"upset",bad:"angry"},
+    alt:"Akşam salonda eşin kollarını kavuşturmuş, ailenden yardım almaya karşı çıkıyor." }),
+  mk("calisma",{ time:"23:15", tint:"rgba(20,30,60,.26)", me:{x:78,dir:"right",pose:"stand",mood:"sad"}, p:{x:292,dir:"left",pose:"crossed",mood:"upset",bad:"angry"},
+    alt:"Gece çalışma köşesinde bilgisayar ekranı parlıyor; eşin kollarını kavuşturmuş, sen yanına gelmişsin." }),
+  mk("balkon", { time:"21:30", me:{x:96,dir:"right",pose:"stand",mood:"worried"}, p:{x:258,dir:"left",pose:"point",mood:"upset",bad:"angry"},
+    alt:"Gece balkonda eşin seni işaret ederek eski bir kırgınlığı hatırlatıyor." })
+]);
+
+/* ---------- Seviye sonu kutlamaları ---------- */
+var CELEB = [
+  ov(mk("park", { loc:"Ödül", time:"Çiçek",
+    me:{x:132,dir:"right",pose:"flowers",mood:"happy"}, p:{x:226,dir:"left",pose:"joy",mood:"happy"},
+    alt:"Parkta eşine bir demet çiçek veriyorsun; eşin çok mutlu, etrafta çiçek yaprakları uçuşuyor." }),
+    { fx:function(sc){ return fxPetals()+fxHearts(sc.p.x-6, 58, true); } }),
+  ov(mk("balkon", { loc:"Ödül", time:"Evlilik teklifi",
+    me:{x:150,dir:"right",pose:"ring",kneel:true,mood:"happy"}, p:{x:236,dir:"left",pose:"joy",mood:"happy"},
+    alt:"Gece balkonda, şehir ışıkları altında diz çöküp yüzük uzatıyorsun; eşin “Evet!” diyor." }),
+    { fx:function(sc){ return fxSparkle(sc.me.x+42, 112)+fxSay(sc.p.x, 44, "Evet!", 1.6)+fxHearts(sc.p.x-30, 70, true); } }),
+  ov(mk("dugun", { loc:"Ödül", time:"Düğün",
+    me:{x:152,dir:"right",pose:"open",poseF:"flowers",mood:"happy"}, p:{x:212,dir:"left",pose:"stand",poseF:"flowers",mood:"happy"},
+    alt:"Çiçekli bir takın altında düğün: gelin ve damat yan yana, konfeti yağıyor." }),
+    { outfit:"wedding", fx:function(sc){ return fxConfetti(true)+fxHearts(182, 40, true); } })
+];
+
+var SCENES = SCENES_M;
+var SCENARIOS = SCEN_M;
+
+function dustHtml(){
+  var out="", pts=[[40,60],[96,120],[150,40],[214,100],[262,52],[318,118],[188,150]];
+  pts.forEach(function(p,i){
+    out+='<circle class="mote" style="--d:-'+(i*1.3).toFixed(1)+'s;--dur:'+(8+i%3*2)+'s" cx="'+p[0]+'" cy="'+p[1]+'" r="'+(1.3+(i%3)*.5)+'" fill="#fff"/>';
+  });
+  return out;
+}
+
+function sceneSvg(sc, o){
+  var meMood = o.meMood || sc.me.mood, pMood = o.pMood || sc.p.mood;
+  var fx = "";
+  if(o.fx==="thought") fx = fxThought(sc.me.x, 40, o.thought||"?");
+  else if(o.fx==="good") fx = fxHearts(sc.p.x, 58);
+  else if(o.fx==="ok") fx = fxDots(sc.p.x, 56);
+  else if(o.fx==="bad") fx = fxAnger(sc.p.x+(sc.p.dir==="left"?-22:22), 62);
+  else if(o.fx==="hearts") fx = fxHearts((sc.me.x+sc.p.x)/2, 50, o.loop);
+  else if(o.fx==="confetti") fx = fxConfetti();
+  if(o.burst) fx += fxConfetti();
+  if(sc.fx) fx += sc.fx(sc);
+  var defs='<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD9A8"/><stop offset="1" stop-color="#8FB0D6"/></linearGradient>'+
+           '<linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BFE0F5"/><stop offset="1" stop-color="#EAF4FB"/></linearGradient></defs>';
+  var base='<rect width="360" height="210" fill="'+sc.wall+'"/><rect y="170" width="360" height="40" fill="'+sc.floor+'"/><rect y="167" width="360" height="5" fill="#000" opacity=".08"/>';
+  var extra = sc.extra ? sc.extra(o) : "";
+  // Kutlama sahnelerinde poz, karakterin cinsiyetine göre değişebilir (poseF/poseM).
+  // Şehir ve iş sahnelerinde karşıdaki kişi eş değil, sahnenin kendi karakteridir (pWho).
+  var pw = sc.pWho || "p";
+  function poseOf(k){ var r = sc[k], w = k==="p" ? pw : k; return r["pose"+PAL[w].gender.toUpperCase()] || r.pose; }
+  var me = person({who:"me", x:sc.me.x, dir:sc.me.dir, pose:poseOf("me"), kneel:sc.me.kneel, outfit:sc.outfit, mood:meMood, enter:o.enter, head:o.meHead});
+  // Karşıdaki kişi sahnenin başında konuşur (.talking); "solo" sahnelerde (profil önizlemesi) yalnız sen görünürsün.
+  var pa = sc.solo ? "" : person({who:pw, x:sc.p.x, dir:sc.p.dir, pose:poseOf("p"), kneel:sc.p.kneel, outfit:sc.outfit, mood:pMood, enter:o.enter, delay:.25, react:o.pReact, acc:sc.p.acc, head:o.pTalk ? "headidle talking" : ""});
+  var tint = sc.tint ? '<rect width="360" height="210" fill="'+sc.tint+'"/>' : '';
+  return '<svg class="'+(o.enter?'fresh':'')+'" viewBox="0 0 360 210" role="img" aria-label="'+esc(sc.alt)+'" preserveAspectRatio="xMidYMid slice">'+defs+base+sc.props+extra+dustHtml()+me+pa+tint+fx+'</svg>';
+}
+
+function stageHtml(sc, o){
+  if(typeof sc==="number") sc = SCENES[sc];
+  var slate = o.slate!==undefined ? o.slate : (o.n ? 'Sahne '+o.n+' · '+sc.loc+(sc.time?' · '+sc.time:'') : sc.loc);
+  // Yeni sahnede kamera yakından açılır (.cam), tepki anında karaktere hafifçe yaklaşır (.react).
+  var cam = (o.enter && !o.curtain ? " cam" : "") + (o.pReact ? " react" : "") + (o.cls ? " "+o.cls : "");
+  return '<div class="stage'+cam+'">'+sceneSvg(sc,o)+
+    (slate?'<div class="slate">'+esc(slate)+'</div>':'')+
+    (o.curtain?'<div class="curtain'+(o.curtainClass?' '+o.curtainClass:'')+'" aria-hidden="true"><i></i><i></i></div>':'')+(o.overlay||'')+'</div>';
+}
+
+function meterHtml(mood, lab){
+  return '<div class="meter"><span class="m-lab">'+esc(lab||"Eşinin ruh hali")+'</span><div class="m-track">'+
+    '<i class="m-pin" id="pin" style="left:'+(MOODVAL[mood]*100)+'%">'+MOODEMO[mood]+'</i></div></div>';
+}
+function moveMeter(mood){
+  var pin = document.getElementById("pin"); if(!pin) return;
+  setTimeout(function(){ pin.style.left=(MOODVAL[mood]*100)+"%"; pin.textContent=MOODEMO[mood]; }, 120);
+}
+
+function chatRow(who, text, mood, name, pw){
+  return '<div class="row '+(who==="me"?"me":"them")+'"><span class="av">'+avatar(who==="me"?"me":(pw||"p"), mood)+'</span>'+
+         '<div class="bubble '+(who==="me"?"me":"them")+'"><span class="who">'+esc(name)+'</span>'+esc(text)+'</div></div>';
+}
+

@@ -1,0 +1,128 @@
+/* Derin analiz: sonuç ekranında, isteğe bağlı ikinci ödüllü reklamla açılan ek bölüm (reklam tarafı: js/reklam.js, adBonus).
+   Ücretsiz sonuçtan hiçbir şey eksiltmez; kayıtlı cevaplardan şunları üretir:
+   1) bilmek ve yapmak farkı (evlilikte konu konu başarı), 2) puan kaybedilen anlar ve daha iyi cevap, 3) 2-4. haftaların planı.
+   Kayıt (last): runs [{i, t, l}] oynanan sahneler, self [0-2] öz değerlendirme, deep: analiz açıldı mı.
+   Açılan analiz telefonda saklanır; yeniden reklam izlemeden simülasyonun sayfasında da görünür. */
+var MGROUP_N = {para:"Para", aile:"Aile ve Sınırlar", ev:"Ev ve Sorumluluk", guven:"Güven", konusma:"Konuşma ve Onarım", yakinlik:"Yakınlık"};
+
+function deepRuns(scores){ return scores.map(function(x){ return {i:x.id===undefined ? x.i : x.id, t:x.title, l:x.total}; }); }
+function deepScene(k, r){
+  var s = (k==="m" ? SCENARIOS : QUIZ[k].pool)[r.i];
+  return s && s.title===r.t ? s : null;
+}
+/* Telefondan okunan kaydı denetler; sahneler değiştiyse analiz gösterilmez. */
+function deepLoad(to, from){
+  if(!from || !Array.isArray(from.runs) || !from.runs.length) return to;
+  var ok = from.runs.length<=PER && from.runs.every(function(r){ return r && typeof r.i==="number" && typeof r.t==="string" && (r.l===0||r.l===1||r.l===2); });
+  if(!ok) return to;
+  to.runs = from.runs.map(function(r){ return {i:r.i, t:r.t, l:r.l}; });
+  to.self = Array.isArray(from.self) ? from.self.slice(0, 4).map(function(v){ return v===1||v===2 ? v : 0; }) : [];
+  to.deep = !!from.deep;
+  return to;
+}
+function deepReady(k){
+  var l = planOf(k);
+  return !!(l && l.runs && l.runs.length && l.runs.every(function(r){ return deepScene(k, r); }));
+}
+
+function deepBar(name, v, note){
+  return '<div class="dim"><span class="dl">'+esc(name)+'</span><span class="dv">%'+v+'</span><span class="dt"><i class="'+lvlCls(v)+'" style="--w:'+v+'%"></i></span>'+(note ? '<p class="dn2">'+note+'</p>' : '')+'</div>';
+}
+function deepGap(k, l){
+  if(k==="m"){
+    var sum = {}, n = {};
+    l.runs.forEach(function(r){ var g = MGROUP[deepScene(k, r).tag] || "yakinlik"; sum[g] = (sum[g]||0)+r.l; n[g] = (n[g]||0)+1; });
+    return '<h3>Konu Konu Başarın</h3><div class="dims">'+Object.keys(sum).map(function(g){ return [Math.round(sum[g]/(n[g]*2)*100), g]; })
+      .sort(function(a, b){ return a[0]-b[0]; }).map(function(x){ return deepBar(MGROUP_N[x[1]], x[0]); }).join("")+'</div>';
+  }
+  return '<h3>Bilmek ve Yapmak</h3><p class="muted">Sahnelerdeki kararların ile bugünkü gerçek durumun arasındaki fark.</p><div class="dims">'+QUIZ[k].dims.map(function(name, d){
+    var mine = l.runs.filter(function(r){ return deepScene(k, r).dim===d; });
+    var a = mine.length ? Math.round(mine.reduce(function(t, r){ return t+r.l; }, 0)/(mine.length*2)*100) : 0, b = (l.self[d]||0)*50;
+    var note = a-b>=25 ? 'Ne yapman gerektiğini biliyorsun; sıra bunu hayata geçirmekte.' :
+      (b-a>=25 ? 'Hazırlığın var; zor anda vereceğin cevabı biraz daha çalış.' :
+      (a+b>=150 ? 'Kararların da hazırlığın da güçlü.' : 'İkisi birbirine yakın; küçük adımlarla birlikte gelişebilir.'));
+    return deepBar(name, l.dims[d], 'Sahnede %'+a+', bugün %'+b+'. '+note);
+  }).join("")+'</div>';
+}
+function deepMoments(k, l){
+  var lost = l.runs.filter(function(r){ return r.l<2; }).sort(function(a, b){ return a.l-b.l; });
+  if(!lost.length) return '<h3>Zorlandığın Anlar</h3><p>Bu provada bütün sahnelerde en güçlü cevabı verdin. Kendine şu soruları da sor:</p><ul class="principles">'+
+    l.runs.slice(0, 3).map(function(r){ return '<li>'+esc(deepScene(k, r).reflect.replace(/^Kendine sor:\s*/, ""))+'</li>'; }).join("")+'</ul>';
+  return '<h3>Zorlandığın Anlar</h3>'+lost.map(function(r){
+    var s = deepScene(k, r), my = s.resp.filter(function(x){ return x.l===r.l; })[0], best = s.resp.filter(function(x){ return x.l===2; })[0];
+    return '<div class="dm"><b>'+esc(titleTR(s.title))+'</b><p class="dq">“'+esc(s.msg)+'”</p>'+
+      (my ? '<p><span class="dmk '+cls(r.l)+'">Senin cevabın</span> '+esc(my.t)+'</p><p class="muted">'+esc(my.why)+'</p>' : '')+
+      (best ? '<p><span class="dmk good">Daha güçlü cevap</span> '+esc(best.t)+'</p><p class="muted">'+esc(best.why)+'</p>' : '')+
+      '<p class="dr">'+esc(s.reflect)+'</p></div>';
+  }).join("");
+}
+/* 1. hafta ücretsiz plandır; kalan adımlar en zayıf boyuttan başlayarak sonraki üç haftaya dağılır. */
+function deepWeeks(k, l){
+  var all;
+  if(k==="m"){
+    var sum = {}, n = {};
+    l.runs.forEach(function(r){ var g = MGROUP[deepScene(k, r).tag] || "yakinlik"; sum[g] = (sum[g]||0)+r.l; n[g] = (n[g]||0)+1; });
+    all = Object.keys(MPLAN).sort(function(a, b){ return (n[a] ? sum[a]/n[a] : 3) - (n[b] ? sum[b]/n[b] : 3); }).map(function(g){ return MPLAN[g]; });
+  } else {
+    all = l.dims.map(function(v, d){ return [v, d]; }).sort(function(a, b){ return a[0]-b[0]; }).map(function(x){ return QUIZ[k].acts[x[1]]; });
+  }
+  var rest = [].concat.apply([], all).filter(function(t){ return l.plan.indexOf(t)<0; });
+  return '<h3>4 Haftalık Yol Haritan</h3><ol class="dw"><li><b>1. Hafta</b><p>Yukarıdaki üç adımlık planını tamamla.</p></li>'+[0,1,2].map(function(w){
+    var t = rest.slice(w*3, w*3+3);
+    return t.length ? '<li><b>'+(w+2)+'. Hafta</b><ul>'+t.map(function(x){ return '<li>'+esc(x)+'</li>'; }).join("")+'</ul></li>' : '';
+  }).join("")+'</ol>';
+}
+function deepBody(k){
+  var l = planOf(k);
+  return '<h2 class="sub" id="deeph">Derin Analizin</h2>'+deepGap(k, l)+deepMoments(k, l)+deepWeeks(k, l);
+}
+function deepOffer(){
+  var busy = state.adBonus, msg = state.adBonusMsg;
+  return '<div class="hilite deep-offer"><h2>Daha Derine İnmek İster misin?</h2>'+
+    '<p>Kısa bir reklam izleyerek bu sonucun derin analizini açabilirsin:</p>'+
+    '<ul><li>Konu konu güçlü ve zayıf yanların</li><li>Zorlandığın anlar ve daha güçlü cevaplar</li><li>4 haftalık yol haritan</li></ul>'+
+    '<button class="btn" data-act="deep"'+(busy ? ' disabled aria-disabled="true"' : '')+'>'+(busy ? 'Reklam açılıyor…' : 'Reklamı İzle, Analizi Aç')+'</button>'+
+    '<p class="muted">İsteğe bağlıdır; sonucun ve planın her durumda sende kalır.</p>'+
+    (msg ? '<p class="note ad-msg">'+esc(msg)+'</p>' : '')+'</div>';
+}
+/* Sonuç ekranındaki bölüm. Tarayıcıda (telefon köprüsü yokken) reklam teklifi çıkmaz. */
+function deepHtml(k){
+  if(!deepReady(k)) return '';
+  var l = planOf(k);
+  if(!l.deep && !adNative()) return '';
+  return '<section id="deep" data-k="'+k+'">'+(l.deep ? deepBody(k) : deepOffer())+'</section>';
+}
+/* Simülasyonun giriş sayfası: yalnızca daha önce açılmış analiz. */
+function deepSaved(k){
+  return deepReady(k) && planOf(k).deep ? '<details class="deep-saved"><summary>Son Sonucunun Derin Analizi</summary>'+deepBody(k)+'</details>' : '';
+}
+/* Yalnızca bu bölümü yeniler: sonuç ekranının tamamı çizilseydi ses ve sayaç yeniden oynardı. */
+function deepRefresh(k){
+  var box = document.getElementById("deep");
+  if(!box || box.getAttribute("data-k")!==k) return false;
+  box.innerHTML = planOf(k).deep ? deepBody(k) : deepOffer();
+  return true;
+}
+/* Reklam, teklif ekrana girince istenir; sonuca bakıp çıkan kullanıcı için boşa istek gönderilmez. */
+function deepWatch(){
+  state.adBonusMsg = "";
+  var box = document.querySelector(".deep-offer");
+  if(!box || !window.IntersectionObserver) return;
+  var io = new IntersectionObserver(function(es){
+    if(es.some(function(e){ return e.isIntersecting; })){ io.disconnect(); if(box.isConnected) adPreload(); }
+  });
+  io.observe(box);
+}
+function deepOpen(){
+  var box = document.getElementById("deep"); if(!box || state.adBonus) return;
+  var k = box.getAttribute("data-k"), l = planOf(k);
+  adBonus(function(ok){
+    if(ok){ l.deep = true; savePlan(k); }
+    if(!deepRefresh(k)) return;
+    if(!ok){ announce(state.adBonusMsg); var b = box.querySelector('[data-act="deep"]'); if(b) b.focus({preventScroll:true}); return; }
+    SFX.play("ok"); haptic("good"); announce("Derin analizin açıldı.");
+    var h = document.getElementById("deeph");
+    if(h){ h.setAttribute("tabindex", "-1"); h.focus({preventScroll:true}); h.scrollIntoView({block:"start"}); }
+  });
+  deepRefresh(k);
+}

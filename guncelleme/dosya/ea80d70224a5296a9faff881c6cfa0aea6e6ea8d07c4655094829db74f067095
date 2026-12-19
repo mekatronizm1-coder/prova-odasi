@@ -1,0 +1,411 @@
+/* ---------- Birlikte Oyna: evlilik simülasyonunu iki kişi kendi telefonlarında, kodla eşleşip oynar ----------
+   İnternet ve sunucu kullanılmaz; kodlar oyunun bütün bilgisini kendi içinde taşır.
+   - Davet kodu (EV-XXXX-XXX): hangi 8 sahnenin oynanacağı ve iki oyuncunun hangi sahne sürümünü (erkek/kadın) göreceği.
+   - Cevap kodu (CV-XXXXX): bir oyuncunun 8 cevabı ve oyundaki rolü.
+   Erkek ve kadın sürümündeki sahneler farklı konular olduğu için her sahnede biri konuşur, diğeri dinler:
+   konuşan kendi cevabını seçer, dinleyen "eşin hangi cevabı verse en iyi hissederdin?" sorusunu cevaplar.
+   Sırayla bir davet eden (A), bir katılan (B) konuşur. Sonda iki cevap yan yana açılır ve uyum puanı çıkar. */
+
+var DUO = null;               // {mask, gA, gB, role:"A"|"B", mine:[8], pname, partner:[8]|null, at}
+var DUO_N = 8;
+var B32 = "0123456789ABCDEFGHJKMNPQRSTVWXYZ";   // Crockford: I, L, O, U yok; karıştırılan harfler okunurken düzeltilir
+
+function loadDuo(){
+  try{
+    var d = JSON.parse(localStorage.getItem("prova-duo"));
+    if(d && duoValidMask(d.mask) && (d.role==="A" || d.role==="B") && Array.isArray(d.mine)){
+      DUO = { mask:d.mask, gA:d.gA==="f" ? "f" : "m", gB:d.gB==="f" ? "f" : "m", role:d.role,
+        mine:d.mine.slice(0, DUO_N).map(function(x){ return x===0||x===1||x===2 ? x : null; }),
+        pname:typeof d.pname==="string" ? cleanName(d.pname) : "",
+        partner:Array.isArray(d.partner) && d.partner.length===DUO_N ? d.partner.map(function(x){ return x|0; }) : null, at:+d.at||0 };
+    }
+  }catch(e){}
+}
+function saveDuo(){ try{ if(DUO) localStorage.setItem("prova-duo", JSON.stringify(DUO)); else localStorage.removeItem("prova-duo"); }catch(e){} }
+
+/* ---------- Kodlar ---------- */
+function duoHash(n){
+  var lo = n % 65536, hi = Math.floor(n / 65536);
+  var h = Math.imul(lo ^ 0x5bd1, 0x9E3779B1) ^ Math.imul(hi ^ 0x1b87, 0x85EBCA77);
+  h = Math.imul(h ^ (h >>> 15), 0x2C1B3C6D);
+  return (h >>> 27);                      // 0..31
+}
+function b32enc(n, len){ var s = ""; for(var i=0;i<len;i++){ s = B32.charAt(n % 32) + s; n = Math.floor(n / 32); } return s; }
+function b32dec(s){
+  var n = 0;
+  for(var i=0;i<s.length;i++){ var k = B32.indexOf(s.charAt(i)); if(k<0) return -1; n = n*32 + k; }
+  return n;
+}
+function codeClean(s, prefix){
+  s = String(s||"").toUpperCase().replace(/O/g,"0").replace(/[IL]/g,"1").replace(/[^0-9A-Z]/g,"");
+  if(s.indexOf(prefix)===0) s = s.slice(prefix.length);
+  return s;
+}
+function popcount(n){ var c = 0; while(n){ c += n % 2; n = Math.floor(n / 2); } return c; }
+function duoValidMask(m){ return typeof m==="number" && m>0 && m<16777216 && popcount(m)===DUO_N; }
+function duoSlots(mask){ var a = []; for(var i=0;i<24;i++) if(Math.floor(mask / Math.pow(2, i)) % 2) a.push(i); return a; }
+
+function inviteCode(d){
+  var p = (d.mask*2 + (d.gA==="f" ? 1 : 0))*2 + (d.gB==="f" ? 1 : 0);
+  var s = b32enc(p*32 + duoHash(p), 7);
+  return "EV-"+s.slice(0,4)+"-"+s.slice(4);
+}
+function readInvite(str){
+  var s = codeClean(str, "EV");
+  if(s.length!==7) return null;
+  var n = b32dec(s); if(n<0) return null;
+  var p = Math.floor(n / 32);
+  if(n % 32 !== duoHash(p)) return null;
+  var gB = p % 2 ? "f" : "m"; p = Math.floor(p / 2);
+  var gA = p % 2 ? "f" : "m"; var mask = Math.floor(p / 2);
+  return duoValidMask(mask) ? {mask:mask, gA:gA, gB:gB} : null;
+}
+function gameTag(d){ return duoHash(d.mask*4 + 1); }
+function answerCode(d){
+  var a = 0; for(var i=DUO_N-1;i>=0;i--) a = a*3 + (d.mine[i]||0);
+  var p = (a*2 + (d.role==="B" ? 1 : 0))*32 + gameTag(d);
+  return "CV-"+b32enc(p*32 + duoHash(p + 77777), 5);
+}
+function readAnswer(str, d){
+  var s = codeClean(str, "CV");
+  if(s.length!==5) return {err:"Cevap kodu 5 karakter olmalı (ör. CV-4M9XA)."};
+  var n = b32dec(s); if(n<0) return {err:"Kodda geçersiz bir karakter var."};
+  var p = Math.floor(n / 32);
+  if(n % 32 !== duoHash(p + 77777)) return {err:"Kod hatalı görünüyor; harfleri bir daha kontrol et."};
+  if(p % 32 !== gameTag(d)) return {err:"Bu cevap kodu başka bir davete ait. İkinizin de aynı davet koduyla oynadığından emin ol."};
+  p = Math.floor(p / 32);
+  var role = p % 2 ? "B" : "A"; p = Math.floor(p / 2);
+  if(role===d.role) return {err:"Bu senin kendi cevap kodun. Eşinin telefonunda çıkan kodu yaz."};
+  var ans = []; for(var i=0;i<DUO_N;i++){ ans.push(p % 3); p = Math.floor(p / 3); }
+  return {ans:ans};
+}
+
+/* ---------- Oyun ---------- */
+function duoNewMask(){
+  var pick = [];
+  [[0,3],[8,3],[16,2]].forEach(function(r){ pick = pick.concat(shuffle([0,1,2,3,4,5,6,7]).slice(0, r[1]).map(function(i){ return r[0]+i; })); });
+  return pick.reduce(function(m, i){ return m + Math.pow(2, i); }, 0);
+}
+function duoSpeaker(j){ return j % 2 ? "B" : "A"; }          // sırayla: davet eden, katılan, davet eden...
+function duoGender(d, role){ return role==="A" ? d.gA : d.gB; }
+function duoScene(d, j){                                       // j. sahnenin metni (konuşanın sürümünden)
+  var g = duoGender(d, duoSpeaker(j)), i = duoSlots(d.mask)[j];
+  return {i:i, g:g, s:(g==="m" ? SCEN_M : SCEN_F)[i]};
+}
+function duoDoneCount(d){ return d.mine.filter(function(x){ return x!==null && x!==undefined; }).length; }
+function duoName(){ return DUO && DUO.pname ? DUO.pname : "Eşin"; }
+
+function duoStart(){
+  var d = DUO, j = duoDoneCount(d);
+  if(j>=DUO_N){ adGate("duoEnd", "duoEnd:"+answerCode(d)); return; }
+  state.duo = true; state.dj = j;
+  if(j===DUO_N-1) adPreload();
+  var sc = duoScene(d, j);
+  if(duoSpeaker(j)===d.role){
+    // Konuşan sıra bende: normal evlilik sahnesi, kendi sürümümle.
+    SCENARIOS = sc.g==="m" ? SCEN_M : SCEN_F;
+    SCENES = sc.g==="m" ? SCENES_M : SCENES_F;
+    state.i = sc.i; state.lvl = 0;
+    beginScenario();
+  } else {
+    state.step = "dlisten"; state.dpick = null; state.aOrder = shuffle([0,1,2]);
+    render(); window.scrollTo(0,0);
+  }
+}
+function duoRecord(k){
+  DUO.mine[state.dj] = k; DUO.at = Date.now(); saveDuo();
+}
+function duoNext(){ duoStart(); }
+function duoExit(){ state.duo = false; setCast(); state.step = "duo"; render(); window.scrollTo(0,0); }
+
+function duoPct(d, mine){                                      // benim konuştuğum sahnelerdeki başarı
+  var tot = 0, n = 0;
+  for(var j=0;j<DUO_N;j++){
+    if(duoSpeaker(j)!==d.role || mine[j]===null || mine[j]===undefined) continue;
+    tot += duoScene(d, j).s.resp[mine[j]].l; n++;
+  }
+  return n ? Math.round(tot / (n*2) * 100) : 0;
+}
+function duoCompare(d){
+  var rows = [], sum = 0;
+  for(var j=0;j<DUO_N;j++){
+    var sc = duoScene(d, j), iSpeak = duoSpeaker(j)===d.role;
+    var said = sc.s.resp[iSpeak ? d.mine[j] : d.partner[j]], want = sc.s.resp[iSpeak ? d.partner[j] : d.mine[j]];
+    var diff = Math.abs(said.l - want.l);
+    sum += 2 - diff;
+    rows.push({j:j, s:sc.s, iSpeak:iSpeak, said:said, want:want, diff:diff});
+  }
+  return {rows:rows, pct:Math.round(sum / (DUO_N*2) * 100)};
+}
+
+/* ---------- Ekranlar ---------- */
+function duoCodeBox(label, code, act){
+  return '<div class="dcode"><span class="muted">'+label+'</span><b class="dc-v">'+code+'</b>'+
+    '<span class="dc-act"><button class="chip" data-act="'+act+'" data-v="share">Paylaş</button><button class="chip" data-act="'+act+'" data-v="copy">Kopyala</button></span></div>';
+}
+function renderDuo(){
+  buildPal();
+  var d = DUO, cur = '';
+  if(d){
+    var n = duoDoneCount(d), code = inviteCode(d);
+    var st = d.partner ? 'İkiniz de bitirdiniz.' : (n>=DUO_N ? 'Sen bitirdin; eşinin cevap kodunu bekliyorsun.' : n+' / '+DUO_N+' sahne oynandı.');
+    cur = '<h2 class="sub">Devam Eden Oyun</h2>'+
+      '<div class="duo-cur">'+duoCodeBox(d.role==="A" ? 'Davet kodun' : 'Katıldığın davet', code, "duoinv")+
+      '<p class="muted">'+(d.pname ? esc(d.pname)+' ile · ' : '')+st+'</p>'+
+      '<span class="hb-track" aria-hidden="true"><i style="--w:'+Math.round(n/DUO_N*100)+'%"></i></span>'+
+      '<div class="actions">'+(d.partner ? '<button class="btn" data-act="duocmp">Karşılaştırmayı Gör</button>' :
+        (n>=DUO_N ? '<button class="btn" data-act="duoend">Cevap Kodunu Gör</button>' : '<button class="btn" data-act="duoplay">'+(n ? 'Devam Et' : 'Oynamaya Başla')+'</button>'))+'</div></div>';
+  }
+  var other = CFG.me.gender==="m" ? "f" : "m", dg = state.dg || other;
+  $app.innerHTML =
+    '<div class="duo intro page acc-m">'+
+    '<div class="topr"><button class="navbtn home" data-act="duoback">← Evlilik</button>'+soundBtn()+'</div>'+
+    theatreHtml(stageHtml(PROVA, {fx:"hearts", loop:true, slate:""}))+
+    '<p class="eyebrow">İKİ TELEFON · 8 SAHNE · İNTERNETSİZ</p>'+
+    '<h1 class="title">Birlikte <em>Oyna</em></h1>'+
+    '<p class="lead">Eşinle ya da partnerinle aynı sahneleri kendi telefonlarınızda oynayın. Her sahnede biriniz konuşur, diğeriniz hangi cevabı duymak istediğini seçer. Sonda cevaplarınız yan yana açılır.</p>'+
+    '<label class="opt-label" for="dme">Senin adın</label>'+
+    '<input id="dme" class="tin" maxlength="20" autocomplete="off" spellcheck="false" value="'+escA(PROFILE.name)+'" placeholder="Adını yaz">'+
+    '<p class="muted">Eşine gönderdiğin mesajda ve sonuç ekranında bu ad görünür. Profil\'den de değiştirebilirsin.</p>'+
+    cur+
+    '<h2 class="sub">'+(d ? 'Yeni Oyun' : 'Nasıl Başlayalım?')+'</h2>'+
+    '<div class="duo-opt"><b>Davet Kodu Oluştur</b><span class="muted">Kodu eşine ver; ikiniz aynı sahneleri oynarsınız.</span>'+
+      '<div class="custom-row" role="group" aria-label="Eşinin cinsiyeti"><span class="opt-label">Eşin</span>'+
+      '<div class="seg"><button class="chip'+(dg==="f" ? ' on' : '')+'" data-act="duog" data-v="f" aria-pressed="'+(dg==="f")+'">Kadın</button>'+
+      '<button class="chip'+(dg==="m" ? ' on' : '')+'" data-act="duog" data-v="m" aria-pressed="'+(dg==="m")+'">Erkek</button></div></div>'+
+      '<label class="opt-label" for="dpn">Eşinin adı (isteğe bağlı)</label><input id="dpn" class="tin" maxlength="20" autocomplete="off" placeholder="Ör. Ayşe">'+
+      '<button class="btn" data-act="duonew">Davet Kodu Oluştur</button></div>'+
+    '<div class="duo-opt"><b>Koda Katıl</b><span class="muted">Eşinin verdiği davet kodunu yaz ya da gönderdiği mesajı olduğu gibi yapıştır; adı da kendiliğinden gelir.</span>'+
+      '<input id="dinv" class="tin code" maxlength="400" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="EV-XXXX-XXX">'+
+      '<label class="opt-label" for="djn">Eşinin adı (isteğe bağlı)</label><input id="djn" class="tin" maxlength="20" autocomplete="off" placeholder="Ör. Mert">'+
+      '<p class="derr" id="derr" role="alert"></p>'+
+      '<button class="btn" data-act="duojoin">Katıl</button></div>'+
+    (d ? '<p class="muted">Yeni bir oyun, devam eden oyunun yerini alır.</p>' : '')+
+    '<h2 class="kicker">Nasıl Çalışır?</h2>'+
+    '<ol class="steps">'+
+      '<li><span class="n">1</span><div><b>Kodla Eşleşin</b><span>Biriniz davet kodu oluşturur, diğeri koda katılır. Yan yanaysanız söylemeniz, uzaktaysanız mesajla göndermeniz yeter.</span></div></li>'+
+      '<li><span class="n">2</span><div><b>Aynı Sahneleri Oynayın</b><span>Sırayla biriniz konuşur ve cevabını seçer; diğeriniz eşinin hangi cevabı verse en iyi hissedeceğini seçer.</span></div></li>'+
+      '<li><span class="n">3</span><div><b>Kodları Değişin</b><span>Bitirince ikinizin telefonunda da kısa bir cevap kodu çıkar. Eşinin kodunu kendi telefonuna yaz ya da gönderdiği mesajı yapıştır.</span></div></li>'+
+      '<li><span class="n">4</span><div><b>Yan Yana Görün</b><span>Kim ne dedi, kim ne duymak istedi; uyum puanınız ve konuşmanız gereken sahneler.</span></div></li>'+
+    '</ol>'+
+    '<p class="fine">Kodlar yalnızca sahne seçimini ve cevap numaralarını taşır; adın kodun içinde yoktur, yalnızca Paylaş\'a bastığında oluşan mesajda yazar. Kodları ve mesajı yalnızca sen paylaşırsın.</p>'+
+    '</div>';
+  var me = document.getElementById("dme");
+  if(me) me.oninput = function(){ PROFILE.name = cleanName(me.value); saveProfile(); };
+  // Mesaj yapıştırılınca gönderenin adı "Eşinin adı" alanına yazılır; elle yazılmış ada dokunulmaz.
+  var inv = document.getElementById("dinv"), jn = document.getElementById("djn"), auto = "";
+  if(inv && jn) inv.oninput = function(){
+    var s = senderName(inv.value);
+    if(s && (!jn.value || jn.value===auto)){ jn.value = s; auto = s; }
+  };
+}
+/* Paylaşılan mesajın tamamı yapıştırılırsa içinden kod ve gönderenin adı ayıklanır. */
+function pickCode(str, prefix){
+  var m = (prefix==="EV" ? /EV-[0-9A-Z]{4}-[0-9A-Z]{3}/i : /CV-[0-9A-Z]{5}/i).exec(String(str||""));
+  return m ? m[0] : str;
+}
+function senderName(str){
+  var m = /G[öo]nderen:\s*(.+)$/i.exec(String(str||"").trim());
+  return m ? cleanName(m[1]) : "";
+}
+function duoNew(){
+  var other = CFG.me.gender==="m" ? "f" : "m", el = document.getElementById("dpn");
+  DUO = {mask:duoNewMask(), gA:CFG.me.gender, gB:state.dg || other, role:"A", mine:[null,null,null,null,null,null,null,null],
+    pname:el ? cleanName(el.value) : "", partner:null, at:Date.now()};
+  saveDuo(); haptic("good"); SFX.play("ding");
+  render(); window.scrollTo(0,0);
+  toast("Davet kodun hazır. Kodu eşine ver, sonra oynamaya başla.");
+}
+function duoJoin(){
+  var el = document.getElementById("dinv"), err = document.getElementById("derr"), nm = document.getElementById("djn");
+  var raw = el ? el.value : "";
+  var g = readInvite(pickCode(raw, "EV"));
+  if(!g){ if(err) err.textContent = "Bu davet kodu geçersiz. EV- ile başlayan 7 karakterli kodu bir daha kontrol et."; haptic("bad"); return; }
+  if(g.gB!==CFG.me.gender && err){
+    // Davet eden eşinin cinsiyetini farklı seçmiş olabilir; sahneler davetteki seçime göre gelir.
+    toast("Davet "+(g.gB==="f" ? "kadın" : "erkek")+" oyuncu için oluşturulmuş; sahneler buna göre gelecek.");
+  }
+  DUO = {mask:g.mask, gA:g.gA, gB:g.gB, role:"B", mine:[null,null,null,null,null,null,null,null],
+    pname:(nm ? cleanName(nm.value) : "") || senderName(raw), partner:null, at:Date.now()};
+  saveDuo(); haptic("good"); SFX.play("ding");
+  duoStart();
+}
+
+/* Dinleyen sıra: eşin konuşuyor; hangi cevabı duymak istediğini seç. */
+function renderDuoListen(){
+  var d = DUO, j = state.dj, sc = duoScene(d, j), s = sc.s, picked = state.dpick;
+  var h = '<div class="nav" id="nav">'+duoNavHtml()+'</div>'+duoGaugeHtml()+
+    '<div class="listen-card"><span class="lc-ey">Bu sahnede '+esc(duoName())+' konuşuyor, sen dinliyorsun</span>'+
+    '<div class="head"><span class="tag">'+esc(titleTR(s.tag))+'</span><h1>'+esc(titleTR(s.title))+'</h1></div>'+
+    '<div class="context"><span class="muted">Sahne onun gözünden:</span> '+esc(s.setup)+'</div>'+
+    '<div class="chat">'+chatRow("me", s.msg, "neutral", myName())+'</div></div>';
+  if(picked===null){
+    h += '<div class="q"><p class="step-title">'+esc(duoName())+' Hangi Cevabı Verse En İyi Hissederdin?</p></div><div class="opts" id="opts">';
+    state.aOrder.forEach(function(k){ h += '<button class="opt" data-k="'+k+'">'+esc(s.resp[k].t)+'</button>'; });
+    h += '</div>';
+  } else {
+    h += '<div class="chat">'+chatRow("p", s.resp[picked].t, "calm", duoName())+'</div>'+
+      '<div class="fb ok"><strong>Cevabın kaydedildi</strong>'+esc(duoName())+' bu sahnede ne dedi, sonda göreceksin.</div>'+
+      '<button class="btn" data-act="duonext">'+(duoDoneCount(d)>=DUO_N ? 'Sonucunu Gör' : 'Sonraki Sahne')+'</button>';
+  }
+  $app.innerHTML = h;
+  document.querySelectorAll(".opt").forEach(function(b){
+    b.onclick = function(){
+      if(state.step!=="dlisten" || state.choosing || state.dpick!==null) return;
+      state.choosing = true; markChoice(b); SFX.play("tap"); haptic("tap");
+      var at = state.dj;
+      setTimeout(function(){
+        state.choosing = false;
+        if(state.step!=="dlisten" || state.dj!==at) return;
+        state.dpick = parseInt(b.getAttribute("data-k"), 10);
+        duoRecord(state.dpick); SFX.play("send"); render();
+      }, choiceDelay());
+    };
+  });
+}
+function duoNavHtml(){
+  return '<span></span><span class="nav-r"><button class="navbtn" data-act="duoexit">Birlikte Oyna</button>'+soundBtn()+'</span>';
+}
+function duoGaugeHtml(){
+  var d = DUO, n = duoDoneCount(d), k = Math.min(state.dj, DUO_N-1);
+  var spk = duoSpeaker(k)===d.role;
+  return '<div class="bar"><span class="count">Birlikte · '+(k+1)+' / '+DUO_N+'</span>'+
+    '<div class="gauge" role="img" aria-label="'+n+' sahne tamamlandı"><i style="width:'+Math.round(n/DUO_N*100)+'%"></i></div>'+
+    '<span class="count">'+(spk ? 'Sen konuşuyorsun' : esc(duoName())+' konuşuyor')+'</span></div>';
+}
+
+function renderDuoEnd(){
+  buildPal();
+  var d = DUO, pct = duoPct(d, d.mine), code = answerCode(d);
+  $app.innerHTML =
+    '<div class="duo intro page acc-m">'+
+    '<div class="topr"><button class="navbtn home" data-act="duoexit">← Birlikte Oyna</button>'+soundBtn()+'</div>'+
+    theatreHtml(stageHtml(CELEB[0], {enter:true, slate:""}))+
+    '<p class="rlead">Sahneleri bitirdin</p>'+
+    '<div class="score" aria-label="Konuştuğun sahnelerde yüzde '+pct+' başarı">%'+pct+'<span> konuştuğun sahnelerde</span></div>'+
+    '<h2 class="sub">Şimdi Kodları Değişin</h2>'+
+    '<p class="muted">Bu kodu eşine ver. '+esc(duoName())+' bitirince onun telefonunda da bir cevap kodu çıkacak; onu aşağıya yaz ya da gönderdiği mesajı yapıştır.</p>'+
+    duoCodeBox("Senin cevap kodun", code, "duoans")+
+    '<label class="opt-label" for="dpc">Eşinin cevap kodu</label>'+
+    '<input id="dpc" class="tin code" maxlength="400" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="CV-XXXXX">'+
+    '<p class="derr" id="derr" role="alert"></p>'+
+    '<div class="actions"><button class="btn" data-act="duopcode">Karşılaştır</button></div>'+
+    '</div>';
+  SFX.play("flowers"); haptic("good");
+}
+function duoPartnerCode(){
+  var el = document.getElementById("dpc"), err = document.getElementById("derr");
+  var raw = el ? el.value : "";
+  var r = readAnswer(pickCode(raw, "CV"), DUO);
+  if(r.err){ if(err) err.textContent = r.err; haptic("bad"); return; }
+  if(!DUO.pname) DUO.pname = senderName(raw);
+  DUO.partner = r.ans; saveDuo();
+  adGate("duoCmp", "duoCmp:"+answerCode(DUO)+":"+DUO.partner.join(""));
+}
+
+function renderDuoCompare(){
+  buildPal();
+  var d = DUO, c = duoCompare(d), me = duoPct(d, d.mine), nm = duoName();
+  var them = (function(){ var t = 0, n = 0; for(var j=0;j<DUO_N;j++){ if(duoSpeaker(j)===d.role) continue; t += duoScene(d, j).s.resp[d.partner[j]].l; n++; } return n ? Math.round(t/(n*2)*100) : 0; })();
+  var tier = c.pct>=80 ? ["Birbirinizi Çok İyi Duyuyorsunuz", "Konuşan ne dediyse dinleyen çoğu zaman tam onu duymak istemiş. Bu uyumu zor anlarda da korumaya çalışın."] :
+    (c.pct>=55 ? ["Birbirinize Yakınsınız", "Çoğu sahnede beklentileriniz örtüşüyor. Ayrıştığınız sahneler, birbirinizi daha iyi tanımak için iyi bir başlangıç."] :
+    ["Konuşacak Çok Şeyiniz Var", "Birinizin söylediğiyle diğerinizin duymak istediği sık sık ayrışıyor. Bu kötü bir şey değil; aşağıdaki sahneleri birlikte açıp konuşun."]);
+  var rows = c.rows.map(function(r){
+    var who = r.iSpeak ? "Sen dedin" : nm+" dedi", lis = r.iSpeak ? nm+" duymak istedi" : "Sen duymak istedin";
+    var badge = r.diff===0 ? '<span class="dmatch good">Aynı</span>' : (r.diff===1 ? '<span class="dmatch ok">Yakın</span>' : '<span class="dmatch bad">Farklı</span>');
+    return '<li class="cmp-row"><div class="cr-h"><b>'+esc(titleTR(r.s.title))+'</b>'+badge+'</div>'+
+      '<p class="cr-l"><span class="pip '+cls(r.said.l)+'" aria-hidden="true"></span><span><small>'+esc(who)+'</small>'+esc(r.said.t)+'</span></p>'+
+      (r.diff ? '<p class="cr-l"><span class="pip '+cls(r.want.l)+'" aria-hidden="true"></span><span><small>'+esc(lis)+'</small>'+esc(r.want.t)+'</span></p>' :
+        '<p class="cr-l muted"><span class="pip good" aria-hidden="true"></span><span><small>'+esc(lis)+'</small>Tam olarak bunu.</span></p>')+'</li>';
+  }).join("");
+  var talk = c.rows.filter(function(r){ return r.diff>0; }).sort(function(a, b){ return b.diff - a.diff; }).slice(0, 3);
+  $app.innerHTML =
+    '<div class="duo intro page acc-m">'+
+    '<div class="topr"><button class="navbtn home" data-act="duoexit">← Birlikte Oyna</button>'+soundBtn()+'</div>'+
+    theatreHtml(stageHtml(CELEB[c.pct>=80 ? 2 : (c.pct>=55 ? 1 : 0)], {enter:true, slate:""}))+
+    '<p class="rlead">'+(PROFILE.name ? esc(PROFILE.name)+' ve ' : 'Sen ve ')+esc(nm)+'</p>'+
+    '<div class="score" aria-label="Uyumunuz yüzde '+c.pct+'">%'+c.pct+'<span> uyum</span></div>'+
+    '<h2 class="rtitle">'+tier[0]+'</h2><p>'+tier[1]+'</p>'+
+    '<div class="split"><div><b>%'+me+'</b><span>Sen konuştuğunda</span></div><div><b>%'+them+'</b><span>'+esc(nm)+' konuştuğunda</span></div></div>'+
+    (talk.length ? '<h2 class="sub">Birlikte Konuşun</h2><p class="muted">Bu sahnelerde birbirinize "neden bunu seçtin?" diye sorun:</p>'+
+      '<ul class="principles">'+talk.map(function(r){ return '<li><b>'+esc(titleTR(r.s.title))+'</b> '+esc(r.s.reflect)+'</li>'; }).join("")+'</ul>' : '')+
+    '<h2 class="sub">Sahne Sahne</h2><ul class="cmp-list">'+rows+'</ul>'+
+    '<div class="actions"><button class="btn" data-act="duoshare">Uyumumuzu Paylaş</button><button class="btn ghost" data-act="duoagain">Yeni Oyun</button></div>'+
+    '<p class="note">Uyum puanı; konuşanın seçtiği cevapla dinleyenin duymak istediği cevabın ne kadar örtüştüğünden hesaplanan bir egzersiz puanıdır. Asıl değerli olan, sonuçlara birlikte bakıp konuşmanızdır.</p>'+
+    '</div>';
+  SFX.play(c.pct>=55 ? "wedding" : "soft"); haptic(c.pct>=55 ? "good" : "ok");
+}
+
+/* Uyum kartı: tek başına oyunun sonuç kartıyla aynı tasarım (hazir-motor.js drawCard). */
+function duoShare(){
+  var d = DUO, c = duoCompare(d), nm = duoName(), me = PROFILE.name || "Ben";
+  var them = 0, n = 0;
+  for(var j=0;j<DUO_N;j++){ if(duoSpeaker(j)===d.role) continue; them += duoScene(d, j).s.resp[d.partner[j]].l; n++; }
+  them = n ? Math.round(them/(n*2)*100) : 0;
+  var same = c.rows.filter(function(r){ return r.diff===0; }).length;
+  var tier = c.pct>=80 ? "Birbirimizi çok iyi duyuyoruz" : (c.pct>=55 ? "Birbirimize yakınız" : "Konuşacak çok şeyimiz var");
+  shareCard({name:"", title:me+" ve "+nm, sub:"birlikte ne kadar uyumlusunuz?", ring:"uyum", pct:c.pct, tier:tier, acc:"acc-m",
+    dims:[[me+" konuşunca", duoPct(d, d.mine)], [nm+" konuşunca", them], ["Aynı cevap ("+same+" / "+DUO_N+")", Math.round(same/DUO_N*100)]],
+    foot:"Sen de eşinle dene: Prova Odası",
+    text:me+" ve "+nm+" olarak %"+c.pct+" uyumluyuz! Sen de eşinle dene: Prova Odası"});
+}
+
+/* ---------- Kod paylaşma ve kopyalama ---------- */
+function copyText(text){
+  function done(){ toast("Kopyalandı: "+text); }
+  function fallback(){
+    try{
+      var t = document.createElement("textarea"); t.value = text; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+      document.body.appendChild(t); t.select(); document.execCommand("copy"); document.body.removeChild(t); done();
+    }catch(e){ toast("Kopyalanamadı; kodu elle yaz: "+text); }
+  }
+  try{ if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback(); }catch(e){ fallback(); }
+}
+function shareText(text, code){
+  if(window.AndroidApp && window.AndroidApp.shareText){ try{ window.AndroidApp.shareText(text); return; }catch(e){} }
+  if(navigator.share){ navigator.share({text:text}).catch(function(){}); return; }
+  copyText(code);
+}
+function duoCodeAct(kind, how){
+  var code = kind==="inv" ? inviteCode(DUO) : answerCode(DUO);
+  var from = PROFILE.name ? " · Gönderen: "+PROFILE.name : "";
+  var text = (kind==="inv" ?
+    "Prova Odası'nda evliliğe birlikte hazırlanalım mı? Uygulamada Evlilik > Birlikte Oyna > Koda Katıl'a bu davet kodunu yaz ya da bu mesajı yapıştır: "+code :
+    "Prova Odası'nda sahneleri bitirdim. Birlikte Oyna ekranında eşinin cevap kodu kısmına bu kodu yaz ya da bu mesajı yapıştır: "+code)+from;
+  if(how==="copy") copyText(code); else shareText(text, code);
+}
+
+/* ---------- Yönlendirme ---------- */
+function duoRender(){
+  var s = state.step;
+  if(s==="duo"){ renderDuo(); return true; }
+  if(s==="dlisten"){ renderDuoListen(); return true; }
+  if(s==="duoEnd"){ renderDuoEnd(); return true; }
+  if(s==="duoCmp"){ renderDuoCompare(); return true; }
+  return false;
+}
+function duoAct(act, v){
+  if(act==="duo"){ state.duo = false; setCast(); state.step = "duo"; render(); window.scrollTo(0,0); return true; }
+  if(act==="duoback"){ state.step = "intro"; render(); window.scrollTo(0,0); return true; }
+  if(act==="duoexit"){ duoExit(); return true; }
+  if(act==="duog"){ state.dg = v; var nm = document.getElementById("dpn"), keep = nm ? nm.value : ""; render(); var n2 = document.getElementById("dpn"); if(n2) n2.value = keep; return true; }
+  if(act==="duonew"){ duoNew(); return true; }
+  if(act==="duojoin"){ duoJoin(); return true; }
+  if(act==="duoplay"){ duoStart(); return true; }
+  if(act==="duonext"){ duoNext(); return true; }
+  if(act==="duoend"){ state.step = "duoEnd"; render(); window.scrollTo(0,0); return true; }
+  if(act==="duopcode"){ duoPartnerCode(); return true; }
+  if(act==="duocmp"){ state.step = "duoCmp"; render(); window.scrollTo(0,0); return true; }
+  if(act==="duoshare"){ duoShare(); return true; }
+  if(act==="duoagain"){ state.step = "duo"; render(); window.scrollTo(0,0); return true; }
+  if(act==="duoinv"){ duoCodeAct("inv", v); return true; }
+  if(act==="duoans"){ duoCodeAct("ans", v); return true; }
+  return false;
+}
+/* Geri hareketi: birlikte oyunun ekranlarında bir üst ekrana döner. */
+function duoBack(){
+  var s = state.step;
+  if(s==="duo"){ state.step = "intro"; render(); window.scrollTo(0,0); return true; }
+  if(s==="dlisten" || s==="duoEnd" || s==="duoCmp" || (state.duo && (s==="resp" || s==="fb"))){ duoExit(); return true; }
+  return false;
+}

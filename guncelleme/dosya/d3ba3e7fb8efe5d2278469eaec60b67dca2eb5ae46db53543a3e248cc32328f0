@@ -1,0 +1,539 @@
+var $app = document.getElementById("app");
+var state = {};
+
+/* ---------- Ses efektleri (Web Audio ile üretilir, dosya gerekmez) ---------- */
+var SFX = (function(){
+  var ctx = null, out = null, on = true;
+  try{ on = localStorage.getItem("prova-sound")!=="0"; }catch(e){}
+  function ac(){
+    if(!on) return null;
+    if(!ctx){
+      var C = window.AudioContext || window.webkitAudioContext;
+      if(!C){ console.log("SFX: Web Audio yok"); return null; }
+      try{ ctx = new C(); }catch(e){ console.log("SFX: AudioContext açılamadı: "+e); return null; }
+      // Telefon hoparlöründe duyulsun diye sesi yükseltip sıkıştırıcıdan geçiriyoruz (cızırtı olmasın).
+      var comp = ctx.createDynamicsCompressor();
+      comp.threshold.value = -20; comp.knee.value = 12; comp.ratio.value = 4; comp.attack.value = .003; comp.release.value = .2;
+      out = ctx.createGain(); out.gain.value = 2.2;
+      out.connect(comp); comp.connect(ctx.destination);
+    }
+    if(ctx.state!=="running" && !document.hidden){
+      try{ var r = ctx.resume(); if(r && r.catch) r.catch(function(e){ console.log("SFX: resume reddedildi: "+e); }); }catch(e){}
+    }
+    return ctx;
+  }
+  // Android WebView sesi ancak bir dokunuş sırasında açar: ilk dokunuşta motoru açıp sessiz bir örnek çalıyoruz.
+  function unlock(){
+    if(window.AndroidSfx) return;
+    var c = ac(); if(!c) return;
+    try{
+      var b = c.createBuffer(1, 1, c.sampleRate), s = c.createBufferSource();
+      s.buffer = b; s.connect(c.destination); s.start(0);
+    }catch(e){}
+  }
+  ["touchstart","touchend","pointerdown","click"].forEach(function(ev){
+    document.addEventListener(ev, unlock, {capture:true, passive:true});
+  });
+  function tone(f, t0, dur, o){
+    o = o || {}; var c = ac(); if(!c) return;
+    var t = c.currentTime + (t0||0), osc = c.createOscillator(), g = c.createGain();
+    osc.type = o.type || "sine";
+    osc.frequency.setValueAtTime(f, t);
+    if(o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t+dur);
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(o.vol||.1, t+(o.att||.01));
+    g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+    if(o.lp){ var lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = o.lp; osc.connect(lp); lp.connect(g); }
+    else osc.connect(g);
+    g.connect(out);
+    osc.start(t); osc.stop(t+dur+.05);
+  }
+  function noise(t0, dur, o){
+    o = o || {}; var c = ac(); if(!c) return;
+    var t = c.currentTime + (t0||0), n = Math.ceil(c.sampleRate*dur);
+    var buf = c.createBuffer(1, n, c.sampleRate), d = buf.getChannelData(0);
+    for(var i=0;i<n;i++) d[i] = Math.random()*2-1;
+    var src = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = buf; bp.type = "bandpass"; bp.Q.value = o.q || 1;
+    bp.frequency.setValueAtTime(o.from||1000, t);
+    if(o.to) bp.frequency.exponentialRampToValueAtTime(o.to, t+dur);
+    g.gain.setValueAtTime(.0001, t);
+    g.gain.exponentialRampToValueAtTime(o.vol||.1, t+(o.att||.01));
+    g.gain.exponentialRampToValueAtTime(.0001, t+dur);
+    src.connect(bp); bp.connect(g); g.connect(out);
+    src.start(t); src.stop(t+dur+.05);
+  }
+  function arp(notes, step, dur, o, t0){ notes.forEach(function(f,i){ tone(f, (t0||0)+i*step, dur, o); }); }
+  function bell(f, t0){ tone(f, t0, 1.6, {vol:.06, att:.005}); tone(f*2.01, t0, .8, {vol:.02, att:.005}); }
+  var S = {
+    tap:      function(){ tone(1200,0,.05,{type:"triangle",to:900,vol:.05}); },
+    curtain:  function(){ noise(.15,1.05,{from:250,to:1800,q:.7,vol:.14,att:.4}); },
+    // Giriş perdesi: davul gümbürtüsü, perde hışırtısı, boru fanfarı ve büyük açılış akoru.
+    overture: function(){
+      for(var i=0;i<16;i++) tone(98, i*.06, .22, {to:92, vol:.025+i*.006});
+      noise(.1,1.1,{from:250,to:1800,q:.7,vol:.12,att:.5});
+      var brass = {type:"sawtooth",vol:.06,lp:1800,att:.02};
+      tone(392,1.0,.16,brass); tone(392,1.18,.12,brass); tone(523.25,1.32,.42,brass);
+      [261.63,329.63,392,523.25,659.25].forEach(function(f){ tone(f,1.8,1.8,{type:"sawtooth",vol:.032,lp:1500,att:.06}); });
+      tone(130.81,1.8,1.8,{type:"triangle",vol:.08,att:.04});
+      tone(98,1.8,.7,{to:88,vol:.16});
+      noise(1.8,1.4,{from:6500,q:.5,vol:.06});
+    },
+    // 1. perde ödülü: çiçek. Sıcak bir arpej ve parıltı.
+    flowers:  function(){
+      arp([523.25,659.25,783.99,1046.5,1318.5],.13,.9,{type:"triangle",vol:.08});
+      [2093,2637,3136].forEach(function(f,i){ tone(f,.75+i*.09,.35,{vol:.025}); });
+    },
+    // 2. perde ödülü: evlilik teklifi. Yumuşak akor, sonra “Evet!” anında yükselen arpej.
+    proposal: function(){
+      [349.23,440,523.25].forEach(function(f){ tone(f,0,1.5,{vol:.05,att:.35}); });
+      arp([523.25,659.25,783.99,1046.5,1318.5,1567.98],.07,.6,{type:"triangle",vol:.07},1.55);
+      for(var i=0;i<6;i++) tone(2093+i*220, 1.6+i*.06, .25, {vol:.02});
+    },
+    // 3. perde ödülü: düğün. Boru üçlemeleri, akor ve çanlar.
+    wedding:  function(){
+      var tr = {type:"sawtooth",vol:.055,lp:2000,att:.015};
+      [0,.13,.26].forEach(function(t){ tone(523.25,t,.12,tr); }); tone(523.25,.4,.5,tr);
+      [1.0,1.13,1.26].forEach(function(t){ tone(523.25,t,.12,tr); }); tone(523.25,1.4,.5,tr);
+      [329.63,392,523.25,659.25].forEach(function(f){ tone(f,2.0,1.6,{type:"sawtooth",vol:.03,lp:1600,att:.05}); });
+      tone(130.81,2.0,1.6,{type:"triangle",vol:.08});
+      bell(1046.5,2.0); bell(1318.5,2.35); bell(1567.98,2.7); bell(2093,3.05);
+      noise(2.0,1.2,{from:6500,q:.5,vol:.05});
+      for(var i=0;i<50;i++) noise(2.2+Math.random()*2.2, .035, {from:1800+Math.random()*1500,q:1.5,vol:.04+Math.random()*.05});
+    },
+    ding:     function(){ tone(880,0,.45,{vol:.08}); tone(1320,.08,.5,{vol:.06}); },
+    send:     function(){ tone(520,0,.1,{to:820,vol:.08}); },
+    good:     function(){ arp([523.25,659.25,783.99,1046.5],.09,.45,{type:"triangle",vol:.1}); },
+    ok:       function(){ tone(659.25,0,.28,{vol:.09}); tone(587.33,.16,.35,{vol:.08}); },
+    bad:      function(){ tone(311,0,.42,{type:"triangle",to:220,vol:.12}); tone(294,0,.42,{type:"triangle",to:208,vol:.09}); },
+    soft:     function(){ tone(440,0,.6,{vol:.07}); tone(554.37,.18,.7,{vol:.06}); },
+    // Film anları: iyi cevapta yumuşak bir konfeti patlangıcı ve inen parıltılar, riskli cevapta projektör tıkırtısı ve kısa bir sessiz film piyanosu.
+    alkis:    function(){
+      noise(0,.07,{from:900,to:320,q:.9,vol:.045}); tone(190,0,.09,{to:95,vol:.035});
+      [2093,1760,1975.53,1567.98,1760,1318.5].forEach(function(f,i){ tone(f,.08+i*.12,.45,{vol:.016,att:.004}); });
+    },
+    film:     function(){
+      for(var i=0;i<22;i++) noise(i*.075,.022,{from:2600,q:2.5,vol:.07});
+      [220,261.63,311.13].forEach(function(f){ tone(f,.1,1.1,{type:"triangle",vol:.05,att:.02}); });
+      for(var k=0;k<8;k++) tone(k%2 ? 293.66 : 311.13, 1.0+k*.09, .1, {type:"triangle",vol:.035});
+      tone(146.83,1.8,.9,{type:"triangle",vol:.06});
+    },
+    // Ana ekranda konu seçimi ve yeni simülasyonlarda sahne geçişi: hızlı bir hışırtı.
+    whoosh:   function(){ noise(0,.5,{from:400,to:3200,q:.8,vol:.12,att:.2}); tone(320,0,.4,{to:900,vol:.025,att:.15}); },
+    // Şehir sonucu: tren çuf çufu, düdük ve neşeli bir arpej.
+    train:    function(){
+      for(var i=0;i<8;i++) noise(i*.16,.11,{from:600,q:1.2,vol:.05+i*.012});
+      tone(740,1.3,.7,{type:"triangle",vol:.06,att:.04}); tone(932.33,1.3,.7,{type:"triangle",vol:.05,att:.04});
+      tone(740,2.1,.45,{type:"triangle",vol:.05,att:.03}); tone(932.33,2.1,.45,{type:"triangle",vol:.04,att:.03});
+      arp([523.25,659.25,783.99,1046.5,1318.5],.09,.7,{type:"triangle",vol:.08},2.7);
+      [2093,2637].forEach(function(f,i){ tone(f,3.2+i*.1,.3,{vol:.02}); });
+    },
+    // İş sonucu: kasa “çın” sesi, yükselen boru ve akor.
+    promo:    function(){
+      noise(0,.08,{from:5000,q:.8,vol:.1}); tone(2093,.02,.5,{vol:.05,att:.005}); tone(2637,.1,.6,{vol:.05,att:.005});
+      var tr = {type:"sawtooth",vol:.055,lp:2000,att:.015};
+      tone(392,.6,.12,tr); tone(523.25,.75,.12,tr); tone(659.25,.9,.12,tr); tone(783.99,1.05,.55,tr);
+      [261.63,329.63,392,523.25].forEach(function(f){ tone(f,1.7,1.5,{type:"sawtooth",vol:.03,lp:1600,att:.05}); });
+      tone(130.81,1.7,1.5,{type:"triangle",vol:.08});
+      bell(1046.5,1.7); bell(1567.98,2.0);
+      noise(1.7,1.0,{from:6500,q:.5,vol:.05});
+    }
+  };
+  document.addEventListener("visibilitychange", function(){
+    if(ctx){ if(document.hidden) ctx.suspend(); else if(on) ctx.resume(); }
+  });
+  return {
+    play: function(name){
+      if(!on || !S[name]) return;
+      // Android uygulamasında sesler yerel olarak (SoundPool) çalınır; tarayıcıda Web Audio kullanılır.
+      if(window.AndroidSfx){ try{ window.AndroidSfx.play(name); }catch(e){ console.log("SFX: "+name+" hata: "+e); } return; }
+      try{ S[name](); }catch(e){ console.log("SFX: "+name+" hata: "+e); }
+    },
+    isOn: function(){ return on; },
+    toggle: function(){
+      on = !on;
+      try{ localStorage.setItem("prova-sound", on ? "1" : "0"); }catch(e){}
+      if(!on && ctx) ctx.suspend();
+      return on;
+    }
+  };
+})();
+
+function soundBtn(){
+  var on = SFX.isOn();
+  // Emoji yerine çizgi simge: her telefonda aynı görünür.
+  var ic = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+
+    '<path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor" stroke-width="1.6"/>'+
+    (on ? '<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>' : '<path d="M16 9.5l5 5M21 9.5l-5 5"/>')+'</svg>';
+  return '<button class="navbtn snd" data-act="snd" aria-pressed="'+on+'" aria-label="'+(on?"Sesi kapat":"Sesi aç")+'">'+ic+'</button>';
+}
+function toggleSound(){
+  SFX.toggle();
+  document.querySelectorAll(".snd").forEach(function(b){ b.outerHTML = soundBtn(); });
+  var b = document.querySelector(".snd"); if(b && b.focus) b.focus();
+}
+// Seçenek düğmeleri ve perde kendi seslerini çalar; diğer düğmelere hafif tık sesi.
+document.addEventListener("click", function(e){
+  var b = e.target && e.target.closest ? e.target.closest("button") : null;
+  if(!b || b.disabled || b.classList.contains("opt") || b.classList.contains("mod") || b.id==="go") return;
+  SFX.play("tap");
+});
+
+/* Cevap seçiminde kısa vurgu: seçilen öne çıkar, diğerleri soluklaşır. */
+function reducedMotion(){ try{ return window.matchMedia("(prefers-reduced-motion: reduce)").matches; }catch(e){ return false; } }
+function choiceDelay(){ return reducedMotion() ? 120 : 480; }
+function markChoice(b){
+  document.querySelectorAll(".opt").forEach(function(o){ o.disabled = true; if(o!==b) o.classList.add("dim"); });
+  b.classList.add("chosen");
+}
+function shuffle(a){ a=a.slice(); for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;} return a; }
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function cls(l){ return l===2?"good":(l===1?"ok":"bad"); }
+/* Başlıklarda kelime başlarını Türkçe kurallarıyla büyütür; bağlaçlar küçük kalır. */
+function titleTR(s){
+  var small = {ve:1, ile:1, ya:1, da:1, de:1, veya:1, ki:1};
+  // Soru eki ayrı yazılır ve başlıkta da küçük kalır: "Pahalı mı?", "Hazır mısın?", "Gider miyim?"
+  var soru = /^m[ıiuü](s[ıiuü]n([ıiuü]z)?|y[ıiuü][mz]|d[ıiuü]r|l[ıiuü]|y[ıiuü]d[ıiuü])?[?!.,…]*$/;
+  return String(s).split(" ").map(function(w, i){
+    if(i>0 && (small[w.toLocaleLowerCase("tr")] || soru.test(w.toLocaleLowerCase("tr")))) return w;
+    var m = w.match(/[A-Za-zÇĞİÖŞÜçğıöşüâîû]/);
+    if(!m) return w;
+    return w.slice(0, m.index) + w.charAt(m.index).toLocaleUpperCase("tr") + w.slice(m.index+1);
+  }).join(" ");
+}
+function label(l){ return l===2?"İyi Yaklaşım":(l===1?"Fena Değil, Geliştirilebilir":"Riskli Tepki"); }
+
+/* ---------- Karakterler ---------- */
+var SKINS = [{n:"Çok açık",c:"#F6D3B5"},{n:"Açık",c:"#EDBB93"},{n:"Buğday",c:"#D99E73"},{n:"Bronz",c:"#B9774F"},{n:"Koyu",c:"#8E5A3A"},{n:"Çok koyu",c:"#5E3B27"}];
+var HAIRS = [{n:"Siyah",c:"#2A2430"},{n:"Koyu kahve",c:"#4A3326"},{n:"Kahve",c:"#6B4530"},{n:"Kestane",c:"#8B5A3C"},{n:"Sarı",c:"#D9B26A"},{n:"Kızıl",c:"#B4542F"},{n:"Gri",c:"#C9CDD3"}];
+var SHIRTS = [{n:"Petrol mavisi",c:"#2F6F8F"},{n:"Gül",c:"#C24F6B"},{n:"Yeşil",c:"#3F8F6B"},{n:"Hardal",c:"#C9922F"},{n:"Mor",c:"#7B6AA6"},{n:"Antrasit",c:"#3A4254"}];
+var HEIGHTS = [{n:"Kısa",s:.92},{n:"Orta",s:1},{n:"Uzun",s:1.09}];
+var STYLES = {m:["short","buzz","curly","long","bald"], f:["bob","long","ponytail","bun","curly","short","tesettur"]};
+var STYLE_N = {short:"Kısa",buzz:"Kazıtılmış",curly:"Kıvırcık",long:"Uzun",bald:"Saçsız",bob:"Küt",ponytail:"At kuyruğu",bun:"Topuz",tesettur:"Tesettür"};
+// Alt giysi renkleri ve tesettür (başörtüsü) renkleri
+var BOTTOMS = [{n:"Lacivert",c:"#2A3345"},{n:"Antrasit",c:"#3B3A55"},{n:"Kot mavisi",c:"#3E6A9A"},{n:"Bej",c:"#BFA77F"},{n:"Siyah",c:"#1F232C"},{n:"Bordo",c:"#7A2338"},{n:"Haki",c:"#6B7348"}];
+var HIJABS = [{n:"Bordo",c:"#8B2E45"},{n:"Lacivert",c:"#2E3F66"},{n:"Bej",c:"#D8C3A0"},{n:"Pudra",c:"#D98BA0"},{n:"Zümrüt",c:"#2F7A60"},{n:"Siyah",c:"#23222A"},{n:"Lila",c:"#9C88C4"},{n:"Gri",c:"#9AA3B0"}];
+var TOPS = [["short","Kısa kollu"],["long","Uzun kollu"]];
+var BOTTOM_T = [["pants","Pantolon"],["skirt","Etek","f"]];
+var FACES = [["none","Sade"],["glasses","Gözlüklü"],["freckles","Çilli"],["beard","Sakallı","m"],["mustache","Bıyıklı","m"],["earring","Küpeli","f"]];
+/* Yüz özellikleri birlikte seçilebilir; "glasses+beard" gibi "+" ile birleştirilmiş tek bir metin olarak saklanır.
+   Eski kayıtlardaki "beardmus" (sakal ve bıyık) sakal + bıyık olarak okunur. */
+function faceList(f){
+  var out = [];
+  String(f || "none").split("+").forEach(function(x){
+    if(x==="beardmus"){ out.push("beard", "mustache"); return; }
+    if(x && x!=="none") out.push(x);
+  });
+  return out;
+}
+function hasFace(f, x){ return faceList(f).indexOf(x)>=0; }
+/* Cinsiyete (ve tesettürde küpe olmamasına) uymayan özellikleri atar, sırayı FACES sırasına göre düzeltir. */
+function normFace(g, f, tes){
+  var l = faceList(f), ok = FACES.filter(function(x){ return x[0]!=="none" && (!x[2] || x[2]===g) && !(tes && x[0]==="earring") && l.indexOf(x[0])>=0; });
+  return ok.length ? ok.map(function(x){ return x[0]; }).join("+") : "none";
+}
+function toggleFace(g, f, x, tes){
+  if(x==="none") return "none";
+  var l = faceList(f), i = l.indexOf(x);
+  if(i>=0) l.splice(i, 1); else l.push(x);
+  return normFace(g, l.join("+"), tes);
+}
+var CFG = {
+  me:{gender:"m", skin:2, hairStyle:"short", hair:0, face:"none", h:1, shirt:0, top:"short", bottom:"pants", bcol:0, hijab:0},
+  p: {gender:"f", skin:1, hairStyle:"bob",   hair:2, face:"none", h:1, shirt:1, top:"short", bottom:"pants", bcol:1, hijab:0}
+};
+var PAL = {
+  me:{}, p:{},
+  mom:{skin:"#F0C09A", hair:"#C9CDD3", shirt:"#7B6AA6", pants:"#3B3A55", style:"bob", w:32, gender:"f"}
+};
+function buildPal(){
+  ["me","p"].forEach(function(k){
+    var c = CFG[k];
+    var tes = c.hairStyle==="tesettur";
+    PAL[k] = {skin:SKINS[c.skin].c, hair:HAIRS[c.hair].c, style:c.hairStyle, face:c.face, shirt:SHIRTS[c.shirt].c,
+              pants:BOTTOMS[c.bcol].c, w:(c.gender==="m"?36:32), h:HEIGHTS[c.h].s, gender:c.gender,
+              hijab:HIJABS[c.hijab].c, long:(tes || c.top==="long"), skirt:(c.gender==="f" && c.bottom==="skirt"), longSkirt:tes};
+  });
+}
+function faceOk(g, f){
+  if(typeof f!=="string") return false;
+  return faceList(f).every(function(x){
+    for(var i=0;i<FACES.length;i++){ if(FACES[i][0]===x) return !FACES[i][2] || FACES[i][2]===g; }
+    return false;
+  });
+}
+function saveCfg(){ try{ localStorage.setItem("prova-cfg", JSON.stringify(CFG)); }catch(e){} }
+function loadCfg(){
+  try{
+    var t = JSON.parse(localStorage.getItem("prova-cfg"));
+    ["me","p"].forEach(function(k){
+      var c = t && t[k];
+      if(c && SKINS[c.skin] && HAIRS[c.hair] && SHIRTS[c.shirt] && HEIGHTS[c.h] && (c.gender==="m"||c.gender==="f") &&
+         STYLES[c.gender].indexOf(c.hairStyle)>=0 && faceOk(c.gender,c.face)){
+        // Yeni alanlar (giysi türleri, alt giysi rengi, tesettür rengi) eski kayıtlarda yoksa varsayılan değer alır.
+        CFG[k] = {gender:c.gender, skin:c.skin, hairStyle:c.hairStyle, hair:c.hair, face:normFace(c.gender, c.face, c.hairStyle==="tesettur"), h:c.h, shirt:c.shirt,
+          top: c.top==="long" ? "long" : "short",
+          bottom: (c.bottom==="skirt" && c.gender==="f") ? "skirt" : "pants",
+          bcol: BOTTOMS[c.bcol] ? c.bcol : CFG[k].bcol,
+          hijab: HIJABS[c.hijab] ? c.hijab : 0};
+        if(CFG[k].hairStyle==="tesettur") CFG[k].top = "long";
+      }
+    });
+    if(CFG.me.gender===CFG.p.gender){ setGender("p", CFG.me.gender==="m" ? "f" : "m"); CFG.p.skin=CFG.p.skin; }
+  }catch(e){}
+}
+var MOODVAL = {angry:.1, sad:.18, upset:.26, worried:.36, neutral:.5, calm:.78, happy:.92, excited:.97};
+var MOODEMO = {angry:"😠", sad:"😢", upset:"🙁", worried:"😟", neutral:"😐", calm:"🙂", happy:"😊", excited:"🤩"};
+
+function faceSvg(m, fc, fem){
+  fc = fc || "#140D0B";
+  var st='stroke="'+fc+'" stroke-width="1.7" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  var brow, mouth, extra="";
+  // Coşkulu: kaşlar yukarıda, ağız kocaman açık gülüyor.
+  if(m==="excited"){ brow="M-9 -10Q-6 -13 -3 -10M3 -10Q6 -13 9 -10"; mouth="";
+    extra='<circle cx="-10" cy="4" r="3.2" fill="#F28B9B" opacity=".55"/><circle cx="10" cy="4" r="3.2" fill="#F28B9B" opacity=".55"/>'; }
+  else if(m==="happy"){ brow="M-9 -8Q-6 -11 -3 -8M3 -8Q6 -11 9 -8"; mouth="M-6 5Q0 12 6 5";
+    extra='<circle cx="-10" cy="4" r="3" fill="#F28B9B" opacity=".45"/><circle cx="10" cy="4" r="3" fill="#F28B9B" opacity=".45"/>'; }
+  else if(m==="calm"){ brow="M-9 -8Q-6 -10 -3 -8M3 -8Q6 -10 9 -8"; mouth="M-5 6Q0 10 5 6"; }
+  else if(m==="neutral"){ brow="M-9 -8L-3 -8M3 -8L9 -8"; mouth="M-5 7L5 7"; }
+  else if(m==="worried"){ brow="M-9 -6L-3 -9M3 -9L9 -6"; mouth="M-5 8Q0 6 5 8"; }
+  else if(m==="upset"){ brow="M-9 -6L-3 -9M3 -9L9 -6"; mouth="M-6 9Q0 3 6 9"; }
+  else if(m==="sad"){ brow="M-9 -6L-3 -9M3 -9L9 -6"; mouth="M-6 9Q0 3 6 9";
+    extra='<path d="M-8 3Q-10 8 -8 10Q-6 8 -8 3Z" fill="#7CC4F0" stroke="none"/>'; }
+  else { brow="M-9 -9L-3 -6M3 -6L9 -9"; mouth="M-6 9Q0 4 6 9";
+    extra='<circle cx="-11" cy="3" r="3.2" fill="#E0554F" opacity=".35"/><circle cx="11" cy="3" r="3.2" fill="#E0554F" opacity=".35"/>'; }
+  var eyes='<g class="eye"><ellipse cx="-6" cy="-1" rx="3" ry="2.7" fill="#fff"/><circle cx="-6" cy="-.6" r="1.7" fill="#140D0B"/></g>'+
+           '<g class="eye"><ellipse cx="6" cy="-1" rx="3" ry="2.7" fill="#fff"/><circle cx="6" cy="-.6" r="1.7" fill="#140D0B"/></g>';
+  var mst = fem ? st.replace(fc, "#B2364F") : st;
+  var lash = fem ? '<path d="M-8.7 -2.8L-10.8 -4.4M-8.2 -3.9L-9.6 -5.7M8.7 -2.8L10.8 -4.4M8.2 -3.9L9.6 -5.7" stroke="'+fc+'" stroke-width="1.2" stroke-linecap="round" fill="none"/>' : '';
+  // Ağız ayrı bir grupta: konuşurken (.talking) açılıp kapanır.
+  var mo = mouth ? '<path d="'+mouth+'" '+mst+'/>' : '<path d="M-6.5 4Q0 15 6.5 4Z" fill="#5A1E2A"/><path d="M-3 9.5Q0 12 3 9.5" fill="#F28B9B"/>';
+  return '<g>'+extra+eyes+lash+'<path d="'+brow+'" '+st+'/><g class="mouth">'+mo+'</g></g>';
+}
+
+function hairBack(st, col){
+  if(st==="bob") return '<path d="M-18 -4Q-18 -23 0 -23Q18 -23 18 -4L18 14Q18 18 12 18L-12 18Q-18 18 -18 14Z" fill="'+col+'"/>';
+  // Uzun saç: boynu kapatmadan yüzün iki yanından omuzlara dökülür.
+  if(st==="long") return '<g fill="'+col+'"><path d="M-18 -4Q-18 -24 0 -24Q18 -24 18 -4Z"/>'+
+    '<path d="M-17.5 -8Q-22.5 6 -21.5 21Q-21 30 -14.5 32Q-11.5 23 -12.5 11Q-13 3 -15 -3Z"/>'+
+    '<path d="M17.5 -8Q22.5 6 21.5 21Q21 30 14.5 32Q11.5 23 12.5 11Q13 3 15 -3Z"/></g>';
+  if(st==="ponytail") return '<path d="M12 -14Q36 -16 31 12Q28 24 20 26Q25 8 14 0Z" fill="'+col+'"/>';
+  if(st==="bun") return '<circle cx="0" cy="-24" r="8" fill="'+col+'"/>';
+  if(st==="curly") return '<g fill="'+col+'"><circle cx="-14" cy="-8" r="7"/><circle cx="14" cy="-8" r="7"/><circle cx="-10" cy="-17" r="7"/><circle cx="10" cy="-17" r="7"/><circle cx="0" cy="-20" r="7"/><circle cx="-17" cy="3" r="5"/><circle cx="17" cy="3" r="5"/></g>';
+  return '';
+}
+function hairFront(st, col){
+  if(st==="bald") return '';
+  if(st==="buzz") return '<path d="M-15 -5Q-15 -18 0 -18Q15 -18 15 -5Q8 -10 0 -10Q-8 -10 -15 -5Z" fill="'+col+'" opacity=".9"/>';
+  if(st==="short") return '<path d="M-16 -4Q-17 -21 0 -21Q17 -21 16 -4Q8 -12 -2 -11Q-10 -11 -16 -4Z" fill="'+col+'"/>';
+  if(st==="curly") return '<path d="M-15 -6Q-12 -17 0 -17Q12 -17 15 -6Q8 -12 0 -12Q-8 -12 -15 -6Z" fill="'+col+'"/>';
+  return '<path d="M-15 -5Q-14 -19 0 -19Q14 -19 15 -5Q6 -13 -2 -12Q-10 -12 -15 -5Z" fill="'+col+'"/>';
+}
+/* Tesettür: başı ve boynu saran, omuzlara inen örtü; yüz açık kalır. */
+var HIJAB_OUT = "M-18 0Q-19.5 -21.5 0 -21.5Q19.5 -21.5 18 0L19 18Q11 26 0 26Q-11 26 -19 18Z";
+var HIJAB_FACE = "M0 -15C9 -15 13 -8 13 1C13 10 7 15.5 0 15.5C-7 15.5 -13 10 -13 1C-13 -8 -9 -15 0 -15Z";
+function hijabHead(c, mood){
+  var hj = c.hijab || "#8B2E45", dk = shade(hj, -.22), out = "";
+  out += '<path d="'+HIJAB_OUT+'" fill="'+hj+'"/>';
+  out += '<circle r="16" fill="'+c.skin+'"/>';
+  out += '<path d="M.6 .6Q2.6 3.6 .2 4.7" fill="none" stroke="'+shade(c.skin,-.28)+'" stroke-width="1.2" stroke-linecap="round"/>';
+  out += faceSvg(mood, null, true);
+  if(hasFace(c.face,"freckles")) out += '<g fill="#B5714B" opacity=".75"><circle cx="-8" cy="4" r=".9"/><circle cx="-5.5" cy="6" r=".9"/><circle cx="8" cy="4" r=".9"/><circle cx="5.5" cy="6" r=".9"/></g>';
+  out += '<path fill-rule="evenodd" d="'+HIJAB_OUT+' '+HIJAB_FACE+'" fill="'+hj+'"/>';
+  out += '<path d="'+HIJAB_FACE+'" fill="none" stroke="'+dk+'" stroke-width="1.3"/>';
+  out += '<path d="M-12.5 10Q-7 20.5 0 21.5Q7 20.5 12.5 10M-15.5 16Q-9 23 -2 24" fill="none" stroke="'+dk+'" stroke-width="1.3" stroke-linecap="round" opacity=".8"/>';
+  if(hasFace(c.face,"glasses")) out += '<g fill="rgba(255,255,255,.18)" stroke="#2B2B35" stroke-width="1.3"><circle cx="-6" cy="-1" r="4.7"/><circle cx="6" cy="-1" r="4.7"/><path d="M-1.3 -1H1.3M-10.7 -1L-13 -2M10.7 -1L13 -2" fill="none"/></g>';
+  return out;
+}
+function headSvg(c, mood, acc){
+  if(c.style==="tesettur") return hijabHead(c, mood);
+  // Baret takılıyken saç çizilmez; baret başı tamamen örter.
+  var hc = c.hair, st = c.style || "short", out = "", hair = acc!=="helmet";
+  if(hair) out += hairBack(st, hc);
+  // Kulaklar, baş ve burun
+  out += '<circle cx="-15.6" cy="1.5" r="3.3" fill="'+c.skin+'"/><circle cx="15.6" cy="1.5" r="3.3" fill="'+c.skin+'"/>';
+  out += '<circle r="16" fill="'+c.skin+'"/>';
+  out += '<path d="M.6 .6Q2.6 3.6 .2 4.7" fill="none" stroke="'+shade(c.skin,-.28)+'" stroke-width="1.2" stroke-linecap="round"/>';
+  if(hasFace(c.face,"beard")) out += '<path d="M-13 5Q-13 17 0 18Q13 17 13 5Q10 12.5 0 12.5Q-10 12.5 -13 5Z" fill="'+hc+'"/>';
+  out += faceSvg(mood, null, c.gender==="f");
+  // Bıyık: burnun altında, üst dudağın üstünde
+  if(hasFace(c.face,"mustache")) out += '<path d="M-8.6 5.6Q-4.6 1.6 0 3.5Q4.6 1.6 8.6 5.6Q6.2 8.8 2.8 7.5Q1 6.8 0 5.8Q-1 6.8 -2.8 7.5Q-6.2 8.8 -8.6 5.6Z" fill="'+hc+'"/>';
+  if(hasFace(c.face,"freckles")) out += '<g fill="#B5714B" opacity=".75"><circle cx="-9" cy="3" r=".9"/><circle cx="-6" cy="5" r=".9"/><circle cx="-11" cy="5.5" r=".9"/><circle cx="9" cy="3" r=".9"/><circle cx="6" cy="5" r=".9"/><circle cx="11" cy="5.5" r=".9"/></g>';
+  if(hasFace(c.face,"glasses")) out += '<g fill="rgba(255,255,255,.18)" stroke="#2B2B35" stroke-width="1.3"><circle cx="-6" cy="-1" r="4.7"/><circle cx="6" cy="-1" r="4.7"/><path d="M-1.3 -1H1.3M-10.7 -1L-15.5 -2M10.7 -1L15.5 -2" fill="none"/></g>';
+  if(hasFace(c.face,"earring")) out += '<circle cx="-16.5" cy="3.5" r="2.2" fill="#E3B341"/><circle cx="16.5" cy="3.5" r="2.2" fill="#E3B341"/>';
+  if(hair) out += hairFront(st, hc);
+  // Meslek aksesuarları: baret ve koruyucu gözlük
+  if(acc==="helmet") out += '<path d="M-18 -7Q-18 -27 0 -27Q18 -27 18 -7Z" fill="#F2C230"/><rect x="-21" y="-9" width="42" height="4.5" rx="2.2" fill="#E0A800"/><rect x="-2.5" y="-28" width="5" height="12" rx="2.5" fill="#E0A800"/>';
+  if(acc==="goggles") out += '<rect x="-15" y="-17" width="30" height="7.5" rx="3.7" fill="#2F9E9F" opacity=".95"/><circle cx="-6.5" cy="-13.2" r="3.2" fill="#CFE8FF"/><circle cx="6.5" cy="-13.2" r="3.2" fill="#CFE8FF"/>';
+  return out;
+}
+function avatar(who, mood){
+  return '<svg viewBox="-26 -30 52 52" aria-hidden="true">'+headSvg(PAL[who], mood)+'</svg>';
+}
+
+/* Beş yapraklı tek çiçek */
+function bloom(cx, cy, col, mid){
+  var out = "";
+  for(var k=0;k<5;k++){
+    var an = k*Math.PI*2/5 - Math.PI/2;
+    out += '<circle cx="'+(cx+Math.cos(an)*3.4).toFixed(1)+'" cy="'+(cy+Math.sin(an)*3.4).toFixed(1)+'" r="2.9" fill="'+col+'"/>';
+  }
+  return out+'<circle cx="'+cx+'" cy="'+cy+'" r="2" fill="'+(mid||"#F6C84C")+'"/>';
+}
+/* Kâğıda sarılı, kurdeleli çiçek buketi; alt ucu elin içinde durur. */
+function bouquet(x, y){
+  return '<g transform="translate('+x+','+y+') scale(1.25)">'+
+    '<path d="M-3 4Q-17 -2 -15 -14Q-8 -6 -2 2Z" fill="#4E8F5B"/><path d="M3 4Q17 -2 15 -14Q8 -6 2 2Z" fill="#4E8F5B"/>'+
+    '<path d="M-7 -6L0 18M0 -10L0 18M7 -6L0 18" stroke="#3F7A4C" stroke-width="1.6"/>'+
+    bloom(-7,-7,"#E0556F")+bloom(7,-7,"#F28B9B")+bloom(0,-14,"#FFFFFF","#E3A72F")+bloom(0,-3,"#C24F6B")+
+    '<path d="M-11 1L11 1L2.5 22L-2.5 22Z" fill="#F7E6C4" stroke="#D9BE85" stroke-width=".8"/>'+
+    '<path d="M-7 1L-1 14M7 1L1 14" stroke="#E9D3A3" stroke-width=".8"/>'+
+    '<path d="M0 13L-6 9L-6 16Z M0 13L6 9L6 16Z" fill="#C24F6B"/><circle cx="0" cy="13" r="1.8" fill="#99334F"/>'+
+    '</g>';
+}
+
+/* Gövde aksesuarları: steteskop ve avukat cübbesinin beyaz yakası */
+function accBody(acc, wed){
+  if(wed) return "";
+  if(acc==="steth") return '<path d="M-7 -88Q-10 -72 0 -66Q10 -72 7 -88" fill="none" stroke="#3A4254" stroke-width="2"/><path d="M0 -66V-61" stroke="#3A4254" stroke-width="2"/><circle cx="0" cy="-58" r="3.4" fill="#B8C2CC" stroke="#3A4254" stroke-width="1.4"/>';
+  if(acc==="robe") return '<path d="M-6 -88L0 -72L6 -88Z" fill="#fff"/><path d="M-9 -88L-3 -58M9 -88L3 -58" stroke="#8B1E2E" stroke-width="2.6"/>';
+  return "";
+}
+/* Renk tonunu koyulaştırır (k<0) ya da açar (k>0); gölge ve vurgular için. */
+function shade(hex, k){
+  var n = parseInt(String(hex).replace("#",""), 16); if(isNaN(n)) return hex;
+  var f = function(v){ return Math.max(0, Math.min(255, Math.round(k<0 ? v*(1+k) : v+(255-v)*k))); };
+  return "#"+((1<<24)+(f((n>>16)&255)<<16)+(f((n>>8)&255)<<8)+f(n&255)).toString(16).slice(1);
+}
+/* Burnu öne (sağa) bakan ayakkabı */
+function shoe(x){
+  return '<path d="M'+(x-6)+' 2Q'+(x-6)+' -4 '+(x-1)+' -4H'+(x+3)+'Q'+(x+8.5)+' -4 '+(x+9.5)+' 0.5V2Z" fill="#1B2230"/>';
+}
+/* Etek: dizin altında biter (tesettürde bileğe kadar uzun); altında bacaklar ve ayakkabılar */
+function skirtSvg(c, col, sk){
+  var long = c.longSkirt, y = long ? -3 : -13, w = long ? 18 : 16.5;
+  return (long ? '' : '<rect x="-10" y="-15" width="6" height="14" rx="2" fill="'+sk+'"/><rect x="4" y="-15" width="6" height="14" rx="2" fill="'+sk+'"/>')+
+    shoe(-7)+shoe(7)+
+    '<path d="M-12.5 -48H12.5L'+w+' '+y+'Q0 '+(y+3)+' -'+w+' '+y+'Z" fill="'+col+'"/>'+
+    '<path d="M-4 -40L-6 '+(y+1)+'M4 -40L6 '+(y+1)+'" stroke="'+shade(col,-.2)+'" stroke-width="1.2" opacity=".7"/>';
+}
+function person(o){
+  var c=PAL[o.who], s=(o.s||1)*(PAL[o.who].h||1), d=(o.dir==="left")?-1:1, pose=o.pose||"stand", sh=c.shirt, sk=c.skin, a="";
+  var pants = c.pants, fem = c.gender==="f", wed = o.outfit==="wedding", acc = o.acc || c.acc;
+  if(acc==="robe" && !wed) sh = "#15171C";
+  if(wed){ sh = fem ? "#FFFFFF" : "#2A2F3A"; pants = fem ? "#F4F1F6" : "#1F232C"; }
+  // Kol iki parçadır: omuzdan dirseğe kumaş, dirsekten ele ten (uzun kolluda kumaş). Dirsek dışa ve aşağı doğru hafifçe kırılır.
+  var long = wed || acc==="robe" || c.long, fore = long ? sh : sk;
+  function arm(x1,y1,x2,y2){
+    var dx=x2-x1, dy=y2-y1, L=Math.sqrt(dx*dx+dy*dy)||1, nx=-dy/L, ny=dx/L, side=x1>=0?1:-1;
+    if(nx*side+ny*.6 < -nx*side-ny*.6){ nx=-nx; ny=-ny; }
+    var off=Math.min(6, L*.16), ex=((x1+x2)/2+nx*off).toFixed(1), ey=((y1+y2)/2+ny*off).toFixed(1);
+    return '<path d="M'+ex+' '+ey+'L'+x2+' '+y2+'" stroke="'+fore+'" stroke-width="7.4" stroke-linecap="round"/>'+
+           '<path d="M'+x1+' '+y1+'L'+ex+' '+ey+'" stroke="'+sh+'" stroke-width="10" stroke-linecap="round"/>'+
+           (long ? '' : '<circle cx="'+ex+'" cy="'+ey+'" r="4.6" fill="'+shade(sh,-.12)+'"/>')+
+           '<circle cx="'+x2+'" cy="'+y2+'" r="4.5" fill="'+sk+'"/>';
+  }
+  if(pose==="crossed"){ a = arm(-16,-78,7,-60)+arm(16,-78,-7,-58); }
+  else if(pose==="phone"){ a = arm(-17,-80,-22,-44)+'<circle cx="26" cy="-80" r="17" fill="#9FE3FF" opacity=".25"/>'+arm(17,-80,24,-74)+'<rect x="20" y="-92" width="10" height="17" rx="2" fill="#1E2430"/><rect x="21.5" y="-90" width="7" height="13" rx="1" fill="#9FE3FF"/>'; }
+  else if(pose==="tray"){ a = arm(-17,-80,18,-62)+arm(17,-80,32,-62)+'<rect x="12" y="-61" width="34" height="4" rx="2" fill="#8A93A6"/><rect x="17" y="-72" width="9" height="11" rx="2" fill="#fff"/><rect x="31" y="-72" width="9" height="11" rx="2" fill="#F4D08A"/>'; }
+  else if(pose==="point"){ a = arm(-17,-80,-22,-44)+arm(17,-80,42,-86); }
+  else if(pose==="open"){ a = arm(-17,-80,-23,-46)+arm(17,-80,36,-68); }
+  else if(pose==="sink"){ a = arm(-17,-80,18,-68)+arm(17,-80,27,-70); }
+  else if(pose==="tears"){ a = arm(-17,-80,-22,-44)+arm(17,-80,9,-94); }
+  else if(pose==="joy"){ a = arm(-17,-82,-35,-116)+arm(17,-82,35,-116); }
+  else if(pose==="wave"){ a = arm(-17,-80,-22,-44)+'<g>'+arm(17,-82,37,-114)+'<animateTransform attributeName="transform" type="rotate" values="0 17 -82;-16 17 -82;0 17 -82" dur="1.1s" repeatCount="indefinite"/></g>'; }
+  else if(pose==="flowers"){ a = arm(-17,-80,-22,-44)+arm(17,-80,38,-74)+bouquet(40,-99); }
+  else if(pose==="case"){ a = arm(-17,-80,-22,-44)+'<path d="M17 -50V-56H31V-50" fill="none" stroke="#8A5A0F" stroke-width="2.5"/><rect x="12" y="-50" width="24" height="36" rx="4" fill="#C9922F"/><rect x="12" y="-35" width="24" height="3" fill="#8A5A0F"/><circle cx="17" cy="-12" r="2.4" fill="#1B2230"/><circle cx="31" cy="-12" r="2.4" fill="#1B2230"/>'+arm(17,-80,24,-54); }
+  else if(pose==="brief"){ a = arm(-17,-80,-22,-44)+'<path d="M17 -46V-51H29V-46" fill="none" stroke="#2A1D14" stroke-width="2.5"/><rect x="10" y="-46" width="26" height="20" rx="3" fill="#4A3326"/><rect x="21" y="-40" width="4" height="5" rx="1" fill="#E3B341"/>'+arm(17,-80,23,-50); }
+  else if(pose==="ring"){ a = arm(-17,-80,-22,-44)+arm(17,-80,38,-82)+
+    '<rect x="36" y="-90" width="13" height="9" rx="2" fill="#B2364F"/><rect x="36" y="-96" width="13" height="5" rx="2" fill="#99334F"/>'+
+    '<circle cx="42.5" cy="-99" r="2.8" fill="none" stroke="#F4D06A" stroke-width="1.5"/><path d="M42.5 -106l1.3 2.6 2.6 1.3-2.6 1.3-1.3 2.6-1.3-2.6-2.6-1.3 2.6-1.3z" fill="#fff"/>'; }
+  else { a = arm(-17,-80,-22,-44)+arm(17,-80,22,-44); }
+  var ky = o.kneel ? 24 : 0;
+  var legs = o.kneel ?
+    '<rect x="-12" y="-18" width="10" height="16" rx="3" fill="'+pants+'"/><rect x="-32" y="-10" width="26" height="10" rx="4" fill="'+pants+'"/><ellipse cx="-32" cy="-1" rx="6" ry="3.5" fill="#1B2230"/>'+
+    '<rect x="-2" y="-18" width="22" height="10" rx="4" fill="'+pants+'"/><rect x="12" y="-14" width="10" height="14" rx="3" fill="'+pants+'"/><ellipse cx="20" cy="1" rx="9" ry="3.5" fill="#1B2230"/>' :
+    (c.skirt && !wed) ? skirtSvg(c, pants, sk) :
+    // Ayakta: hafifçe daralan paçalar ve burnu öne bakan ayakkabılar
+    '<rect x="-12.5" y="-48" width="25" height="9" rx="3" fill="'+pants+'"/>'+
+    '<path d="M-12.5 -42H-1L-2.6 -2H-10.8Z" fill="'+pants+'"/><path d="M1 -42H12.5L10.8 -2H2.6Z" fill="'+pants+'"/>'+
+    shoe(-7)+shoe(7);
+  var dress = wed && fem && !o.kneel ? '<path d="M-14 -60L14 -60L27 0L-27 0Z" fill="#FFFFFF" stroke="#E2DCE8"/>' : '';
+  var veil = wed && fem ? '<path d="M-6 -121Q-30 -96 -26 -56L-12 -56Q-16 -92 4 -119Z" fill="#FFFFFF" opacity=".8"/>' : '';
+  var suit = wed && !fem ? '<path d="M-6 -88L0 -74L6 -88Z" fill="#FFFFFF"/><path d="M-5 -86L0 -84L5 -86L5 -81L0 -83L-5 -81Z" fill="#B2364F"/>' : '';
+  var tx = c.w/2;
+  // Omuzlu, bele doğru hafifçe daralan gövde; V yaka ve kemer
+  var torso = 'M'+(-tx+5)+' -89Q'+(-tx)+' -89 '+(-tx)+' -82L'+(-tx+3)+' -48Q'+(-tx+3)+' -42 '+(-tx+9)+' -42L'+(tx-9)+' -42Q'+(tx-3)+' -42 '+(tx-3)+' -48L'+tx+' -82Q'+tx+' -89 '+(tx-5)+' -89Z';
+  var trim = (wed || acc==="robe") ? '' :
+    '<path d="M-5.5 -89.5L0 -81L5.5 -89.5Z" fill="'+sk+'"/><path d="M-6.5 -89L0 -79.5L6.5 -89" fill="none" stroke="'+shade(sh,-.22)+'" stroke-width="1.4" stroke-linejoin="round"/>'+
+    (dress ? '' : '<rect x="'+(-tx+3)+'" y="-46.5" width="'+(c.w-6)+'" height="3.4" rx="1.5" fill="'+shade(pants,-.35)+'"/>');
+  var from = o.x<180 ? -1 : 1;
+  var bd = ((o.x*7)%30)/10;
+  var outer = "actor"+(o.enter?" enter":"")+(o.leave?" leave":"");
+  var head = o.head || "headidle";
+  var react = o.react ? "react-"+o.react : "";
+  return '<g class="'+outer+'" style="--from:'+(from*70)+'px;--away:'+(-d*7)+'px;--bd:-'+bd.toFixed(1)+'s;--ed:'+(o.delay||0)+'s">'+
+    '<g class="'+react+'"><g class="breathe" style="transform-origin:'+o.x+'px 186px;animation-delay:-'+bd.toFixed(1)+'s">'+
+    '<g transform="translate('+o.x+',186) scale('+(d*s)+','+s+')">'+
+    '<ellipse cx="0" cy="2" rx="24" ry="4.5" fill="#000" opacity=".16"/>'+
+    legs+dress+
+    '<g transform="translate(0,'+ky+')">'+
+    '<path d="'+torso+'" fill="'+sh+'"/>'+trim+suit+accBody(acc, wed)+
+    a+
+    '<rect x="-4" y="-95" width="8" height="8" fill="'+sk+'"/><rect x="-4" y="-92.5" width="8" height="2.5" fill="'+shade(sk,-.16)+'"/>'+veil+
+    '<g transform="translate(0,-104)"><g class="'+head+'">'+headSvg(c,o.mood,acc)+'</g></g>'+
+    '</g></g></g></g></g>';
+}
+
+/* ---------- Efektler ---------- */
+function fxHearts(x,y,loop){
+  var c = loop ? "fx-float loop" : "fx-float";
+  return '<text class="'+c+'" style="--d:0s" x="'+(x-16)+'" y="'+y+'" font-size="14" fill="#E0556F">♥</text>'+
+         '<text class="'+c+'" style="--d:.6s" x="'+(x+2)+'" y="'+(y-8)+'" font-size="19" fill="#E0556F">♥</text>'+
+         '<text class="'+c+'" style="--d:1.2s" x="'+(x+22)+'" y="'+y+'" font-size="12" fill="#F28B9B">♥</text>';
+}
+function fxDots(x,y){
+  return '<g class="fx-pop"><ellipse cx="'+x+'" cy="'+y+'" rx="20" ry="11" fill="#fff" stroke="#D3DCE5"/>'+
+    '<circle cx="'+(x-9)+'" cy="'+y+'" r="2.6" fill="#55627A"/><circle cx="'+x+'" cy="'+y+'" r="2.6" fill="#55627A"/><circle cx="'+(x+9)+'" cy="'+y+'" r="2.6" fill="#55627A"/></g>';
+}
+function fxAnger(x,y){
+  return '<g class="fx-pop" transform="translate('+x+','+y+')" stroke="#D2454F" stroke-width="2.6" stroke-linecap="round" fill="none"><path d="M-9 -3Q-4 -4 -3 -9M3 -9Q4 -4 9 -3M9 3Q4 4 3 9M-3 9Q-4 4 -9 3"/></g>';
+}
+function fxThought(x,y,t){
+  return '<g class="fx-pop"><circle cx="'+(x-10)+'" cy="'+(y+19)+'" r="2.6" fill="#fff"/><circle cx="'+(x-5)+'" cy="'+(y+11)+'" r="4" fill="#fff"/>'+
+    '<ellipse cx="'+(x+8)+'" cy="'+(y-3)+'" rx="21" ry="13" fill="#fff" stroke="#D3DCE5"/>'+
+    '<text x="'+(x+8)+'" y="'+(y+2)+'" text-anchor="middle" font-size="15" font-weight="700" fill="#55627A">'+t+'</text></g>';
+}
+/* Konfeti: parçalar dönerek düşer ve sonunda yere (y 176-204) yatarak serilir, orada kalır.
+   loop: kutlama sahneleri için daha çok parça ve daha uzun, dağınık bir yağış. */
+function fxConfetti(loop){
+  var cols=["#E0556F","#E3A72F","#2F9E9F","#4A7FD0","#8E5BC4"], out="", n = loop ? 34 : 26;
+  for(var i=0;i<n;i++){
+    var x=8+((i*53)%344), y=8+((i*37)%70), ty=176+((i*13)%28), c=cols[i%5];
+    var d = loop ? (i%9)*.3 + (i%2)*.12 : (i%7)*.12, t = (loop ? 2.9 : 2.1) + (i%3)*.25;
+    out+='<g class="cf" style="--d:'+d.toFixed(2)+'s;--t:'+t.toFixed(2)+'s;--dy:'+(ty-y)+'px;--sx:'+(((i%5)-2)*7)+'px">'+
+      '<rect class="cf-p" style="--r0:'+((i*29)%90)+'deg;--r1:'+(78+(i*17)%25)+'deg" x="'+x+'" y="'+y+'" width="5" height="9" rx="1" fill="'+c+'"/></g>';
+  }
+  return out;
+}
+function fxPetals(){
+  var out="";
+  for(var i=0;i<14;i++){
+    var x=14+((i*67)%332), y=6+((i*29)%50);
+    out+='<ellipse class="fx-fall loop" style="--d:'+(i*0.27).toFixed(2)+'s" cx="'+x+'" cy="'+y+'" rx="3" ry="1.8" fill="'+(i%2?"#F28B9B":"#E0556F")+'"/>';
+  }
+  return out;
+}
+function fxSparkle(x,y){
+  var pts=[[0,0,1],[-14,10,.7],[13,-8,.8],[9,14,.6]], out="";
+  pts.forEach(function(p,i){
+    out+='<path class="twinkle" style="animation-delay:'+(i*.35)+'s" transform="translate('+(x+p[0])+','+(y+p[1])+') scale('+p[2]+')" d="M0 -6L1.6 -1.6L6 0L1.6 1.6L0 6L-1.6 1.6L-6 0L-1.6 -1.6Z" fill="#FFE9A8"/>';
+  });
+  return out;
+}
+function fxSay(x,y,t,delay){
+  return '<g class="fx-pop" style="animation-delay:'+delay+'s"><rect x="'+(x-26)+'" y="'+(y-14)+'" width="52" height="24" rx="12" fill="#fff" stroke="#D3DCE5"/>'+
+    '<path d="M'+(x-4)+' '+(y+10)+'L'+x+' '+(y+17)+'L'+(x+4)+' '+(y+10)+'Z" fill="#fff"/>'+
+    '<text x="'+x+'" y="'+(y+3)+'" text-anchor="middle" font-size="12" font-weight="700" fill="#B2364F">'+t+'</text></g>';
+}
+
