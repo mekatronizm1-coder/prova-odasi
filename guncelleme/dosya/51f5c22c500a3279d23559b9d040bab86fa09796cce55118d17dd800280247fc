@@ -1,0 +1,104 @@
+/* Uygulamayı başlatır. Betikler index.html'deki sırayla yüklenir; içerik dosyaları (js/veri) bu dosyadan önce gelir. */
+
+/* Android uygulaması sayfayı file:// yerine https://appassets.androidplatform.net adresinden açar.
+   Bu adrese geçilmeden önceki deneme kurulumlarında kayıtlar file:// adresinde tutuluyordu; onlar
+   ilk açılışta assets/tasi.html ile okunup buraya bir kez taşınır.
+   Bu cihazda aynı adla yeni bir kayıt varsa ona dokunulmaz. */
+(function(){
+  if(!(window.AndroidApp && window.AndroidApp.takeLegacy)) return;
+  try{
+    var s = window.AndroidApp.takeLegacy(); if(!s) return;
+    var o = JSON.parse(s);
+    Object.keys(o).forEach(function(k){
+      if(/^(hazir|prova)-/.test(k) && typeof o[k]==="string" && localStorage.getItem(k)===null) localStorage.setItem(k, o[k]);
+    });
+  }catch(e){ console.log("Eski kayıtlar taşınamadı: "+e); }
+})();
+
+/* Her ekran çiziminden sonra Android'e geri tuşunun sayfada bir işi olup olmadığını bildir (Android 13+ geri hareketi). */
+var drawScreen = render;
+render = function(){ drawScreen(); adLeave(); notifyBack(); focusScreen(); };
+
+/* Ekran okuyucu için: yeni bir ekrana geçilince odak silinen eski düğmede kalmasın; yeni ekranın başlığına,
+   cevap verildiyse geri bildirime taşınır. Aynı ekranın içindeki yenilemelerde (seçim, açma/kapama) odak yerinde kalır. */
+var lastScreen = "";
+function focusScreen(){
+  var key = [state.step, state.qstep, state.q, state.i, state.qi, state.dj, state.dpick===null || state.dpick===undefined ? "" : "p"].join("|");
+  if(key===lastScreen) return;
+  var first = !lastScreen; lastScreen = key;
+  var a = document.activeElement;
+  if(first || (a && (a.tagName==="INPUT" || a.tagName==="TEXTAREA"))) return;
+  var t = document.querySelector("#app .fb") || document.querySelector("#app h1") || document.querySelector("#app h2");
+  if(!t) return;
+  t.setAttribute("tabindex", "-1");
+  try{ t.focus({preventScroll:true}); }catch(e){ t.focus(); }
+}
+
+loadProfile();
+loadQP();
+loadCfg();
+loadProg();
+loadDuo();
+buildPal();
+setCast();
+$app.addEventListener("click", onAppClick);
+init();
+if(!PROFILE.done){ state.step = "profile"; render(); }
+/* Sayfa sorunsuz açıldı: telefon derlemesiz indirilen içeriği onaylar ve yeni içerik var mı bakar (Icerik.java / WebViewController.swift).
+   Buraya gelinmezse (betik hatası) telefon birkaç saniye sonra uygulamanın içindeki dosyalara döner. */
+try{ if(window.AndroidApp && window.AndroidApp.icerikHazir) window.AndroidApp.icerikHazir(); }catch(e){}
+
+/* Mağaza ekran görüntüleri için ekran seçici: index.html#ekran=hub, #ekran=career, #ekran=intro:city, #ekran=scene:med ...
+   Yalnızca önizleme içindir; hiçbir şeyi kaydetmez. */
+(function(){
+  var m = /^#ekran=(\w+)(?::(\w+))?(?::(\w+))?/.exec(location.hash || "");
+  if(!m) return hideSplash();
+  var sp = document.getElementById("splash"); if(sp) sp.parentNode.removeChild(sp);
+  saveQP = function(){}; saveProfile = function(){}; saveCfg = function(){}; saveProg = function(){};
+  // #ekran=an:good|ok|bad -> evlilik sahnesinde cevaptan hemen sonraki film anı (hareketler durdurulmaz)
+  // #ekran=an:good:med -> aynısı, verilen simülasyonun ilk sahnesinde
+  if(m[1]==="an"){
+    PROFILE.name = "Deniz"; PROFILE.done = true;
+    var lv = {good:2, ok:1, bad:0}[m[2]] || 0;
+    if(m[3]){
+      var q = m[3]; state.q = q; qp(q).pick = drawPick(QUIZ[q]); qp(q).runs = []; state.qi = 0;
+      state.step = "qscene"; state.qstep = "resp"; state.fresh = false; state.aOrder = [2,0,1]; render();
+      var qs = curScen(), qk = qs.resp.findIndex(function(r){ return r.l===lv; });
+      document.querySelector('.opt[data-k="'+qk+'"]').click();
+      window.scrollTo(0,0);
+      return;
+    }
+    startLevel(0); state.fresh = false; render();
+    var sc = SCENARIOS[state.i];
+    var kk = sc.resp.findIndex(function(r){ return r.l===lv; });
+    [].slice.call(document.querySelectorAll(".opt")).filter(function(b){ return +b.getAttribute("data-k")===kk; })[0].click();
+    window.scrollTo(0,0);
+    return;
+  }
+  // Görüntüde hareketler bitmiş hâliyle görünsün: animasyonlar anında sona, sayaçlar son değerine atlar.
+  var st = document.createElement("style");
+  st.textContent = "*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;transition:none!important}.stage.cam::before,.stage.cam::after{display:none}";
+  document.head.appendChild(st);
+  var T = 0; window.requestAnimationFrame = function(f){ T += 5000; return setTimeout(function(){ f(T); }, 0); };
+  PROFILE.name = "Deniz"; PROFILE.done = true;
+  var w = m[1], k = m[2];
+  if(w==="hub" || w==="career" || w==="results") state.step = w;
+  else if(w==="intro"){ state.q = k; state.step = "qintro"; }
+  else if(w==="scene"){ state.q = k; qp(k).pick = drawPick(QUIZ[k]); qp(k).runs = []; state.qi = 0; state.step = "qscene"; state.qstep = "resp"; state.fresh = false; state.aOrder = [2,0,1]; }
+  else if(w==="end"){ state.q = k; var Q = QUIZ[k]; state.qend = {pct:84, scenePct:88, selfPct:75, dims:[92,75,88,63], scores:Q.pool.slice(0,8).map(function(s, i){ return {id:i, dim:s.dim, tag:s.tag, title:s.title, total:[2,2,1,2,2,1,2,2][i]}; })}; state.step = "qend"; }
+  else if(w==="profile") state.step = "profile";
+  // #ekran=hubplan -> ana ekranda plan kartı; #ekran=duo -> Birlikte Oyna karşılaştırması (örnek cevaplarla)
+  else if(w==="hubplan"){
+    var cq = qp("city"), cd = [78, 61, 74, 70];
+    cq.best = 72; cq.last = {pct:72, dims:cd, plan:makePlan(QUIZ.city, cd), done:[true,false,false], at:Date.now(), remind:0, hide:false};
+    cq.seen = QUIZ.city.pool.slice(0, 8).map(function(s){ return s.title; });
+    state.step = "hub";
+  }
+  else if(w==="duo"){
+    saveDuo = function(){};
+    DUO = {mask:[0,2,5,9,12,14,17,21].reduce(function(a, i){ return a + Math.pow(2, i); }, 0), gA:CFG.me.gender, gB:CFG.me.gender==="m" ? "f" : "m",
+      role:"A", mine:[2,2,1,2,2,2,1,2], pname:"Ayşe", partner:[2,1,2,2,0,2,2,2], at:0};
+    state.step = "duoCmp";
+  }
+  render();
+})();
