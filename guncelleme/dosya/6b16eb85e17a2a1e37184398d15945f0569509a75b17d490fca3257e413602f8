@@ -20,6 +20,12 @@ function qLen(k){ var p = qp(k).pick; return p ? p.length : (anyResult() ? PER :
 
 function escA(s){ return esc(s).replace(/"/g,"&quot;"); }
 
+/* Genel kullanım sayımı (Firebase Analytics, yalnızca telefon uygulamasında 1.2 ve sonrası): kullanıcı hangi adımda bırakıyor?
+   Buraya ASLA cevap, sonuç, ad ya da seçilen konu yazılmaz (gizlilik politikası böyle söz veriyor); yalnızca adım adı ve sırası. */
+function track(name, o){
+  try{ if(window.AndroidApp && window.AndroidApp.track) window.AndroidApp.track("prova_"+name, JSON.stringify(o || {})); }catch(e){}
+}
+
 /* ---------- Profil ---------- */
 var PROFILE = {name:"", done:false, focus:""};
 var PROFILE_SC = ov(mk("sokak", { loc:"Profil", me:{x:180,dir:"right",pose:"wave",mood:"happy"}, p:{x:400,dir:"left",pose:"stand",mood:"happy"}, alt:"Seçtiğin görünüşle karakterin." }), {solo:true});
@@ -346,7 +352,36 @@ function openMod(btn, k){
 }
 
 /* ---------- Profil ekranı ---------- */
+/* İlk açılış: form yerine tek dokunuşla konu seçilir ve o simülasyonun sayfası açılır (kullanıcıların çoğu formda çıkıyordu).
+   Ad ve görünüş isteğe bağlıdır: "Önce Karakterimi Hazırla" aşağıdaki profil formunu açar. */
+function welcoming(){ return !PROFILE.done && !state.pform; }
+function genderHtml(g){
+  return '<div class="custom-row" role="group" aria-label="Karakterin"><span class="opt-label">Karakterin</span>'+chipsHtml("gender", [["m","Erkek"],["f","Kadın"]], g)+'</div>';
+}
+function renderWelcome(){
+  buildPal(); state.tab = "me";
+  $app.innerHTML =
+    '<div class="setup profile welcome page">'+
+    '<div class="topr">'+soundBtn()+'</div>'+
+    '<div class="brand"><span class="logo">'+logoSvg()+'</span><h1>Prova <em>Odası</em></h1></div>'+
+    '<h2 class="sub">Hangi Karara Hazırlanıyorsun?</h2>'+
+    '<p class="muted">Birini seç, 4 kısa sahnede ne kadar hazır olduğunu gör. Yaklaşık 3 dakika sürer.</p>'+
+    '<div id="panel">'+panelHtml()+'</div>'+
+    '<div class="wl">'+FOCUS.filter(function(f){ return f[0]!=="none"; }).map(function(f){
+      return '<button class="wl-b" data-act="wgo" data-v="'+f[0]+'"><span class="ic" aria-hidden="true">'+icon(f[0])+'</span><b>'+f[1]+'</b><span class="go" aria-hidden="true">→</span></button>';
+    }).join("")+'</div>'+
+    '<div class="actions"><button class="btn ghost" data-act="wgo" data-v="none">Bütün Konulara Bak</button><button class="btn ghost" data-act="wform">Önce Karakterimi Hazırla</button></div>'+
+    '<p class="note">Cevapların yalnızca bu cihazda saklanır. Adını ve görünüşünü istediğin zaman Profil\'den ayarlayabilirsin.</p>'+
+    '</div>';
+}
+function welcomeGo(k){
+  PROFILE.focus = k; PROFILE.done = true; saveProfile(); saveCfg();
+  track("karsilama_secim", {tur:k==="none" ? "hepsi" : "konu"});
+  if(k==="none"){ haptic("good"); return goHub(); }
+  openMod(null, k);
+}
 function renderProfile(){
+  if(welcoming()) return renderWelcome();
   buildPal(); state.tab = "me";
   var first = !PROFILE.done;
   if(state.custom===undefined) state.custom = !first;
@@ -474,6 +509,7 @@ function qRestart(){ var p = qp(state.q); p.pick = null; p.runs = []; p.self = {
 function qBegin(){
   state.step = "qscene"; state.qstep = "resp"; state.qPick = null; state.fresh = true;
   state.aOrder = shuffle([0,1,2]);
+  track("sahne", {no:state.qi+1, toplam:qLen(state.q)});
   if(state.qi===qLen(state.q)-1) adPreload();
   render(); window.scrollTo(0,0);
 }
@@ -665,6 +701,7 @@ function qFinish(){
     planDone:p.last.plan.filter(function(_, i){ return p.last.done[i]; }).length} : null;
   markSeen(state.q, sc);
   var firstEver = !anyResult();
+  track("bitti", {toplam:sc.length, ilk:firstEver ? 1 : 0});
   if(p.last && p.last.remind) cancelReminder(state.q);
   if(p.best===null || pct>p.best) p.best = pct;
   p.last = {pct:pct, dims:dims, plan:makePlan(Q, dims), done:[false,false,false], at:Date.now(), remind:0, runs:deepRuns(sc), self:selfVals, deep:false};
@@ -803,18 +840,22 @@ function toast(msg){
   setTimeout(function(){ t.classList.add("out"); setTimeout(function(){ if(t.parentNode) t.parentNode.removeChild(t); }, 400); }, 4200);
 }
 
-/* ---------- Uygulama içi puanlama: iki simülasyon bitince, iyi bir sonuçtan sonra bir kez ---------- */
+/* ---------- Uygulama içi puanlama: ilk iyi sonuçtan (simülasyon ya da geçilen evlilik perdesi) sonra bir kez ---------- */
 function maybeAskReview(pct){
   if(!(window.AndroidApp && window.AndroidApp.askReview) || pct<60) return;
   try{ if(localStorage.getItem("hazir-review")) return; }catch(e){ return; }
-  var done = LIFE.concat(CAREER).filter(function(k){ return qp(k).best!==null; }).length + (marriageBest() ? 1 : 0);
-  if(done<2) return;
-  try{ localStorage.setItem("hazir-review", "1"); }catch(e){}
-  setTimeout(function(){ if(state.step==="qend"){ try{ window.AndroidApp.askReview(); }catch(e){} } }, 2600);
+  var ekran = state.step;
+  setTimeout(function(){
+    if(state.step!==ekran || state.adBonus) return;   // ekrandan çıkıldıysa ya da reklam açıksa sonraki iyi sonuç beklenir
+    try{ if(localStorage.getItem("hazir-review")) return; localStorage.setItem("hazir-review", "1"); window.AndroidApp.askReview(); }catch(e){}
+  }, 2600);
 }
 
 /* ---------- Ayarlar ---------- */
-var APP_VERSION = "1.1", CONTACT = "mekatronizm1@gmail.com";
+/* Derlemesiz içerik eski uygulamalara da gider: sürümü telefon bildirir; bildiremeyen uygulama 1.1'dir. */
+var APP_VERSION = "1.2";
+try{ if(window.AndroidApp) APP_VERSION = window.AndroidApp.appVersion ? String(window.AndroidApp.appVersion()) : "1.1"; }catch(e){}
+var CONTACT = "mekatronizm1@gmail.com";
 function settingsBtn(){
   return '<button class="navbtn snd" data-act="settings" aria-label="Ayarlar"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+
     '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>';
@@ -1043,6 +1084,8 @@ function hazirAct(act, v, b){
     if(PROFILE.done) saveProfile();
     return true;
   }
+  if(act==="wgo"){ welcomeGo(v); return true; }
+  if(act==="wform"){ state.pform = true; render(); window.scrollTo(0,0); return true; }
   if(act==="pskip"){ saveProfileAndGo(true); return true; }
   if(act==="qstart"){ qStart(); return true; }
   if(act==="qrestart" || act==="qagain"){ qRestart(); return true; }
@@ -1066,7 +1109,10 @@ window.appBack = function(){
   if(m){ m.parentNode.removeChild(m); notifyBack(); return true; }
   var s = state.step;
   if(s==="hub") return false;
-  if(s==="profile" && !PROFILE.done) return false;
+  if(s==="profile" && !PROFILE.done){
+    if(!state.pform) return false;
+    state.pform = false; render(); window.scrollTo(0,0); return true;
+  }
   if(adBack()) return true;
   if(duoBack()) return true;
   if(s==="privacy"){ state.step = "settings"; render(); window.scrollTo(0,0); return true; }

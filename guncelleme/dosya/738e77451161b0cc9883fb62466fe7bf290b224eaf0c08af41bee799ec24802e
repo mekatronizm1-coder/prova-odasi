@@ -1,4 +1,0 @@
-/* Derlemesiz içerik güncellemesi: bu sayfa dosyalarının sürümü. tools/guncelleme-yayinla.ps1 her yayında "surum"u bir artırır.
-   "kopru": sayfanın beklediği telefon köprüsü (Icerik.java ve WebViewController.swift içindeki KOPRU). Sayfa yeni bir telefon
-   özelliği kullanmaya başlarsa üçü birlikte artırılır; eski uygulamalar o güncellemeyi almaz, mağaza sürümünü bekler. */
-var ICERIK = {surum: 4, kopru: 1};

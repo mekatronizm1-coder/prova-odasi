@@ -81,6 +81,7 @@ function beginScenario(){
   var s = SCENARIOS[state.i];
   state.step = "resp"; state.respPick = null; state.fresh = true;
   state.aOrder = shuffle(s.resp.map(function(_,k){return k;}));
+  if(!state.duo) track("sahne", {no:prog().runs[state.lvl].length+1, toplam:levelLen(state.lvl)});
   if(!state.duo && prog().runs[state.lvl].length===levelLen(state.lvl)-1) adPreload();
   render(); window.scrollTo(0,0);
 }
@@ -121,6 +122,7 @@ function marriagePlan(scores){
 }
 function finishLevel(){
   var p = prog(), L = state.lvl, sc = p.runs[L], pct = levelPct(sc), pass = pct>=PASS;
+  track("bitti", {toplam:sc.length, ilk:anyResult() ? 0 : 1});
   p.plan = {plan:marriagePlan(sc), done:[false,false,false], pct:pct, at:Date.now(), hide:false, runs:deepRuns(sc), self:[], deep:false};
   if(p.best[L]===null || pct>p.best[L]) p.best[L] = pct;
   if(pass && L<2 && p.unlocked<L+1) p.unlocked = L+1;
@@ -276,6 +278,7 @@ function panelHtml(){
     '<button class="chip" data-act="tab" data-v="p" aria-pressed="'+(k==="p")+'">Eşin</button></div>';
   // İlk açılışta yalnız ad ve cinsiyet istenir; görünüş ayrıntıları isteyene açılır.
   // Cinsiyet ve Görünüş, kutu olmadan, aynı biçimde iki ayrı bölüm olarak durur.
+  if(state.step==="profile" && welcoming()) return genderHtml(g);
   if(state.step==="profile" && !state.custom){
     return h +
       '<div class="custom-row" role="group" aria-label="Cinsiyet"><span class="opt-label">Cinsiyet</span>'+chipsHtml("gender", [["m","Erkek"],["f","Kadın"]], g)+'</div>'+
@@ -559,6 +562,7 @@ function renderLevelEnd(){
     '<ul class="rows">'+rows+'</ul>'+ extra +
     '<div class="actions">'+buttons+'</div>'+
     '<p class="note">Bu yüzde, sahnelerde verdiğin cevaplardan hesaplanan bir egzersiz puanıdır. Gerçek hazırlığın göstergesi değildir. Asıl prova, eşinle birbirinizin nasıl duymak istediğini konuşmaktır.</p>';
+  if(e.pass) maybeAskReview(e.pct);
   deepWatch();
 }
 
