@@ -146,6 +146,7 @@ function gaugeHtml(){
 function render(){
   // Ana ekran, profil, sonuçlar ve diğer simülasyonların ekranları js/hazir-motor.js içinde.
   if(hazirRender()) return;
+  if(gunRender()) return;
   if(duoRender()) return;
   if(adRender()) return;
   if(state.step==="intro") return renderIntro();
@@ -401,6 +402,7 @@ function onAppClick(e){
   var act = b.getAttribute("data-act"), v = b.getAttribute("data-v");
   if(act==="snd") return toggleSound();
   if(hazirAct(act, v, b)) return;
+  if(gunAct(act)) return;
   if(duoAct(act, v)) return;
   if(adAct(act)) return;
   if(act==="open" && state.step==="intro") return openCurtain(b);
@@ -558,7 +560,7 @@ function renderLevelEnd(){
     '<p class="muted">Bu perdede en çok zorlandığın konulara göre seçildi. Yaptıkça işaretle; ana ekranda da durur.</p>'+planList(p.plan, "m")+deepHtml("m") : '';
   $app.innerHTML =
     '<div class="topr">'+homeBtn()+soundBtn()+'</div>'+
-    stage + head + weakTxt + plan +
+    stage + head + weakTxt + egHtml("m", p.plan && p.plan.runs) + plan +
     '<ul class="rows">'+rows+'</ul>'+ extra +
     '<div class="actions">'+buttons+'</div>'+
     '<p class="note">Bu yüzde, sahnelerde verdiğin cevaplardan hesaplanan bir egzersiz puanıdır. Gerçek hazırlığın göstergesi değildir. Asıl prova, eşinle birbirinizin nasıl duymak istediğini konuşmaktır.</p>';

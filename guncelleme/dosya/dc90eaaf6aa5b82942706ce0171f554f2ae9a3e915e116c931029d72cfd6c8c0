@@ -102,6 +102,10 @@
 .hilite{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:14px 16px;margin:14px 0 4px;display:flex;flex-direction:column;gap:4px}
 .hilite .hl{font-family:var(--serif);font-size:1.3rem;font-weight:600;line-height:1.2}
 .hilite .btn{align-self:flex-start;margin-top:6px}
+.eg .eg-n{margin-top:6px;padding-top:10px;border-top:1px solid var(--line)}
+.eg .eg-i{font-weight:600}
+.gun-card{margin-top:10px}
+.gun-end{margin-top:16px}
 .hilite p{margin:0}
 .rlist{display:grid;gap:10px}
 .rrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--surface);border:1.5px solid var(--line);border-radius:18px;padding:10px 14px 10px 10px}

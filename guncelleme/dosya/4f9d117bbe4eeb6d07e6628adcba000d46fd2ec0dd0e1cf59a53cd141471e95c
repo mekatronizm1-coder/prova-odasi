@@ -370,7 +370,7 @@ function duoCodeAct(kind, how){
   var code = kind==="inv" ? inviteCode(DUO) : answerCode(DUO);
   var from = PROFILE.name ? " · Gönderen: "+PROFILE.name : "";
   var text = (kind==="inv" ?
-    "Prova Odası'nda evliliğe birlikte hazırlanalım mı? Uygulamada Evlilik > Birlikte Oyna > Koda Katıl'a bu davet kodunu yaz ya da bu mesajı yapıştır: "+code :
+    "Prova Odası'nda evliliğe birlikte hazırlanalım mı? Uygulama: "+SITE+" · Uygulamada Evlilik > Birlikte Oyna > Koda Katıl'a bu davet kodunu yaz ya da bu mesajı yapıştır: "+code :
     "Prova Odası'nda sahneleri bitirdim. Birlikte Oyna ekranında eşinin cevap kodu kısmına bu kodu yaz ya da bu mesajı yapıştır: "+code)+from;
   if(how==="copy") copyText(code); else shareText(text, code);
 }

@@ -1,0 +1,62 @@
+/* Kişisel yorum: sonuç ekranında "Cevaplarında Öne Çıkan". Zayıf cevapların ortak eğilimini bulur (acele, erteleme, susma ...).
+   EG[simülasyon][sahne başlığı] = iki harf: riskli cevabın (l:0) ve orta cevabın (l:1) eğilimi. Harfler EG_T içinde.
+   Yeni sahne eklerken buraya da bir satır ekle; etiketi olmayan sahne yorumda sayılmaz.
+   Yorum yalnızca kayıtlı cevaplardan (last.runs) telefonda üretilir, hiçbir yere gönderilmez. Kişiliği değil, bu provadaki cevapları anlatır. */
+var EG_T = {
+  a:{t:"Hızlı Karar Vermek", d:"Birden çok sahnede, bilgi toplamadan harekete geçen cevabı seçtin.", n:"Büyük bir adımdan önce kendine bir gece ve cevaplanacak tek bir soru ver."},
+  e:{t:"Sonraya Bırakmak", d:"Birden çok sahnede, sorunu görüp çözümünü ileri bir tarihe bıraktın.", n:"Ertelediğin konuya bugün bir tarih ve on dakikalık bir ilk adım yaz."},
+  k:{t:"İçinde Tutmak", d:"Birden çok sahnede, söylemen ya da sorman gereken şeyi içinde tuttun.", n:"Zor konuşmaya tek cümleyle başla: 'Sana bir şey söylemek istiyorum, benim için kolay değil.'"},
+  h:{t:"Zorluğu Hafife Almak", d:"Birden çok sahnede, 'bir şey olmaz' diyerek riski ya da hazırlığı küçümsedin.", n:"Karar vermeden önce sor: Bu yolda en çok ne ters gidebilir, o zaman ne yaparım?"},
+  s:{t:"Sert Çıkmak", d:"Birden çok sahnede, gerilince suçlayan ya da kapıyı kapatan cevabı seçtin.", n:"Gerildiğinde önce karşındakinin söylediğini kendi cümlenle tekrar et, sonra cevap ver."},
+  u:{t:"Başkasına Göre Karar Vermek", d:"Birden çok sahnede, kendi isteğini söylemeden başkasının beklentisine uydun.", n:"Cevap vermeden önce 'Ben ne istiyorum?' sorusunu yaz, sonra karşındakini dinle."},
+  y:{t:"Her Şeyi Tek Başına Taşımak", d:"Birden çok sahnede, yardım istemek yerine yükü tek başına üstlendin.", n:"Bu hafta bir işi birine devret ya da birinden açıkça yardım iste."},
+  p:{t:"Çabuk Umudunu Kesmek", d:"Birden çok sahnede, tek bir zorluktan büyük bir sonuç çıkarıp geri çekildin.", n:"Zor bir anda 'Bu bana ne öğretti?' diye sor; kararı ertesi güne bırak."},
+  b:{t:"İyi Başlayıp Yarım Bırakmak", d:"Birden çok sahnede, doğru yeri gördün ama planı somut bir adıma bağlamadın.", n:"Planına kim, ne zaman ve ne kadar sorularının cevabını ekle."}
+};
+/* runs: [{t: sahne başlığı, l: 0-2}]. Döner: null (etiket yok) ya da {good}, {one, title}, {top, n, titles}. */
+function egFind(k, runs){
+  var map = EG[k] || {}, w = {}, n = {}, ti = {}, lost = 0, known = 0;
+  (runs || []).forEach(function(r){
+    if(r.l===2) return;
+    lost++;
+    var c = (map[r.t] || "").charAt(r.l); if(!EG_T[c]) return;
+    known++; w[c] = (w[c]||0) + (r.l===0 ? 2 : 1); n[c] = (n[c]||0)+1; (ti[c] = ti[c] || []).push(r.t);
+  });
+  if(!(runs || []).length) return null;
+  if(!lost) return {good:true};
+  if(!known) return null;
+  // Önce en çok tekrar eden, eşitlikte daha riskli cevaplarda görülen eğilim gelir.
+  var top = Object.keys(w).sort(function(a, b){ return (n[b]-n[a]) || (w[b]-w[a]); })[0];
+  return n[top]>=2 ? {top:top, n:n[top], titles:ti[top]} : {one:top, title:ti[top][0]};
+}
+function egHtml(k, runs){
+  var e = egFind(k, runs); if(!e) return '';
+  var q = function(t){ return '“'+esc(titleTR(t).replace(/[“”]/g, ""))+'”'; }, body;
+  if(e.good) body = '<b class="hl">Dengeli ve Hazırlıklı</b><p>Bu provadaki bütün sahnelerde dinleyen, bilgi toplayan ve somut adım atan cevabı seçtin.</p>'+
+    '<p class="eg-n"><b>Sıradaki adım:</b> Aynı cevapları gerçek hayatta verebilir misin? En zor gelen sahneyi bir yakınınla sesli prova et.</p>';
+  else if(e.top){ var T = EG_T[e.top];
+    body = '<b class="hl">'+T.t+'</b><p>'+T.d+'</p><p class="muted">Bu eğilim '+e.n+' sahnede görüldü: '+e.titles.slice(0, 3).map(q).join(", ")+(e.titles.length>3 ? ' ve diğerleri' : '')+'.</p>'+
+      '<p class="eg-n"><b>Bunu dene:</b> '+T.n+'</p>';
+  } else { var O = EG_T[e.one];
+    body = '<b class="hl">Tekrarlayan Bir Eğilim Yok</b><p>'+q(e.title)+' sahnesindeki cevabın <b class="eg-i">'+O.t.toLocaleLowerCase("tr")+'</b> eğilimine yakındı. Tek bir an bir alışkanlık sayılmaz; yeniden denediğinde tekrarlıyor mu, ona bak.</p>'+
+      '<p class="eg-n"><b>Bunu dene:</b> '+O.n+'</p>';
+  }
+  return '<h2 class="sub">Cevaplarında Öne Çıkan</h2><div class="hilite eg">'+body+'</div>';
+}
+var EG = {
+  m:{"Ortak hesaptan harcama":"sb", "Annenin yorumu":"he", "Görünmeyen yük":"hb", "Unutulan yıldönümü":"kp", "“Bir şeyim yok”":"sk", "Gelen mesaj":"sk", "Kötü bir iş günü":"ah", "Şehir değiştirme teklifi":"su", "Yaz izni nerede?":"su", "Arkadaşa anlatılan kavga":"su", "Yalnız kalmak isteyen eş":"sk", "Söylenmemiş kart borcu":"sy", "Yine yatağın üstünde":"sk", "Pastane hayali":"sa", "Bayram kimde?":"hb", "Yemekte telefon":"sb", "Eşinin terfisi":"sk", "Üç haftalık sır":"sk", "Ağzından kaçan söz":"sk", "Sesler yükseliyor":"sk", "Hastanede bir ay":"sy", "Gitmeyen misafir":"su", "Ev arkadaşı gibiyiz":"eh", "Saklanan kahve":"ss"},
+  city:{"Neden gitmek istiyorsun?":"ah", "Kira iki katı":"ke", "Tatildeki şehir":"ah", "Bugün kapora verin":"ae", "Orada nasıl geçineceksin?":"ah", "Annenin itirazı":"sk", "Kapıdaki davet":"ke", "Üçüncü ay krizi":"pk", "Maaş yüzde yirmi fazla":"hh", "Kombi bozuldu":"as", "Haritada yakın görünüyordu":"hh", "Eski binalar ve kış havası":"hp", "Doğum günü daveti":"pk", "Babanın kontrolleri":"kp", "Başkasının hayali":"ub", "Evden işe, işten eve":"ke", "Kamyon, depozito, emlakçı":"eb", "Makbuza gerek yok":"hk", "Faturalar hep sende":"sk", "Videolarda harika görünüyor":"hu", "Gündüz sakin, gece başka":"ha", "Adres hâlâ eski evde":"eb", "Sevgilin gelemiyor":"sk", "Fotoğraftan öğrenmesinler":"ke", "Gece yarısı matkap":"sk", "Üç yıldır gelecek yıl":"pe", "Ya pişman olursam?":"ak", "Olmadı mı demek bu?":"ue"},
+  job:{"Son damla mı?":"ah", "Teklifsiz istifa":"aa", "Hiç kullanmadığın program":"ab", "Neden ayrılıyorsunuz?":"sb", "Beklenenden düşük teklif":"sa", "Kal, zam yapalım":"ab", "Devir teslim":"hh", "İlk ay geri bildirimi":"su", "Sıfırdan başlamak":"hh", "Başka ekipte açık pozisyon":"su", "İki teklif":"au", "İki aylık deneme süresi":"ak", "Müdürüm henüz bilmiyor":"hk", "Üç yıllık CV":"he", "Veda yemeği":"sk", "Ekiple öğle yemeği":"ek", "Arkadaşının maaşı":"ap", "Sağlam iş bırakılır mı?":"su", "İş mi yoruyor, tempo mu?":"ay", "Kıdemin ne olacak?":"hb", "Yeni işin şerefine araba":"au", "Arada kırk beş gün var":"sk", "Bilmediğin soru":"kp", "Beklentiniz ne kadar?":"ub", "Bu kez olmadı":"sp", "Söyleyecek bir şeyim var":"sk", "Üçüncü günde kayboldun":"ky", "Eski iş daha mı iyiydi?":"au"},
+  kid:{"Bebek bakmak pahalı mı?":"hh", "Bebek nerede yatacak?":"eh", "Her şeyin en iyisi":"ab", "Acil durum fonu":"hh", "İkimiz de istiyor muyuz?":"hk", "Gece kim kalkacak?":"sh", "Baş başa hiç zaman yok":"kb", "Listeyi hep ben tutuyorum":"kb", "Terfi ve bebek aynı yıl":"yp", "Doğum izni bitince":"eh", "Uykusuz toplantılar":"ye", "Kendine ait bir saat":"ye", "Herkes soruyor diye mi?":"uh", "Doğum ve ilk haftalar":"hk", "Yardım istemek zor":"yy", "Herkes bir şey söylüyor":"us", "Bu ev küçük mü?":"hu", "Kuzenden gelen beşik":"hu", "Kreşe zam geldi":"sp", "Sen nasıl büyüdün?":"se", "Kontrole kim gelecek?":"hb", "Kim daha yorgun?":"sk", "Ayda iki hafta yoldasın":"he", "Haberi ne zaman vermeli?":"ke", "Ateş ve büyük sunum":"sy", "Ya iyi bir ebeveyn olamazsam?":"pk", "İlk hafta herkes gelecek":"su", "Kimseye söyleyemediğin şey":"he"},
+  abroad:{"Okul ücreti ve yaşam":"hb", "Burs sadece zekilere mi?":"pp", "Banka hesabı şartı":"hh", "Ay sonu geliyor":"hb", "Hangi okul, hangi bölüm?":"hb", "Niyet mektubu":"hb", "Ödev değil, tartışma":"se", "Kaynak göstermek":"sb", "Dil sınavı yeter mi?":"hh", "Sadece İngilizce yeter mi?":"he", "Doğrudan söylenen eleştiri":"sk", "Hep aynı çevre":"kb", "Neden yurt dışı?":"aa", "Gitmeden önce veda":"ku", "İlk kış":"ke", "İlk sınavdan düşük not":"ph"},
+  startup:{"Herkes bayılacak":"hh", "Her şey hazır olmadan olmaz":"ee", "Müşteri farklı bir şey istiyor":"hu", "Büyük şirket aynısını yaptı":"pa", "Yarın istifa ediyorum":"ah", "İlk teklif":"ah", "Maaşlar ve banka hesabı":"ke", "Babamın birikimi":"ab", "En yakın arkadaşımla ortaklık":"hh", "Arkadaşın kardeşini almak":"ub", "Ekip toplantısında sessizlik":"sk", "Ortağım yavaşladı":"sy", "Patron olmak istiyorum":"hb", "Gece yarısı e-postaları":"ye", "En büyük müşteri gitti":"ps", "Ne zaman bırakmalı?":"pe"},
+  retire:{"Daha çok vakit var":"eb", "Emekli maaşın ne kadar olacak?":"kb", "Toplu para geldi":"aa", "Torunlara her şey":"uu", "Kontroller bekleyebilir":"kh", "Spor bana göre değil":"pe", "Gün hiç geçmiyor":"he", "Öğün atlamak":"hb", "Bütün gün evde birlikte":"hb", "İş arkadaşları gidince":"he", "Her gün torun bakmak":"us", "Telefon çalmıyor":"kk", "Ben artık kimim?":"kh", "Hemen mi, biraz sonra mı?":"ue", "Bu yaştan sonra öğrenilmez":"pk", "Eşini kaybeden komşu":"kh"},
+  med:{"Neden tıp?":"uh", "Arkadaşların işe başlarken":"hh", "Acil serviste ilk gece":"kh", "Bana doğruyu söyleyin":"hk", "24 saat uykusuz":"hy", "Binlerce terim":"hb", "Yanlış yazılan saat":"ke", "Kaybedilen hasta":"kp", "Kesin cerrah ol":"uu", "Bu yaz ne yapacaksın?":"eh", "Kalbim çarpıyor":"yp", "Herkes kampa gidiyor":"yb", "Tanıdığın dosyası":"hh", "Acilde bağıran yakın":"sk", "Sürekli halsizlik":"hh", "Vizitte sert sözler":"kp"},
+  nurse:{"Neden hemşirelik?":"hh", "Temel bakım":"hk", "Bayramda nöbet":"sb", "Hangi alan?":"he", "Damar yolu":"ak", "Biraz daha kal":"su", "Özel istekler":"sh", "Abartıyor mu?":"ue", "Yüksek doz":"uk", "Her şey yolunda mı?":"hb", "El hijyeni atlanıyor":"hs", "Zor hastalar hep bende":"sk", "İlk kayıp":"kp", "Etiketi iki kez okudun":"ya", "Teşekkür doktora gitti":"ps", "Bel ağrısı ve uykusuzluk":"hp"},
+  psych:{"Neden psikoloji?":"hh", "Psikolog mu, psikiyatrist mi?":"ph", "Lisans yetmez":"ab", "Beş işarette tanı":"hb", "Sayılarla aran nasıl?":"kh", "Kahvaltı ve başarı":"hu", "İzinsiz veri":"he", "Değerlerine ters bir hayat":"sk", "Her akşam saatlerce dert":"au", "Kimseye söyleme":"ae", "Pahalı bir saat":"us", "Onunla bir konuş":"ak", "Ağır hikâyeler":"hp", "Sınavdan kaldım":"ab", "Psikologlar da terapiye gider":"hy", "Uzun bir sessizlik":"as"},
+  eng:{"Neden mühendislik?":"uh", "Ezber mi, anlamak mı?":"hh", "Fizikten 35":"ph", "Çalışmayan grup arkadaşı":"sy", "Gece yarısı laboratuvarı":"pb", "Sadece sıralamaya göre":"uh", "Hoca her şeyi anlatmaz":"pb", "Hesapta küçük bir hata":"kk", "Tanıtım günü":"uk", "Rapor ve toplantılar":"ph", "Ödevi kim yazacak?":"hh", "Üç sınav, bir rapor":"hy", "Yanan motor":"ps", "Herkes benden hızlı":"pk", "Fikrin başkasının oldu":"sk", "Kasksız işçi":"kb"},
+  soft:{"Neden yazılım?":"hh", "Üniversite mi, kurs mu?":"hu", "Eski kodda hata aramak":"ph", "Yapay zekâ korkusu":"ph", "İki saattir aynı hata":"au", "En çok tekrar eden sayı":"ah", "Çalışıyor ama nasıl?":"he", "Annem tuşu bulamadı":"sh", "On iki yorum":"sp", "Uygulama neden yavaş?":"sk", "Ödemeler çalışmıyor":"ks", "Herkes meşgul":"kb", "Hiç bilmediğin bir dil":"kp", "Kendi projen var mı?":"ep", "Gece yarısına kadar kod":"yp", "Takılan stajyer":"sb"},
+  arch:{"Neden mimarlık?":"hh", "Eskiz pratiği":"hp", "Bütçe ve yönetmelik":"su", "Mezuniyetten sonra da öğrenmek":"ab", "Mekân çalışmıyor":"sp", "Kimse anlamaz":"hh", "Güneş almayan oda":"us", "Fikrin seçilmedi":"ks", "Statik ve malzeme":"hh", "Eksik pencere":"ks", "Üç basamaklı giriş":"hb", "En ucuz malzeme":"us", "Maket yarım":"yp", "Yoğun dönem":"hb", "Derece yok":"sp", "Maket başka söylüyor":"ke"},
+  law:{"Neden hukuk?":"hh", "Yüzlerce sayfa":"hh", "Karşı tarafı savun":"sb", "Ünlü dava":"hh", "Kaybedilen dava":"sp", "Sinirli müvekkil":"sk", "Suçlu olduğunu düşündüğün biri":"sh", "Mezun olunca ne olacak?":"eh", "Avukatın sıradan bir günü":"ph", "Hukuk mu, siyaset bilimi mi?":"he", "Kişiye saldırı":"hh", "Kim haklı? Gerekçelendiriniz.":"hb", "Arkadaşının babası":"uk", "Sert bir paylaşım":"sh", "Kurgusal duruşma":"kk", "Yine ertelendi":"ke"},
+  teach:{"Neden öğretmenlik?":"hu", "Küçükler mi, gençler mi?":"hb", "Öğretmenin sıradan bir günü":"ph", "Unutamadığın öğretmen":"sb", "Kimse dinlemiyor":"sk", "Herkes aynı hızda değil":"hb", "Derste telefon":"sk", "Sessiz öğrenciyle alay":"hs", "Öfkeli veli":"su", "Neşesi kaybolan öğrenci":"ss", "Sert davranan öğretmen":"sk", "Gece 23:00 mesajı":"uk", "Kendine hiç vakit yok":"yh", "Etkinlik tutmadı":"sp", "Hafta sonu eğitimi":"hb", "Başarı özel derse yazıldı":"sp"}
+};

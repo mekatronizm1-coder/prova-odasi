@@ -1,0 +1,137 @@
+/* Günün Sahnesi: ana ekranda her gün bir sahne, yaklaşık bir dakika. İlk sonuçtan sonra görünür (ilk açılışı kalabalıklaştırmasın).
+   Hayat Kararları havuzundan gelir; kullanıcının odağı meslek seçimiyse Meslek Tercihleri'nden. Önce hiç görülmemiş sahneler seçilir.
+   Yüzdeyi ve simülasyon sonuçlarını etkilemez, reklam göstermez. Kayıt yalnızca telefonda: "prova-gun".
+   Hatırlatma isteğe bağlıdır, var olan köprüyü (AndroidApp.remind) kullanır ve tek bildirim kurar: açılmayan bildirim yenilenmez. */
+var GUN = {day:0, k:"", t:"", l:null, last:0, streak:0, log:[], rem:false};
+var GUN_LOG = 60;            // aynı sahnenin yeniden gelmemesi için hatırlanan son sahneler
+var GUN_HOUR = 19;
+
+function saveGun(){ try{ localStorage.setItem("prova-gun", JSON.stringify(GUN)); }catch(e){} }
+function loadGun(){
+  try{
+    var g = JSON.parse(localStorage.getItem("prova-gun")); if(!g) return;
+    GUN.day = +g.day||0; GUN.k = String(g.k||""); GUN.t = String(g.t||""); GUN.l = g.l===0||g.l===1||g.l===2 ? g.l : null;
+    GUN.last = +g.last||0; GUN.streak = +g.streak||0; GUN.rem = !!g.rem;
+    GUN.log = Array.isArray(g.log) ? g.log.filter(function(t){ return typeof t==="string"; }).slice(-GUN_LOG) : [];
+  }catch(e){}
+}
+/* Telefonun kendi takvimine göre gün numarası. */
+function gunNo(){ var d = new Date(); return Math.round(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())/864e5); }
+function gunFind(){ var Q = QUIZ[GUN.k]; return Q ? Q.pool.filter(function(s){ return s.title===GUN.t; })[0] || null : null; }
+/* Bugünün sahnesi: gün içinde değişmez. */
+function gunScene(){
+  var no = gunNo(), s = GUN.day===no ? gunFind() : null;
+  if(s) return s;
+  var career = PROFILE.focus==="career" || CAREER.indexOf(PROFILE.focus)>=0, keys = career ? CAREER : LIFE;
+  // Aklındaki konu bir hayat kararıysa iki günde bir o konudan gelir.
+  if(!career && no%2===0 && LIFE.indexOf(PROFILE.focus)>=0) keys = [PROFILE.focus];
+  var all = [];
+  keys.forEach(function(k){ var o = seenSet(k); QUIZ[k].pool.forEach(function(x){ all.push({k:k, s:x, seen:!!o[x.title], old:GUN.log.indexOf(x.title)>=0}); }); });
+  var list = all.filter(function(x){ return !x.seen && !x.old; });
+  if(!list.length) list = all.filter(function(x){ return !x.old; });
+  if(!list.length) list = all;
+  var c = pick(list);
+  GUN.day = no; GUN.k = c.k; GUN.t = c.s.title; GUN.l = null; saveGun();
+  return c.s;
+}
+function gunStreak(){ var no = gunNo(); return GUN.last===no || GUN.last===no-1 ? GUN.streak : 0; }
+
+/* ---------- Ana ekrandaki kart ---------- */
+function gunCard(){
+  if(!anyResult()) return '';
+  var s = gunScene(), Q = QUIZ[GUN.k], n = gunStreak(), done = GUN.l!==null;
+  return '<button class="hero-card gun-card '+Q.acc+'" data-act="gun">'+
+    '<span class="ic">'+icon(GUN.k)+'</span>'+
+    '<span class="mt"><span class="ey">Günün Sahnesi'+(n>1 ? ' · '+n+' gün üst üste' : '')+'</span><b>'+esc(titleTR(s.title))+'</b>'+
+    '<small>'+(done ? 'Bugünkü sahneyi oynadın. Yarın yenisi gelecek.' : 'Tek sahne, yaklaşık bir dakika')+'</small></span>'+
+    '<span class="go" aria-hidden="true">'+(done ? '✓' : '→')+'</span></button>';
+}
+
+/* ---------- Sahne ekranı ---------- */
+function gunOpen(){
+  gunScene();
+  state.step = "gun"; state.gfresh = true; state.gmoment = false; state.choosing = false; state.gorder = shuffle([0,1,2]);
+  SFX.play("whoosh"); render(); window.scrollTo(0,0);
+}
+function gunResp(s, l){ return s.resp.filter(function(x){ return x.l===l; })[0]; }
+function renderGun(){
+  buildPal();
+  var s = gunScene(), Q = QUIZ[GUN.k], sc = s.scene, who = NPC[sc.pWho], fresh = state.gfresh; state.gfresh = false;
+  var r = GUN.l===null ? null : gunResp(s, GUN.l);
+  var pMood = r ? (r.l===2 ? "happy" : (r.l===1 ? "neutral" : sc.p.bad)) : sc.p.mood;
+  var meMood = r ? (r.l===2 ? "calm" : (r.l===1 ? "worried" : "angry")) : sc.me.mood;
+  var mo = r && state.gmoment ? filmMoment(r.l, sc.pWho) : null; state.gmoment = false;
+  var h = '<div class="qwrap '+Q.acc+'"><div class="nav">'+homeBtn()+'<span class="nav-r">'+soundBtn()+'</span></div>'+
+    stageHtml(sc, {slate:"", pMood:pMood, meMood:meMood, fx:r ? cls(r.l) : "thought", thought:"…", curtain:fresh && !r, curtainClass:"wipe", enter:fresh, pTalk:fresh && !r,
+      pReact:r ? (r.l===2 ? "hop" : (r.l===1 ? "sway" : "back")) : "", meHead:r ? (r.l===2 ? "nod" : (r.l===1 ? "" : "slump")) : "",
+      cls:mo && mo.cls, overlay:mo && mo.html, burst:mo && mo.burst})+
+    '<div class="head"><span class="tag">Günün Sahnesi</span><span class="tag dimtag">'+esc(titleTR(s.tag))+'</span><h1>'+esc(titleTR(s.title))+'</h1></div>'+
+    '<div class="context">'+esc(s.setup)+'</div>'+
+    '<div class="chat">'+chatRow("p", s.msg, sc.p.mood, who.n, sc.pWho)+
+    (r ? chatRow("me", r.t, meMood, myName())+chatRow("p", r.reply, pMood, who.n, sc.pWho) : '')+'</div>';
+  if(!r){
+    h += '<div class="q"><p class="step-title">Ne Yanıt Verirsin?</p></div><div class="opts">'+
+      state.gorder.map(function(l){ return '<button class="opt" data-k="'+l+'">'+esc(gunResp(s, l).t)+'</button>'; }).join("")+'</div>';
+  } else {
+    var n = gunStreak();
+    h += '<div class="fb '+cls(r.l)+'" aria-live="polite"><strong>'+label(r.l)+'</strong>'+esc(r.why)+'</div>'+
+      '<div class="best">'+(r.l<2 ? '<b>Daha İyi Bir Yol:</b> '+esc(gunResp(s, 2).t)+'<br><span class="muted">'+esc(s.best)+'</span>' : '<b>İpucu:</b> '+esc(s.best))+'</div>'+
+      '<div class="reflect">'+esc(s.reflect)+'</div>'+
+      '<div class="hilite gun-end"><b>'+(n>1 ? n+' Gündür Üst Üste Prova Yapıyorsun' : 'Bugünkü Provan Tamam')+'</b><p class="muted">Yarın yeni bir sahne gelecek.</p><div id="gunrem">'+gunRemHtml()+'</div></div>'+
+      '<div class="actions"><button class="btn" data-act="mod" data-v="'+GUN.k+'">Bu Konunun Provasını Aç</button><button class="btn ghost" data-act="home">Ana Sayfa</button></div>';
+  }
+  $app.innerHTML = h+'</div>';
+  if(mo && mo.after) mo.after();
+  document.querySelectorAll(".opt").forEach(function(b){ b.onclick = function(){ gunChoose(b, s); }; });
+}
+function gunChoose(b, s){
+  if(state.step!=="gun" || GUN.l!==null || state.choosing) return;
+  state.choosing = true; markChoice(b); SFX.play("tap"); haptic("tap");
+  setTimeout(function(){
+    state.choosing = false;
+    if(state.step!=="gun" || GUN.l!==null || GUN.t!==s.title) return;
+    var l = parseInt(b.getAttribute("data-k"),10), no = GUN.day, lv = cls(l);
+    GUN.streak = GUN.last===no-1 ? GUN.streak+1 : 1; GUN.last = no; GUN.l = l;
+    GUN.log = GUN.log.concat([s.title]).slice(-GUN_LOG); saveGun();
+    markSeen(GUN.k, [{title:s.title}]); saveQP();
+    track("gun");
+    gunSchedule();
+    state.gmoment = true;
+    SFX.play("send"); haptic(lv);
+    var still = function(){ return state.step==="gun"; };
+    setTimeout(function(){ if(still()) SFX.play(lv==="bad" ? "film" : lv); }, 380);
+    if(lv==="good") setTimeout(function(){ if(still()) SFX.play("alkis"); }, 350);
+    render();
+    var f = document.querySelector(".stage"); if(f) f.scrollIntoView({behavior:"smooth", block:"start"});
+  }, choiceDelay());
+}
+
+/* ---------- Hatırlatma ---------- */
+function gunRemHtml(){
+  if(!canRemind()) return '';
+  return GUN.rem ? '<div class="rmd on"><span>🔔 Yeni sahneyi akşam '+GUN_HOUR+'.00\'da haber vereceğim.</span><button class="chip" data-act="gunrem">Kaldır</button></div>' :
+    '<div class="rmd"><button class="chip" data-act="gunrem">🔔 Yarın akşam haber ver</button></div>';
+}
+/* ask: izin penceresi yalnızca kullanıcı düğmeye basınca açılabilsin; açılışta ve cevaptan sonra izin yoksa sessizce geçilir. */
+function gunSchedule(ask){
+  if(!GUN.rem || !canRemind()) return true;
+  try{
+    if(!ask && window.AndroidApp.notificationsAllowed && !window.AndroidApp.notificationsAllowed()) return true;
+    var at = new Date(); at.setHours(GUN_HOUR, 0, 0, 0);
+    if(GUN.last===gunNo() || at.getTime()<Date.now()+6e4) at.setDate(at.getDate()+1);
+    return window.AndroidApp.remind("gun", at.getTime(), "Günün Sahnesi hazır", "Bir dakikan var mı? Bugünkü sahnede sen ne derdin?");
+  }catch(e){ return true; }
+}
+function gunCancel(){ try{ if(window.AndroidApp && window.AndroidApp.cancelRemind) window.AndroidApp.cancelRemind("gun"); }catch(e){} }
+function gunToggle(){
+  GUN.rem = !GUN.rem; saveGun(); haptic("tap");
+  if(!GUN.rem) gunCancel();
+  else if(gunSchedule(true)===false) toast("Hatırlatmanın görünmesi için bildirim iznini açman gerekiyor.");
+  var box = document.getElementById("gunrem"); if(box) box.innerHTML = gunRemHtml(); else render();
+}
+function gunRender(){ if(state.step!=="gun") return false; renderGun(); return true; }
+function gunAct(act){
+  if(act==="gun"){ gunOpen(); return true; }
+  if(act==="gunrem"){ gunToggle(); return true; }
+  return false;
+}

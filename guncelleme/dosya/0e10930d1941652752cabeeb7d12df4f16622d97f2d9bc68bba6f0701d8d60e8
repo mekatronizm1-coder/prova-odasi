@@ -312,7 +312,7 @@ function renderHub(){
     '<div class="topr">'+profileChip()+'<button class="navbtn" data-act="results">Sonuçlarım</button>'+settingsBtn()+'</div>'+
     '<div class="brand"><span class="logo">'+logoSvg()+'</span><h1>Prova <em>Odası</em></h1></div>'+
     '<p class="lead">'+hi+'Hayatının büyük kararlarını önce provada dene. Bir konu seç, sahnelerde cevabını ver ve ne kadar hazır olduğunu gör.</p>'+
-    heroCard()+planCard()+
+    heroCard()+planCard()+gunCard()+
     '<h2 class="sect">Hayat Kararları</h2>'+
     '<div class="mods">'+["m"].concat(LIFE).map(function(k, i){ return modCard(k, i+1, i); }).join("")+'</div>'+
     '<h2 class="sect">Meslek Tercihleri</h2>'+
@@ -741,6 +741,7 @@ function renderQEnd(){
       return '<div class="dim"><span class="dl">'+esc(Q.dims[d])+'</span><span class="dv">'+dd+'%'+v+'</span><span class="dt"><i class="'+lvlCls(v)+'" style="--w:'+v+'%"></i></span></div>';
     }).join("")+'</div>'+
     '<p class="muted">En çok gelişebileceğin alan: <b>'+esc(Q.dims[weakD])+'</b>.</p>'+
+    egHtml(state.q, last && last.runs)+
     '<h2 class="sub">Bu Hafta Yapabileceğin 3 Şey</h2>'+
     '<p class="muted">En düşük iki boyutuna göre seçildi. Yaptıkça işaretle; ana ekranda da durur. Hepsini bitirince yeniden dene ve farkı gör.</p>'+
     plan+
@@ -853,7 +854,7 @@ function maybeAskReview(pct){
 
 /* ---------- Ayarlar ---------- */
 /* Derlemesiz içerik eski uygulamalara da gider: sürümü telefon bildirir; bildiremeyen uygulama 1.1'dir. */
-var APP_VERSION = "1.2";
+var APP_VERSION = "1.2.2";
 try{ if(window.AndroidApp) APP_VERSION = window.AndroidApp.appVersion ? String(window.AndroidApp.appVersion()) : "1.1"; }catch(e){}
 var CONTACT = "mekatronizm1@gmail.com";
 function settingsBtn(){
@@ -876,6 +877,7 @@ function renderSettings(){
     '<div class="set-list">'+
       switchRow("tsound", "Ses efektleri", "Sahne geçişleri ve cevap sesleri", SFX.isOn())+
       switchRow("thaptic", "Titreşim", "Cevap seçerken kısa dokunsal geri bildirim", hapticOn())+
+      (canRemind() ? switchRow("gunrem", "Günün Sahnesi hatırlatması", "Yeni sahneyi akşam haber verir", GUN.rem) : "")+
     '</div>'+
     '<h2 class="sect">Hakkında</h2>'+
     '<div class="set-list">'+
@@ -890,6 +892,7 @@ function renderSettings(){
 }
 function wipeAll(){
   LIFE.concat(CAREER).forEach(function(k){ cancelReminder(k); });
+  gunCancel();
   try{
     var keys = []; for(var i=0;i<localStorage.length;i++){ var key = localStorage.key(i); if(/^(hazir|prova)-/.test(key)) keys.push(key); }
     keys.forEach(function(key){ localStorage.removeItem(key); });
@@ -996,12 +999,15 @@ function drawCard(o){
   x.font = '500 30px '+sans; x.globalAlpha = .7; x.fillText("Hayatının büyük kararları için kısa provalar", W/2, H-60); x.globalAlpha = 1;
   return c;
 }
+/* Paylaşılan mesajların sonundaki adres: indirme sayfası (site deposunda indir/), telefona göre doğru mağazaya götürür. */
+var SITE = "https://mekatronizm1-coder.github.io/prova-odasi/indir/";
 function shareCard(o){
   if(o.name===undefined) o.name = PROFILE.name;
   SFX.play("tap");
   cardFonts().then(function(){
     var c = drawCard(o), url = c.toDataURL("image/png");
     var text = o.text || (o.name ? o.name+": " : "")+o.title+" %"+o.pct+" hazırım! Sen de dene: Prova Odası";
+    text += "\n"+SITE;
     showShareModal(url, text, c);
   });
 }

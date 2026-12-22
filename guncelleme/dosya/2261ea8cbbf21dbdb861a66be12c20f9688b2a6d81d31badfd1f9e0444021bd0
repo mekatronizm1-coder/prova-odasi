@@ -51,6 +51,8 @@
 <script src="js/hazir-motor.js"></script>
 <script src="js/reklam.js"></script>
 <script src="js/analiz.js"></script>
+<script src="js/egilim.js"></script>
+<script src="js/gun.js"></script>
 <script src="js/baslat.js"></script>
 </body>
 </html>
